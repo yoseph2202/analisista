@@ -128,6 +128,116 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
 @keyframes caer{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.confeti{display:none}button:hover:not(:disabled){transform:none}.barra i{transition:none}}
 .oculto{display:none!important}
+body.en-pc{overflow:hidden}
+body.en-pc>header{display:none}
+#vistaTrabajo{position:fixed;inset:0;z-index:10;overflow:hidden;display:block;padding:0;max-width:none;font-size:15px}
+#vistaTrabajo.oculto{display:none!important}
+.fondo{position:absolute;inset:0;width:100%;height:100%}
+.iconos{position:absolute;left:14px;top:14px;display:grid;gap:8px;z-index:1}
+.icono{display:grid;justify-items:center;gap:6px;width:96px;padding:8px 4px;border:1px solid transparent;background:none;color:#fff;font-weight:500;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);border-radius:8px;min-height:0}
+.icono:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);transform:none!important}
+.ico{width:40px;height:40px;border-radius:9px;display:block;background-size:70%;background-position:center;background-repeat:no-repeat}
+.ico-correo,.v-ico.ico-correo{background-color:#ff2e7e;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='6' width='18' height='12' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M3 7l9 6 9-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}
+.ico-datos,.v-ico.ico-datos{background-color:#0f7b4f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M3 10h18M3 15h18M10 4v16' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}
+.ico-libro,.v-ico.ico-libro{background-color:#ffb44d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5h7v14H4zM13 5h7v14h-7z' fill='none' stroke='%2306222e' stroke-width='2'/%3E%3C/svg%3E")}
+.ico-puerta{background-color:#7a5cff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h10v18H6z' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='13' cy='12' r='1.5' fill='white'/%3E%3C/svg%3E")}
+.ico-chat,.v-ico.ico-chat{background-color:#1b7a9a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5h16v11H9l-5 4z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ico-py,.v-ico.ico-py{background-color:#06222e;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8l-4 4 4 4M16 8l4 4-4 4' fill='none' stroke='%23ff2e7e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+.v-ico{width:18px;height:18px;border-radius:4px;display:inline-block;background-size:75%;background-position:center;background-repeat:no-repeat;flex:none}
+.ventanas{position:absolute;left:124px;right:14px;top:14px;bottom:62px;display:grid;grid-template-columns:minmax(340px,0.8fr) minmax(0,1.45fr);gap:14px}
+.ventana{background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.ventana.min{display:none}
+.ventana.max{position:absolute;inset:0;z-index:5}
+.ventana.flotante{position:absolute;max-height:80%;z-index:6}
+.v-titulo{display:flex;align-items:center;gap:8px;height:36px;padding:0 0 0 12px;background:var(--chip);font-size:13px;font-weight:500;user-select:none;flex:none}
+.flotante .v-titulo{cursor:move}
+.v-ctrl{margin-left:auto;display:flex;height:100%}
+.v-ctrl button{border:0;border-radius:0;background:none;min-height:0;height:100%;width:44px;padding:0;font-weight:400;color:var(--ink)}
+.v-ctrl button:hover{background:rgba(0,0,0,.08);transform:none!important}
+.v-ctrl [data-cerrar-v]:hover{background:#d62b4b;color:#fff}
+.chat-cab{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-cab b{font-family:"Space Grotesk";font-size:17px;display:block}
+.chat-cab small{color:var(--soft);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.en-linea{width:8px;height:8px;border-radius:50%;background:#2fbf71}
+.asis-av svg{width:42px;height:42px;display:block}
+#vistaTrabajo .pasos-pc{display:flex;gap:6px;list-style:none;margin:0;padding:8px 14px;counter-reset:p;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#vistaTrabajo .pasos-pc li{font-size:12.5px;padding:3px 10px}
+.feed{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--chip) 45%,var(--panel));scroll-behavior:smooth}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.msg.yo{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{margin-bottom:20px;flex:none}.msg-av svg{width:28px;height:28px;display:block}
+.msg-burbuja{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 12px;line-height:1.5}
+.msg.yo .msg-burbuja{background:#1b7a9a;color:#fff;border-color:#1b7a9a;border-radius:14px 14px 4px 14px}
+.msg-burbuja.leccion{border-left:4px solid #1b7a9a}
+.msg-burbuja.pista{border-left:4px solid var(--warn)}
+.msg-burbuja.ok{border-left:4px solid var(--ok)}
+.msg-burbuja.ojo{border-left:4px solid var(--accent)}
+.msg-hora{font-size:11px;color:var(--soft);margin-top:2px;display:block}
+.msg.yo .msg-hora{text-align:right}
+.escribiendo .msg-burbuja{display:flex;gap:4px;padding:12px 14px}
+.escribiendo i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:salto 1s infinite}
+.escribiendo i:nth-child(2){animation-delay:.15s}.escribiendo i:nth-child(3){animation-delay:.3s}
+@keyframes salto{50%{transform:translateY(-4px);opacity:.5}}
+@media(prefers-reduced-motion:no-preference){.msg.nueva{animation:aparece .3s ease-out}}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0}
+.chip{min-height:36px;padding:6px 14px;border-radius:18px;border:1.5px solid var(--line);font-size:14px}
+.chip.primario{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chat-entrada{display:flex;gap:8px;padding:10px 14px}
+.chat-entrada input{flex:1;font:inherit;font-size:15px;padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:40px}
+.chat-entrada input:focus-visible{outline:2px solid var(--accent)}
+.chat-entrada button{min-height:40px;padding:6px 16px;border-radius:20px}
+.pista-info{margin:0;padding:0 14px 10px;font-size:12.5px;color:var(--soft)}
+.barra-herr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);flex:none}
+.herr{min-height:34px;padding:4px 12px;border:1px solid transparent;background:none;border-radius:6px;font-weight:500;font-size:14px;display:flex;align-items:center;gap:6px}
+.herr:hover:not(:disabled){background:var(--chip);transform:none!important}
+.herr.destacado{background:var(--accent);color:#fff}
+.herr.destacado:hover:not(:disabled){background:#e0226c}
+.tri{width:0;height:0;border-left:9px solid #0f9d58;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.repaso{margin-left:auto;font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:center}
+.repaso select{font:inherit;font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#vEditor .editor{border-radius:0;border:0;flex:1 1 55%;min-height:160px}
+#vEditor textarea{min-height:0;height:100%;resize:none}
+.consola{flex:1 1 45%;min-height:120px;display:flex;flex-direction:column;border-top:3px solid var(--line)}
+.consola-cab{font-size:12px;font-weight:600;letter-spacing:.02em;padding:6px 12px;background:var(--chip);color:var(--soft)}
+.consola-cuerpo{flex:1;overflow:auto;padding:10px 12px;display:grid;gap:10px;align-content:start}
+.vacio{color:var(--soft);font-size:14px;margin:0}
+.v-estado{display:flex;gap:18px;padding:4px 12px;font-size:12px;background:#1b7a9a;color:#fff;flex:none}
+.v-estado span:last-child{margin-left:auto}
+.correo{padding:16px 20px;overflow:auto}
+.correo-cab{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.correo-cab b{display:block}.correo-cab small{color:var(--soft)}
+.correo h2{font-size:24px}
+.datos-cuerpo{padding:12px 16px;overflow:auto}
+.tareas{position:absolute;left:0;right:0;bottom:0;height:50px;background:rgba(6,34,46,.88);backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;padding:0 10px;color:#e3f3f8;z-index:8}
+.tareas button{background:none;border:0;color:inherit;min-height:40px;padding:4px 12px;border-radius:6px;font-weight:500;font-size:13.5px;display:flex;gap:8px;align-items:center;position:relative}
+.tareas button:hover{background:rgba(255,255,255,.12);transform:none!important}
+.t-inicio svg{width:26px;height:26px}
+.t-apps{display:flex;gap:4px}
+.t-apps button.activa::after{content:"";position:absolute;left:30%;right:30%;bottom:2px;height:3px;border-radius:2px;background:#ff2e7e}
+.globo{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ff2e7e}
+.t-bandeja{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:12.5px}
+.t-py{width:10px;height:10px;border-radius:50%;background:#ffb44d}
+.t-py.listo{background:#2fbf71}
+.t-reloj{display:grid;text-align:right;line-height:1.2}
+.t-reloj small{font-size:11.5px;opacity:.8}
+.menu-inicio{position:absolute;left:8px;bottom:58px;width:300px;background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:10px;display:grid;gap:4px;z-index:9}
+.menu-inicio button{border:0;text-align:left;font-weight:500;min-height:40px;border-radius:6px}
+.menu-inicio button:hover{background:var(--chip);transform:none!important}
+.mi-yo{display:flex;gap:10px;align-items:center;padding:6px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.mi-yo svg{width:40px;height:40px;border-radius:50%}
+.mi-yo small{display:block;color:var(--soft)}
+.toast{position:absolute;right:14px;bottom:62px;width:320px;background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:12px 14px;z-index:9;cursor:pointer;border-left:5px solid #ff2e7e}
+.toast b{display:block}
+.toast small{color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.toast{animation:entra .35s ease-out}}
+@keyframes entra{from{transform:translateX(30px);opacity:0}}
+.arranque{position:absolute;inset:0;z-index:12;background:linear-gradient(#06222e,#0f4a5e);color:#fff;display:grid;place-content:center;justify-items:center;gap:10px;transition:opacity .4s}
+.arranque svg{width:96px;height:96px;border-radius:50%;border:3px solid #fff}
+.arranque b{font-family:"Space Grotesk";font-size:30px}
+.arranque.fuera{opacity:0}
+@media(max-width:1000px){.ventanas{left:14px;grid-template-columns:minmax(0,1fr);overflow:auto}.iconos{display:none}}
 .asistente{display:grid;gap:14px}
 .asis-cab{display:flex;gap:12px;align-items:center}
 .asis-cab b{font-family:"Space Grotesk";font-size:20px;display:block}
@@ -195,44 +305,101 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
 </section>
 
 <main id="vistaTrabajo" class="oculto">
-  <div class="barra-pc">
-    <button class="suave" id="btnOficina">← Volver a la oficina</button>
-    <div class="mision"><small>Misión <span id="tNum"></span></small><b id="tTitulo"></b></div>
-    <label class="repaso oculto" id="repasoBox">Repasar: <select id="repaso"></select></label>
-    <ol class="pasos-pc" id="pasosPc"><li>Entender la misión</li><li>Completar el código</li><li>Revisar mi respuesta</li></ol>
+  <svg class="fondo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06222e"/><stop offset=".6" stop-color="#0f4a5e"/><stop offset="1" stop-color="#1b7a9a"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#cielo)"/>
+    <circle cx="1220" cy="230" r="90" fill="#ff2e7e" opacity=".85"/>
+    <path d="M0 700L220 430L380 600L560 330L760 620L930 450L1120 650L1320 400L1600 640V900H0Z" fill="#0c3141"/>
+    <path d="M560 330L610 400L585 395L560 430L530 390Z M1320 400L1365 460L1340 455L1320 480L1295 450Z" fill="#e3f3f8" opacity=".9"/>
+    <path d="M0 800L300 640L520 760L760 660L1000 780L1260 680L1600 790V900H0Z" fill="#06222e"/>
+    <text x="1560" y="860" text-anchor="end" fill="#e3f3f8" opacity=".35" font-family="Space Grotesk, sans-serif" font-size="34">Andes Data</text>
+  </svg>
+
+  <nav class="iconos" aria-label="Escritorio">
+    <button class="icono" data-abrir="correo"><span class="ico ico-correo"></span>Correo</button>
+    <button class="icono" data-abrir="datos"><span class="ico ico-datos"></span>Datos del caso</button>
+    <button class="icono" data-abrir="glosario"><span class="ico ico-libro"></span>Glosario</button>
+    <button class="icono" id="icoOficina"><span class="ico ico-puerta"></span>Volver a la oficina</button>
+  </nav>
+
+  <div class="ventanas">
+    <section class="ventana" id="vChat" data-app="chat">
+      <div class="v-titulo"><span class="v-ico ico-chat"></span><span>Chat · Dato</span><div class="v-ctrl"><button data-min aria-label="Minimizar">–</button></div></div>
+      <div class="chat-cab"><div class="asis-av" id="asisAv"></div><div><b>Dato</b><small><span class="en-linea"></span>En línea · tu asistente</small></div></div>
+      <ol class="pasos-pc" id="pasosPc"><li>Entender la misión</li><li>Completar el código</li><li>Revisar</li></ol>
+      <div class="feed" id="feed" aria-live="polite"></div>
+      <div class="chips">
+        <button class="chip primario" id="btnExplica">Explícame</button>
+        <button class="chip" id="btnQueHago">¿Qué hago ahora?</button>
+        <button class="chip" id="btnPista">Pedir pista</button>
+      </div>
+      <form class="chat-entrada" id="chatForm"><input id="chatInput" placeholder="Escríbele a Dato… por ejemplo: ¿qué es un DataFrame?" autocomplete="off" aria-label="Mensaje para Dato"><button class="primario" aria-label="Enviar">Enviar</button></form>
+      <p class="pista-info" id="pistaInfo"></p>
+    </section>
+
+    <section class="ventana" id="vEditor" data-app="editor">
+      <div class="v-titulo"><span class="v-ico ico-py"></span><span id="editorTitulo">mision.py · Editor de Python</span><div class="v-ctrl"><button data-min aria-label="Minimizar">–</button><button data-max aria-label="Maximizar">▢</button></div></div>
+      <div class="barra-herr">
+        <button class="herr" id="btnEjecutar" disabled><span class="tri"></span>Ejecutar</button>
+        <button class="herr destacado" id="btnRevisar" disabled>✓ Revisar respuesta</button>
+        <span class="sep"></span>
+        <button class="herr" id="btnDatos" disabled>Ver los datos</button>
+        <button class="herr" id="btnReset">Reiniciar código</button>
+        <label class="repaso oculto" id="repasoBox">Repasar <select id="repaso"></select></label>
+      </div>
+      <div class="editor"><div class="gutter" id="gutter">1</div><textarea id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código Python"></textarea></div>
+      <div class="consola">
+        <div class="consola-cab">Resultado</div>
+        <div class="consola-cuerpo"><div id="aviso"></div><div id="resultadoBox" class="oculto"><div id="salida"></div></div><p class="vacio" id="salidaVacia">Pulsa Ejecutar (o Ctrl + Enter) y aquí verás lo que hace tu código.</p></div>
+      </div>
+      <div class="v-estado"><span id="estadoLinea">Línea 1</span><span>Python 3 · pandas</span><span id="estadoPyPc">Python cargando…</span></div>
+    </section>
+
+    <section class="ventana flotante oculto" id="vCorreo" data-app="correo" style="left:22%;top:8%;width:min(620px,60vw)">
+      <div class="v-titulo"><span class="v-ico ico-correo"></span><span>Correo · Bandeja de entrada</span><div class="v-ctrl"><button data-cerrar-v aria-label="Cerrar">✕</button></div></div>
+      <div class="correo">
+        <div class="correo-cab"><div class="avatar" id="avCarla">C</div><div><b>Carla, jefa de analítica</b><small>Para: <span class="nombreYo"></span> · Misión <span id="tNum"></span></small></div></div>
+        <h2 id="tTitulo"></h2>
+        <div style="margin:6px 0 12px"><span class="etiqueta" id="tCliente"></span><span class="etiqueta" id="tDatos"></span></div>
+        <p class="ticket" id="tTexto"></p>
+        <p class="out-nota" id="tFuente"></p>
+        <p class="out-nota">Archivo adjunto: <button class="enlace" data-abrir="datos" id="adjunto"></button></p>
+      </div>
+    </section>
+
+    <section class="ventana flotante oculto" id="vDatos" data-app="datos" style="left:30%;top:14%;width:min(760px,64vw)">
+      <div class="v-titulo"><span class="v-ico ico-datos"></span><span id="datosTitulo">Visor de datos</span><div class="v-ctrl"><button data-cerrar-v aria-label="Cerrar">✕</button></div></div>
+      <div class="datos-cuerpo" id="datosCont"><p class="vacio">Esperando a que Python termine de cargar…</p></div>
+    </section>
+
+    <section class="ventana flotante oculto" id="vGlosario" data-app="glosario" style="left:40%;top:10%;width:min(520px,50vw)">
+      <div class="v-titulo"><span class="v-ico ico-libro"></span><span>Glosario</span><div class="v-ctrl"><button data-cerrar-v aria-label="Cerrar">✕</button></div></div>
+      <dl class="glosario datos-cuerpo" id="glosarioPc"></dl>
+    </section>
   </div>
 
-  <section class="panel asistente">
-    <div class="asis-cab"><div class="asis-av" id="asisAv"></div><div><b>Dato</b><small>Tu asistente</small></div></div>
-    <details class="ticket-det"><summary>Ver el ticket completo de Carla</summary>
-      <div style="margin:8px 0"><span class="etiqueta" id="tCliente"></span><span class="etiqueta" id="tDatos"></span></div>
-      <p class="ticket" id="tTexto"></p><p class="out-nota" id="tFuente"></p>
-    </details>
-    <div class="feed" id="feed" aria-live="polite"></div>
-    <div class="botones">
-      <button class="primario" id="btnExplica">Explícame</button>
-      <button class="suave" id="btnQueHago">¿Qué hago ahora?</button>
-      <button class="suave" id="btnPista">Pedir pista</button>
-    </div>
-    <p class="out-nota" id="pistaInfo" style="margin:0"></p>
-  </section>
+  <div class="toast oculto" id="toast" role="status"></div>
 
-  <section class="panel trabajo">
-    <div class="trabajo-cab">
-      <h2>Mi código</h2>
-      <div class="enlaces"><button class="enlace" id="btnDatos" disabled>Ver los datos</button><button class="enlace" id="btnReset">Empezar el código de nuevo</button></div>
+  <div class="menu-inicio oculto" id="menuInicio">
+    <div class="mi-yo" id="miYo"></div>
+    <button data-menu="oficina">Levantarme y volver a la oficina</button>
+    <button data-menu="personaje">Mi personaje</button>
+    <button data-menu="glosario">Glosario</button>
+    <button data-menu="correo">Correo de la misión</button>
+  </div>
+
+  <footer class="tareas">
+    <button class="t-inicio" id="btnInicio" aria-label="Menú de inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20L9 8l4 6 3-4 6 10z" fill="#ff2e7e"/><path d="M9 8l2 3.4L9 11 7.6 11.4z" fill="#fff"/></svg></button>
+    <div class="t-apps">
+      <button data-tarea="chat"><span class="v-ico ico-chat"></span>Dato</button>
+      <button data-tarea="editor"><span class="v-ico ico-py"></span>Editor</button>
+      <button data-tarea="correo"><span class="v-ico ico-correo"></span>Correo<i class="globo oculto" id="globoCorreo"></i></button>
+      <button data-tarea="datos"><span class="v-ico ico-datos"></span>Datos</button>
     </div>
-    <div class="editor"><div class="gutter" id="gutter">1</div><textarea id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código Python"></textarea></div>
-    <div class="trabajo-cab">
-      <div class="botones">
-        <button id="btnEjecutar" disabled>Ejecutar</button>
-        <button class="primario" id="btnRevisar" disabled>Revisar respuesta</button>
-      </div>
-      <span class="atajo">Ctrl + Enter también ejecuta</span>
-    </div>
-    <div id="aviso"></div>
-    <div id="resultadoBox" class="oculto"><h2 style="font-size:18px;margin-bottom:10px">Resultado</h2><div id="salida"></div></div>
-  </section>
+    <div class="t-bandeja"><span id="trayYo"></span><span id="trayPy" class="t-py" title="Python"></span><span class="t-reloj"><b id="reloj"></b><small id="fecha"></small></span></div>
+  </footer>
+
+  <div class="arranque oculto" id="arranque"><div id="arrAv"></div><b id="arrNombre"></b><small>Iniciando sesión…</small></div>
 </main>
 
 <div class="dialogo" id="dlgBienvenida" hidden>
@@ -346,6 +513,8 @@ function pintarMarcador() {
   const j = E.jugador || {nombre:'Tú', avatar:0};
   $('yo').innerHTML = `${avatarSVG(j.avatar)}<div><b>${esc(j.nombre)}</b><small>${esc(CARGOS[i][0])}</small></div>`;
   document.querySelectorAll('.nombreYo').forEach(n => n.textContent = j.nombre);
+  $('trayYo').textContent = `${CARGOS[i][0]} · ${p} pts`;
+  $('miYo').innerHTML = `${avatarSVG(j.avatar)}<div><b>${esc(j.nombre)}</b><small>${esc(CARGOS[i][0])} · ${p} puntos</small></div>`;
   $('puntos').textContent = sig ? `${p} puntos · ${sig[1]-p} para ${sig[0]}` : `${p} puntos`;
   $('barra').style.width = sig ? Math.min(100, (p-CARGOS[i][1])/(sig[1]-CARGOS[i][1])*100) + '%' : '100%';
 }
@@ -375,14 +544,30 @@ function abrirCaso(id) {
   $('tTexto').textContent = c.ticket;
   $('tFuente').textContent = c.fuente ? 'Fuente: ' + c.fuente : '';
   $('codigo').value = s.codigo ?? c.codigo_inicial;
-  $('aviso').innerHTML = ''; $('salida').innerHTML = ''; $('resultadoBox').classList.add('oculto');
+  $('aviso').innerHTML = ''; $('salida').innerHTML = ''; $('resultadoBox').classList.add('oculto'); $('salidaVacia').classList.remove('oculto');
+  $('editorTitulo').textContent = `mision${c.id}.py · Editor de Python`;
+  $('adjunto').textContent = c.archivo; $('datosTitulo').textContent = `${c.archivo} · Visor de datos`; datosCargados = null;
   marcarError(null); pintarPistas(); pintarLista(); pintarMarcador(); pintarAsistente();
 }
 const DATO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" aria-hidden="true"><line x1="26" y1="4" x2="26" y2="12" stroke="#06222e" stroke-width="3"/><circle cx="26" cy="5" r="4" fill="#ff2e7e"/><rect x="6" y="12" width="40" height="34" rx="12" fill="#1b7a9a"/><rect x="11" y="18" width="30" height="20" rx="8" fill="#e3f3f8"/><circle cx="20" cy="28" r="3.5" fill="#06222e"/><circle cx="32" cy="28" r="3.5" fill="#06222e"/><path d="M21 34q5 3 10 0" stroke="#06222e" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="2" y="24" width="5" height="10" rx="2.5" fill="#06222e"/><rect x="45" y="24" width="5" height="10" rx="2.5" fill="#06222e"/></svg>`;
-function burbuja(html, tipo, nueva) {
-  const d = document.createElement('div'); d.className = 'burbuja ' + (tipo || '') + (nueva ? ' nueva' : ''); d.innerHTML = html;
-  $('feed').appendChild(d); $('feed').scrollTop = $('feed').scrollHeight;
+const hora = () => new Date().toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
+const sinMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function agregarMsg(html, tipo, quien, nueva) {
+  const d = document.createElement('div'); d.className = 'msg ' + quien + (nueva ? ' nueva' : '');
+  d.innerHTML = (quien === 'dato' ? `<div class="msg-av">${DATO_SVG}</div>` : '') + `<div><div class="msg-burbuja ${tipo || ''}">${html}</div><span class="msg-hora">${hora()}</span></div>`;
+  $('feed').appendChild(d); $('feed').scrollTop = $('feed').scrollHeight; return d;
 }
+let colaChat = Promise.resolve(), versionChat = 0;
+function burbuja(html, tipo, nueva) {
+  if (!nueva) { agregarMsg(html, tipo, 'dato'); return; }
+  const v = versionChat;
+  colaChat = colaChat.then(() => new Promise(res => {
+    if (v !== versionChat) return res();
+    const t = agregarMsg('<i></i><i></i><i></i>', '', 'dato escribiendo');
+    setTimeout(() => { t.remove(); if (v === versionChat) agregarMsg(html, tipo, 'dato', true); res(); }, sinMov ? 0 : Math.min(1300, 400 + html.length * 3));
+  }));
+}
+function yoDice(txt) { agregarMsg(esc(txt), '', 'yo', true); }
 function lineaVacia() { const i = ta.value.split('\n').findIndex(l => l.includes('___')); return i < 0 ? null : i + 1; }
 function siguientePaso() {
   const c = casoAct(), s = est(c.id);
@@ -394,7 +579,7 @@ function siguientePaso() {
 }
 function pintarAsistente() {
   const c = casoAct(), s = est(c.id), n = E.jugador ? E.jugador.nombre : '', v = s.paso || 0, tot = c.leccion.length;
-  $('feed').innerHTML = '';
+  versionChat++; $('feed').innerHTML = '';
   burbuja(`¡Hola, ${esc(n)}! Soy Dato, tu asistente. Te voy a decir todo lo que necesitas saber para esta misión.`);
   if (!v) burbuja(`Son ${tot} cosas, y te las explico una por una comparándolas con Excel. Pulsa <b>Explícame</b> cuando quieras.`);
   c.leccion.slice(0, v).forEach((l, i) => burbuja(`<b>${i+1} de ${tot}.</b> ${conCodigo(l)}`, 'leccion'));
@@ -411,17 +596,18 @@ function pintarBotonesAsis() {
   pintarPasos();
   const c = casoAct(), v = est(c.id).paso || 0, tot = c.leccion.length;
   $('btnExplica').textContent = !v ? 'Explícame' : v < tot ? `Siguiente explicación (${v + 1} de ${tot})` : 'Repasar desde el inicio';
-  $('btnExplica').className = v < tot ? 'primario' : 'suave';
+  $('btnExplica').className = 'chip' + (v < tot ? ' primario' : '');
 }
 $('btnExplica').addEventListener('click', () => {
   const c = casoAct(), s = est(c.id), tot = c.leccion.length;
   if ((s.paso || 0) >= tot) { s.paso = 0; guardar(); pintarAsistente(); return; }
+  yoDice(s.paso ? 'Siguiente explicación' : 'Explícame, por favor');
   s.paso = (s.paso || 0) + 1; guardar();
   burbuja(`<b>${s.paso} de ${tot}.</b> ${conCodigo(c.leccion[s.paso - 1])}`, 'leccion', true);
   if (s.paso >= tot) burbuja('¡Eso es todo lo que necesitas! ' + siguientePaso(), 'ojo', true);
   pintarBotonesAsis();
 });
-$('btnQueHago').addEventListener('click', () => burbuja(siguientePaso(), 'ojo', true));
+$('btnQueHago').addEventListener('click', () => { yoDice('¿Qué hago ahora?'); burbuja(siguientePaso(), 'ojo', true); });
 function pintarPistas() {
   const c = casoAct(), s = est(c.id);
   const n = s.pistas;
@@ -432,7 +618,10 @@ function pintarPistas() {
 let confirmarPista = false;
 $('btnPista').addEventListener('click', () => {
   const s = est(E.actual);
-  if (s.pistas === 2 && !s.hecho && !confirmarPista) { confirmarPista = true; $('btnPista').textContent = 'Sí, quiero la última pista'; return; }
+  if (s.pistas >= casoAct().pistas.length) return;
+  if (s.pistas === 2 && !s.hecho && !confirmarPista) { confirmarPista = true; if (!yoSilencio) yoDice('¿Me das la última pista?'); yoSilencio = false; burbuja('La última pista casi te da la solución, y el caso pasaría a valer 70 puntos en lugar de 100. Si igual la quieres, pulsa <b>Sí, quiero la última pista</b>.', 'pista', true); $('btnPista').textContent = 'Sí, quiero la última pista'; return; }
+  if (!confirmarPista && !yoSilencio) yoDice('¿Me das una pista?');
+  yoSilencio = false;
   confirmarPista = false; s.pistas++; guardar(); pintarPistas();
   burbuja(`<b>Pista ${s.pistas}.</b> ${conCodigo(casoAct().pistas[s.pistas - 1])}`, 'pista', true);
 });
@@ -536,14 +725,14 @@ let py = null;
 async function iniciarPython() {
   try {
     py = await loadPyodide();
-    $('estadoTxt').textContent = 'Cargando pandas y gráficos…';
+    $('estadoTxt').textContent = 'Cargando pandas y gráficos…'; $('estadoPyPc').textContent = 'Cargando pandas…';
     await py.loadPackage(['pandas','matplotlib']);
     for (const [nombre, txt] of Object.entries(ARCHIVOS)) py.FS.writeFile(nombre, txt);
     py.runPython(RUNNER);
-    $('estadoPy').classList.add('listo'); $('estadoTxt').textContent = 'Python listo';
+    $('estadoPy').classList.add('listo'); $('estadoTxt').textContent = 'Python listo'; $('trayPy').classList.add('listo'); $('estadoPyPc').textContent = 'Python listo';
     ['btnEjecutar','btnRevisar','btnDatos'].forEach(b => $(b).disabled = false);
   } catch (e) {
-    $('estadoTxt').textContent = 'No se pudo cargar Python. Revisa tu conexión a internet y recarga la página.';
+    $('estadoTxt').textContent = 'No se pudo cargar Python. Revisa tu conexión a internet y recarga la página.'; $('estadoPyPc').textContent = 'Sin Python: revisa tu internet';
     console.error(e);
   }
 }
@@ -576,13 +765,14 @@ function traducir(err) {
 }
 
 function pintarSalida(r) {
-  $('resultadoBox').classList.toggle('oculto', !r.salidas.length);
+  $('resultadoBox').classList.toggle('oculto', !r.salidas.length); $('salidaVacia').classList.add('oculto');
   $('salida').innerHTML = r.salidas.map(s =>
     s.tipo === 'tabla' ? `<div><div class="out-tabla">${s.html}</div><div class="out-nota">${esc(s.nota)}</div></div>`
     : s.tipo === 'imagen' ? `<img class="out-img" alt="Gráfico generado por tu código" src="${s.src}">`
     : `<pre class="out-texto">${esc(s.texto)}</pre>`).join('');
 }
 
+let ultimoError = null;
 function ejecutar(revisar) {
   const c = casoAct();
   $('aviso').innerHTML = '<p class="out-nota">Ejecutando…</p>';
@@ -591,6 +781,7 @@ function ejecutar(revisar) {
     try { r = correr(ta.value); } catch (e) { $('aviso').innerHTML = traducir({tipo:'Error', mensaje:String(e)}); return; }
     pintarSalida(r);
     marcarError(r.error ? r.error.linea : null);
+    ultimoError = r.error;
     if (r.error) { $('aviso').innerHTML = traducir(r.error); burbuja((r.error.texto || '').includes('___') || /'___'/.test(r.error.mensaje || '') ? `Te falta completar el <code>___</code> de la <b>línea ${r.error.linea}</b>. Las líneas de arriba sí funcionaron.` : `Python encontró un problema${r.error.linea ? ` en la <b>línea ${r.error.linea}</b>` : ''}. Te lo explico en el recuadro amarillo debajo del editor. ¡Tranquilidad, se arregla!`, 'ojo', true); return; }
     if (!revisar) { $('aviso').innerHTML = '<div class="aviso casi"><h3>Tu código funcionó</h3><div>Mira el resultado abajo. Cuando tengas tus respuestas, pulsa <b>Revisar respuesta</b>.</div></div>'; if (!est(c.id).hecho) burbuja('¡Funcionó! Mira el resultado debajo del editor. Si ya tienes tus respuestas, pulsa <b>Revisar respuesta</b>.', 'ok', true); return; }
     revisarRespuesta(c, r.vars);
@@ -644,25 +835,30 @@ function revisarRespuesta(c, vars) {
   if (despues > antes) { asc.textContent = `¡Me ascendieron! Ahora soy ${CARGOS[despues][0]}.`; asc.classList.remove('oculto'); } else asc.classList.add('oculto');
   const hay = CASOS.some(x => x.id === c.id + 1);
   $('btnSiguiente').textContent = 'Volver a la oficina';
-  abrir('dlgExito'); confeti();
+  abrir('dlgExito'); confeti(); notificar('Carla aprobó tu respuesta', `Misión ${c.id}: ${c.titulo} · +${s.puntos} puntos`);
   pintarLista(); pintarMarcador(); pintarPistas();
 }
 $('btnSiguiente').addEventListener('click', () => { cerrar('dlgExito'); irAOficina(); });
 
 $('btnEjecutar').addEventListener('click', () => ejecutar(false));
 $('btnRevisar').addEventListener('click', () => ejecutar(true));
-$('btnDatos').addEventListener('click', () => {
+let datosCargados = null;
+function cargarDatos() {
   const c = casoAct();
-  const r = correr(`import pandas as pd\n_d = pd.read_csv('${c.archivo}')\nprint('Archivo: ${c.archivo}  ·  Columnas:', ', '.join(_d.columns))\n_d.head(20)`);
-  pintarSalida(r); $('aviso').innerHTML = '<div class="aviso casi"><h3>Estas son las primeras 20 filas de los datos</h3><div>Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.</div></div>';
-});
+  if (!py) { $('datosCont').innerHTML = '<p class="vacio">Python todavía está cargando. Intenta en unos segundos.</p>'; return; }
+  if (datosCargados === c.id) return;
+  const r = correr(`import pandas as pd\n_d = pd.read_csv('${c.archivo}')\nprint('Columnas: ' + ', '.join(_d.columns) + f'   ·   {len(_d)} filas en total')\n_d.head(20)`);
+  $('datosCont').innerHTML = '<p class="vacio" style="margin-bottom:8px">Primeras 20 filas. Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.</p>' + r.salidas.map(x => x.tipo === 'tabla' ? `<div class="out-tabla">${x.html}</div>` : `<pre class="out-texto">${esc(x.texto)}</pre>`).join('');
+  datosCargados = c.id;
+}
+$('btnDatos').addEventListener('click', () => abrirVentana('datos'));
 
 // ---------- diálogos ----------
 function abrir(id) { $(id).hidden = false; const b = $(id).querySelector('button'); if (b) b.focus(); }
 function cerrar(id) { $(id).hidden = true; }
 document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => { const d = b.closest('.dialogo'); d.hidden = true; if (d.id === 'dlgBienvenida') { E.vioBienvenida = true; guardar(); } }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dialogo:not([hidden])').forEach(d => { if (d.id !== 'dlgExito' && !(d.id === 'dlgBienvenida' && !E.jugador)) d.hidden = true; }); });
-$('glosario').innerHTML = GLOSARIO.map(([t,d]) => `<dt>${esc(t)}</dt><dd>${fmtCode(d)}</dd>`).join('');
+$('glosario').innerHTML = $('glosarioPc').innerHTML = GLOSARIO.map(([t,d]) => `<dt>${esc(t)}</dt><dd>${fmtCode(d)}</dd>`).join('');
 $('btnGlosario').addEventListener('click', () => abrir('dlgGlosario'));
 let avatarElegido = 0;
 function pintarAvatares() {
@@ -829,16 +1025,97 @@ function actualizarObjetivo() {
     : `Sentarme en mi computadora y resolver "${c.titulo}"`;
 }
 function irAOficina() {
-  $('vistaTrabajo').classList.add('oculto'); $('vistaOficina').classList.remove('oculto');
+  $('vistaTrabajo').classList.add('oculto'); $('vistaOficina').classList.remove('oculto'); document.body.classList.remove('en-pc'); $('menuInicio').classList.add('oculto');
   actualizarObjetivo();
   const c = pendiente();
   if (c && E.jugador && !est(c.id).narr) { est(c.id).narr = true; guardar(); setTimeout(() => decir([['yo', c.narracion]]), 300); }
 }
 function irAComputadora(id) {
-  $('vistaOficina').classList.add('oculto'); $('vistaTrabajo').classList.remove('oculto');
+  $('vistaOficina').classList.add('oculto'); $('vistaTrabajo').classList.remove('oculto'); document.body.classList.add('en-pc');
   abrirCaso(id); window.scrollTo(0, 0);
+  const j = E.jugador || {nombre:'', avatar:0};
+  $('arrAv').innerHTML = avatarSVG(j.avatar); $('arrNombre').textContent = `Hola, ${j.nombre}`;
+  const a = $('arranque'); a.classList.remove('oculto', 'fuera');
+  setTimeout(() => a.classList.add('fuera'), sinMov ? 300 : 1100);
+  setTimeout(() => { a.classList.add('oculto'); const c = casoAct(); if (!est(c.id).hecho) notificar(`Nuevo correo de Carla`, `Misión ${c.id}: ${c.titulo}`, () => abrirVentana('correo')); }, sinMov ? 500 : 1500);
 }
-$('btnOficina').addEventListener('click', irAOficina);
+// ---------- ventanas ----------
+const VENT = {chat:'vChat', editor:'vEditor', correo:'vCorreo', datos:'vDatos', glosario:'vGlosario'};
+let zTop = 6;
+function abrirVentana(app) {
+  const v = $(VENT[app]); v.classList.remove('oculto', 'min'); v.style.zIndex = ++zTop;
+  if (app === 'datos') cargarDatos();
+  if (app === 'correo') $('globoCorreo').classList.add('oculto');
+  pintarTareas();
+}
+function pintarTareas() {
+  document.querySelectorAll('[data-tarea]').forEach(b => { const v = $(VENT[b.dataset.tarea]); b.classList.toggle('activa', !v.classList.contains('oculto') && !v.classList.contains('min')); });
+}
+document.querySelectorAll('[data-tarea]').forEach(b => b.addEventListener('click', () => {
+  const v = $(VENT[b.dataset.tarea]), visible = !v.classList.contains('oculto') && !v.classList.contains('min');
+  if (visible && +v.style.zIndex === zTop) { if (v.classList.contains('flotante')) v.classList.add('oculto'); else v.classList.add('min'); pintarTareas(); }
+  else abrirVentana(b.dataset.tarea);
+}));
+document.querySelectorAll('[data-abrir]').forEach(b => b.addEventListener('click', () => abrirVentana(b.dataset.abrir)));
+document.querySelectorAll('.ventana').forEach(v => {
+  v.addEventListener('pointerdown', () => { v.style.zIndex = ++zTop; });
+  v.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => { v.classList.add('min'); pintarTareas(); }));
+  v.querySelectorAll('[data-max]').forEach(b => b.addEventListener('click', () => { v.classList.toggle('max'); }));
+  v.querySelectorAll('[data-cerrar-v]').forEach(b => b.addEventListener('click', () => { v.classList.add('oculto'); pintarTareas(); }));
+  if (v.classList.contains('flotante')) {
+    const t = v.querySelector('.v-titulo');
+    t.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      const caja = v.parentElement.getBoundingClientRect(), r = v.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      t.setPointerCapture(e.pointerId);
+      const mover = ev => { v.style.left = Math.max(0, Math.min(caja.width - 120, ev.clientX - caja.left - dx)) + 'px'; v.style.top = Math.max(0, Math.min(caja.height - 40, ev.clientY - caja.top - dy)) + 'px'; };
+      const soltar = () => { t.removeEventListener('pointermove', mover); t.removeEventListener('pointerup', soltar); };
+      t.addEventListener('pointermove', mover); t.addEventListener('pointerup', soltar);
+    });
+  }
+});
+let toastT = null;
+function notificar(tit, sub, accion) {
+  const t = $('toast'); t.innerHTML = `<b>${esc(tit)}</b><small>${esc(sub)}</small>`; t.classList.remove('oculto');
+  t.onclick = () => { t.classList.add('oculto'); if (accion) accion(); };
+  if (tit.includes('correo')) $('globoCorreo').classList.remove('oculto');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('oculto'), 7000);
+}
+$('btnInicio').addEventListener('click', e => { e.stopPropagation(); $('menuInicio').classList.toggle('oculto'); });
+document.addEventListener('click', e => { if (!e.target.closest('#menuInicio')) $('menuInicio').classList.add('oculto'); });
+document.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', () => {
+  $('menuInicio').classList.add('oculto');
+  const m = b.dataset.menu;
+  if (m === 'oficina') irAOficina(); else if (m === 'personaje') abrirPersonaje(); else abrirVentana(m);
+}));
+$('icoOficina').addEventListener('click', irAOficina);
+function reloj() { const d = new Date(); $('reloj').textContent = hora(); $('fecha').textContent = d.toLocaleDateString('es', {weekday:'short', day:'numeric', month:'short'}); }
+reloj(); setInterval(reloj, 15000);
+ta.addEventListener('keyup', () => { $('estadoLinea').textContent = 'Línea ' + ta.value.slice(0, ta.selectionStart).split('\n').length; });
+ta.addEventListener('click', () => { $('estadoLinea').textContent = 'Línea ' + ta.value.slice(0, ta.selectionStart).split('\n').length; });
+
+// ---------- chat escrito ----------
+function responder(txt) {
+  const t = norm(txt), c = casoAct(), s = est(c.id);
+  const termino = GLOSARIO.find(([k]) => k.split(/[ ()]/).filter(w => w.length > 2).some(w => t.includes(norm(w))));
+  if (/hola|buenas|hey/.test(t)) return burbuja(`¡Hola, ${esc(E.jugador ? E.jugador.nombre : '')}! ¿En qué te ayudo? Puedes pedirme una explicación, una pista o preguntarme qué significa algo.`, '', true);
+  if (/gracias/.test(t)) return burbuja('¡De nada! Para eso estoy.', '', true);
+  if (/pista|no se|no entiendo|me trabe|atasc|ayuda/.test(t)) return $('btnPista').disabled ? burbuja('Ya usaste todas las pistas de esta misión. Mira lo que te expliqué arriba o pregúntame qué hacer ahora.', '', true) : (confirmarPista = confirmarPista, $('btnPista').click());
+  if (/que hago|ahora que|siguiente paso|como empiezo|por donde/.test(t)) return burbuja(siguientePaso(), 'ojo', true);
+  if (/explica|leccion|aprend|que necesito/.test(t)) { if ((s.paso || 0) < c.leccion.length) { s.paso = (s.paso || 0) + 1; guardar(); burbuja(`<b>${s.paso} de ${c.leccion.length}.</b> ${conCodigo(c.leccion[s.paso - 1])}`, 'leccion', true); pintarBotonesAsis(); return; } return burbuja('Ya te expliqué todo lo de esta misión. Si quieres repasar, pulsa <b>Repasar desde el inicio</b>.', '', true); }
+  if (/error|falla|fallo|rojo|amarillo|problema/.test(t)) return burbuja(ultimoError ? `El último problema fue en la <b>línea ${ultimoError.linea || '?'}</b>. Te lo explico en el recuadro amarillo de la ventana del editor. ${ultimoError.texto ? `Tu línea era: <code>${esc(ultimoError.texto)}</code>` : ''}` : 'No veo ningún error por ahora. ¡Vas bien!', 'ojo', true);
+  if (/dato|columna|tabla|archivo|csv/.test(t) && !termino) { abrirVentana('datos'); return burbuja('Te abrí la ventana con los datos del caso. Fíjate en los nombres exactos de las columnas.', '', true); }
+  if (/correo|ticket|mision|que pide|pregunta/.test(t)) return burbuja(`La misión es esta: ${esc(c.ticket)}`, '', true);
+  if (termino) return burbuja(`<b>${esc(termino[0])}:</b> ${fmtCode(termino[1])}`, 'leccion', true);
+  burbuja('Mmm, no te entendí del todo. Puedes escribirme cosas como <b>¿qué hago ahora?</b>, <b>dame una pista</b>, <b>explícame</b> o <b>¿qué es un DataFrame?</b>', '', true);
+}
+$('chatForm').addEventListener('submit', e => {
+  e.preventDefault(); const t = $('chatInput').value.trim(); if (!t) return;
+  $('chatInput').value = ''; yoDice(t);
+  if (/pista|no se|no entiendo|me trabe|atasc|ayuda/.test(norm(t)) && !$('btnPista').disabled) { yoSilencio = true; }
+  responder(t);
+});
+let yoSilencio = false;
 
 // ---------- dibujo ----------
 function rr(x, y, w, h, r, color) { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
@@ -936,7 +1213,7 @@ cv.width = COLS*TS*dpr; cv.height = FILAS*TS*dpr; g.scale(dpr, dpr);
 if (!desbloqueado(E.actual)) E.actual = 1;
 abrirCaso(E.actual);
 cargarCaras();
-$('asisAv').innerHTML = DATO_SVG;
+$('asisAv').innerHTML = DATO_SVG; $('avCarla').innerHTML = avatarSVG(NPC.carla.cara);
 irAOficina();
 requestAnimationFrame(bucle);
 if (!E.jugador) abrirPersonaje();
