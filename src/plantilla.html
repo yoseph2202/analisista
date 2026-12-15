@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisista</title>
+<meta name="claude:search" content="Analisista es un juego en español donde trabajas como analista de datos en una consultora ficticia y aprendes Python con pandas resolviendo casos de negocio. Cada caso trae un ticket, una lección paso a paso comparada con Excel, un editor de código que corre Python en el navegador, pistas y puntos. Parecido a un simulador de oficina o a un curso interactivo de programación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3141);--ink:light-dark(#06222e,#e3f3f8);
+--soft:light-dark(#46636f,#9dbcc7);--line:light-dark(#b9dbe6,#1d4a5c);--accent:#ff2e7e;--accent-ink:#ffffff;
+--ok:light-dark(#0f7b4f,#4fd69c);--warn:light-dark(#a45a00,#ffb44d);--bad:light-dark(#b3123f,#ff7a9e);
+--code-bg:#06222e;--code-ink:#e3f3f8;--chip:light-dark(#eef8fb,#0f3b4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;font-weight:600}
+code,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+button{font:inherit;font-weight:600;border-radius:10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:focus-visible,textarea:focus-visible,.caso:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primario{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.suave{border-color:var(--line)}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--ink);color:var(--bg)}
+header h1{font-size:30px;color:var(--bg)}
+header h1 span{color:var(--accent)}
+.empresa{font-size:13px;opacity:.8}
+.marcador{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.cargo{font-family:"Space Grotesk";font-size:18px}
+.barra{width:180px;height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+:root[data-theme=light] .barra,.barra{background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.barra i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .6s}
+.puntos{font-size:13px}
+header button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 50%,transparent);min-height:40px;padding:6px 14px}
+#estadoPy{font-size:13px;display:flex;gap:8px;align-items:center}
+#estadoPy .punto{width:10px;height:10px;border-radius:50%;background:var(--warn)}
+#estadoPy.listo .punto{background:#4fd69c}
+main{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.25fr);gap:20px;padding:20px 24px;max-width:1600px;margin:0 auto;align-items:start}
+@media(max-width:1150px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}aside{grid-column:1/-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+aside h2{font-size:18px;margin-bottom:12px}
+.casos{display:grid;gap:8px}
+@media(max-width:1150px){.casos{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
+.caso{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);font-weight:500;padding:10px 12px;border-radius:12px}
+.caso b{display:block;font-weight:600}
+.caso small{color:var(--soft);font-size:13px}
+.caso .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:14px;font-weight:600}
+.caso.activo{border-color:var(--accent)}
+.caso.hecho .n{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.caso.bloqueado{opacity:.5}
+.ayuda{margin-top:16px;font-size:14px;color:var(--soft)}
+.col{display:grid;gap:20px}
+.mensaje{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:"Space Grotesk";font-size:20px;color:#fff;background:var(--accent)}
+.avatar.diego{background:#1b7a9a}
+.de{font-size:13px;color:var(--soft);margin-bottom:4px}
+.mensaje h2{font-size:26px;margin-bottom:8px}
+.etiqueta{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:var(--chip);color:var(--soft);margin-right:6px}
+.ticket{font-size:17px}
+.leccion ol{padding-left:22px;margin:8px 0 0}
+.leccion li{margin-bottom:10px}
+.pistas{display:grid;gap:10px}
+.pista{background:var(--chip);border-radius:12px;padding:12px 14px;font-size:15px}
+.pista b{display:block;font-size:13px;color:var(--soft)}
+.trabajo{display:grid;gap:14px}
+.trabajo-cab{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.trabajo-cab h2{font-size:20px}
+.editor{display:grid;grid-template-columns:44px 1fr;background:var(--code-bg);border-radius:14px;overflow:hidden;border:2px solid var(--code-bg)}
+.editor:focus-within{border-color:var(--accent)}
+.gutter{padding:14px 8px 14px 0;text-align:right;color:#5f8796;font:14px/1.6 "JetBrains Mono",monospace;user-select:none;overflow:hidden;white-space:pre}
+.gutter .err{color:#fff;background:var(--accent);border-radius:4px;padding:0 3px}
+textarea{width:100%;min-height:380px;resize:vertical;border:0;outline:0;background:transparent;color:var(--code-ink);font-size:14px;line-height:1.6;padding:14px;white-space:pre;overflow:auto;tab-size:4}
+.botones{display:flex;flex-wrap:wrap;gap:10px}
+.atajo{font-size:13px;color:var(--soft)}
+#salida{display:grid;gap:12px}
+#salida:empty::before{content:"Aquí aparecerá el resultado de tu código. Pulsa Ejecutar para probarlo.";color:var(--soft);font-size:15px}
+.out-texto{background:var(--chip);border-radius:10px;padding:12px 14px;white-space:pre-wrap;font-size:13.5px;margin:0;overflow-x:auto}
+.out-tabla{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
+.out-nota{font-size:13px;color:var(--soft);margin-top:4px}
+table.tabla{border-collapse:collapse;font-size:13.5px;width:max-content;min-width:100%}
+table.tabla th,table.tabla td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.tabla thead th{position:sticky;top:0;background:var(--chip)}
+table.tabla tbody th{color:var(--soft);font-weight:500}
+.out-img{background:#fff;border-radius:10px;padding:8px;max-width:100%}
+.aviso{border-radius:12px;padding:14px 16px;border:2px solid}
+.aviso h3{font-size:17px;margin-bottom:6px}
+.aviso.error{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
+.aviso.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.aviso.casi{border-color:var(--line);background:var(--chip)}
+.aviso details{margin-top:8px;font-size:13px;color:var(--soft)}
+.aviso ul{margin:6px 0 0;padding-left:20px}
+.dialogo{position:fixed;inset:0;background:rgba(6,34,46,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.dialogo[hidden]{display:none}
+.caja{background:var(--panel);color:var(--ink);border-radius:20px;max-width:620px;width:100%;padding:28px;max-height:90vh;overflow:auto;position:relative}
+.caja h2{font-size:34px;margin-bottom:10px}
+.caja .pasos{display:grid;gap:12px;margin:18px 0}
+.caja .paso{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.caja .paso span{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600}
+.desglose{display:grid;gap:6px;margin:16px 0;font-size:16px}
+.desglose div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+.desglose .total{font-weight:600;font-size:19px;border:0}
+dl.glosario dt{font-weight:600;margin-top:12px}
+dl.glosario dd{margin:2px 0 0;color:var(--soft)}
+.confeti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.confeti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:caer 2.4s ease-in forwards}
+@keyframes caer{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.confeti{display:none}button:hover:not(:disabled){transform:none}.barra i{transition:none}}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Analis<span>ista</span></h1><div class="empresa">Tu primer trabajo en Andes Data, consultora de datos</div></div>
+  <div class="marcador">
+    <div id="estadoPy"><span class="punto"></span><span id="estadoTxt">Preparando Python… la primera vez tarda unos 20 segundos</span></div>
+    <div><div class="cargo" id="cargo">Practicante</div><div class="barra"><i id="barra" style="width:0%"></i></div><div class="puntos" id="puntos">0 puntos</div></div>
+    <button id="btnGlosario">Glosario</button>
+    <button id="btnComo">Cómo se juega</button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel">
+    <h2>Bandeja de entrada</h2>
+    <div class="casos" id="listaCasos"></div>
+    <p class="ayuda">Cada caso se desbloquea al terminar el anterior. Tu avance se guarda solo en este navegador.</p>
+    <button class="suave" id="btnReiniciar" style="width:100%;margin-top:6px">Empezar de cero</button>
+  </aside>
+
+  <section class="col">
+    <article class="panel mensaje">
+      <div class="avatar">C</div>
+      <div>
+        <div class="de">Carla, jefa de analítica · Ticket <span id="tNum"></span></div>
+        <h2 id="tTitulo"></h2>
+        <div style="margin-bottom:10px"><span class="etiqueta" id="tCliente"></span><span class="etiqueta" id="tDatos"></span></div>
+        <p class="ticket" id="tTexto"></p>
+        <p class="out-nota" id="tFuente"></p>
+      </div>
+    </article>
+    <article class="panel mensaje leccion">
+      <div class="avatar diego">D</div>
+      <div>
+        <div class="de">Diego, analista senior · Lo que necesitas saber</div>
+        <ol id="leccion"></ol>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="trabajo-cab"><h2>¿Te trabaste?</h2><button class="suave" id="btnPista">Pedir pista</button></div>
+      <p class="out-nota" id="pistaInfo"></p>
+      <div class="pistas" id="pistas"></div>
+    </article>
+  </section>
+
+  <section class="panel trabajo">
+    <div class="trabajo-cab">
+      <h2>Tu código</h2>
+      <div class="botones">
+        <button class="suave" id="btnDatos" disabled>Ver datos</button>
+        <button class="suave" id="btnReset">Volver al código inicial</button>
+      </div>
+    </div>
+    <p class="out-nota" style="margin:0">Completa los espacios <code>___</code> siguiendo los comentarios (las líneas con <code>#</code> son explicaciones y Python no las ejecuta).</p>
+    <div class="editor"><div class="gutter" id="gutter">1</div><textarea id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código Python"></textarea></div>
+    <div class="trabajo-cab">
+      <div class="botones">
+        <button id="btnEjecutar" disabled>Ejecutar</button>
+        <button class="primario" id="btnRevisar" disabled>Revisar respuesta</button>
+      </div>
+      <span class="atajo">Atajo: Ctrl + Enter para ejecutar</span>
+    </div>
+    <div id="aviso"></div>
+    <h2 style="font-size:18px">Resultado</h2>
+    <div id="salida"></div>
+  </section>
+</main>
+
+<div class="dialogo" id="dlgBienvenida" hidden>
+  <div class="caja" role="dialog" aria-modal="true" aria-labelledby="bienTit">
+    <h2 id="bienTit">¡Bienvenido a Andes Data!</h2>
+    <p>Hoy empiezas como <b>Practicante</b> de analista de datos. Ya sabes trabajar con tablas en Excel; aquí vas a aprender a hacer lo mismo, y más, con Python.</p>
+    <div class="pasos">
+      <div class="paso"><span>1</span><div><b>Lee el ticket.</b> Carla, tu jefa, te explica qué quiere saber el cliente.</div></div>
+      <div class="paso"><span>2</span><div><b>Aprende con Diego.</b> Te explica cada paso comparándolo con Excel.</div></div>
+      <div class="paso"><span>3</span><div><b>Completa el código y pulsa Ejecutar.</b> Prueba todas las veces que quieras: equivocarse no resta puntos.</div></div>
+      <div class="paso"><span>4</span><div><b>Pulsa Revisar respuesta.</b> Si aciertas, sumas puntos y subes de cargo.</div></div>
+    </div>
+    <p class="out-nota">No hay límite de tiempo. Si te trabas, pide una pista: las dos primeras son gratis.</p>
+    <button class="primario" data-cerrar>Empezar mi primer día</button>
+  </div>
+</div>
+
+<div class="dialogo" id="dlgExito" hidden>
+  <div class="caja" role="dialog" aria-modal="true" aria-labelledby="exitoTit">
+    <h2 id="exitoTit">¡Caso resuelto!</h2>
+    <p id="exitoMsg"></p>
+    <div class="desglose" id="exitoDesglose"></div>
+    <p id="exitoAscenso" class="aviso ok oculto"></p>
+    <button class="primario" id="btnSiguiente">Siguiente caso</button>
+  </div>
+</div>
+
+<div class="dialogo" id="dlgGlosario" hidden>
+  <div class="caja" role="dialog" aria-modal="true" aria-labelledby="gloTit">
+    <h2 id="gloTit">Glosario</h2>
+    <dl class="glosario" id="glosario"></dl>
+    <button class="primario" data-cerrar style="margin-top:18px">Cerrar</button>
+  </div>
+</div>
+
+<div class="dialogo" id="dlgReiniciar" hidden>
+  <div class="caja" role="dialog" aria-modal="true" aria-labelledby="reiTit">
+    <h2 id="reiTit">¿Empezar de cero?</h2>
+    <p>Se borrarán tus puntos, tu cargo y el código que escribiste en todos los casos. Esto no se puede deshacer.</p>
+    <div class="botones"><button class="suave" data-cerrar>Cancelar</button><button class="primario" id="btnReiniciarSi">Sí, empezar de cero</button></div>
+  </div>
+</div>
+
+<script type="application/json" id="datos">__DATOS__</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById('datos').textContent);
+const CASOS = D.casos, ARCHIVOS = D.archivos;
+const CARGOS = [["Practicante",0],["Analista Junior",300],["Analista",800],["Analista Senior",1500],["Líder de analítica",2500]];
+const GLOSARIO = [
+  ["Python","Un lenguaje de programación: le escribes instrucciones a la computadora y ella las ejecuta en orden, de arriba hacia abajo."],
+  ["pandas (pd)","Una librería de Python para trabajar con tablas. Es como tener Excel dentro de Python. Se carga con import pandas as pd."],
+  ["DataFrame (df)","Una tabla de pandas, con filas y columnas, igual que una hoja de Excel. Por costumbre la llamamos df."],
+  ["Variable","Un nombre que guarda un valor, como una celda con nombre. En respuesta_1 = 200, respuesta_1 guarda el número 200."],
+  ["Función","Una acción que Python sabe hacer, como SUMA() en Excel. Se escribe con paréntesis: len(df), df['total'].max()."],
+  ["Columna","Se elige con corchetes y comillas: df['total'] es la columna total."],
+  ["CSV","Un archivo de texto con una tabla, donde cada valor va separado por comas. Excel también los abre."],
+  ["Filtrar","Quedarse solo con las filas que cumplen una condición, como el autofiltro de Excel: df[df['estado'] == 'Cancelado']."],
+  ["== y =","Un solo = guarda un valor en una variable. Dos == comparan si dos cosas son iguales."],
+  ["NaN o vacío","Una celda sin dato. pandas la muestra como NaN."],
+  ["Tabla dinámica","Un resumen que reordena una tabla, como en Excel. En pandas se hace con pivot_table."],
+  ["Índice","La etiqueta de cada fila, a la izquierda de la tabla. Puede ser un número o un nombre, como el país."],
+  ["Comentario (#)","Todo lo que va después de # es una nota para personas. Python lo ignora."]
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtCode = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+// marca como código lo que parece código dentro de la lección
+const conCodigo = s => esc(s).replace(/((?:pd|df|t|tabla|cancelados|grandes|conteo|ranking)(?:\.[A-Za-z_]+|\[[^\]]*\])[^\s,]*(?:\([^)]*\))?|[a-z_]+\(\)|len\(df\))/g, '<code>$1</code>');
+
+// ---------- estado guardado ----------
+const CLAVE = 'analisista-v1';
+let E = {actual:1, casos:{}, vioBienvenida:false};
+try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && g.casos) E = Object.assign(E, g); } catch(e) {}
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch(e) {} };
+const est = id => (E.casos[id] ||= {intentos:0, pistas:0, hecho:false, puntos:0, codigo:null});
+const total = () => Object.values(E.casos).reduce((s,c) => s + (c.puntos||0), 0);
+const cargoDe = p => { let i = 0; CARGOS.forEach((c,k) => { if (p >= c[1]) i = k; }); return i; };
+const desbloqueado = id => id === 1 || est(id-1).hecho;
+const casoAct = () => CASOS.find(c => c.id === E.actual);
+
+// ---------- marcador ----------
+function pintarMarcador() {
+  const p = total(), i = cargoDe(p), sig = CARGOS[i+1];
+  $('cargo').textContent = CARGOS[i][0];
+  $('puntos').textContent = sig ? `${p} puntos · ${sig[1]-p} para ${sig[0]}` : `${p} puntos`;
+  $('barra').style.width = sig ? Math.min(100, (p-CARGOS[i][1])/(sig[1]-CARGOS[i][1])*100) + '%' : '100%';
+}
+function pintarLista() {
+  $('listaCasos').innerHTML = CASOS.map(c => {
+    const s = est(c.id), lock = !desbloqueado(c.id);
+    const cls = ['caso', c.id===E.actual?'activo':'', s.hecho?'hecho':'', lock?'bloqueado':''].join(' ');
+    const sub = s.hecho ? `Resuelto · ${s.puntos} pts` : lock ? 'Bloqueado' : c.id===E.actual ? 'En curso' : 'Disponible';
+    return `<button class="${cls}" data-caso="${c.id}" ${lock?'disabled':''}><span class="n">${s.hecho?'✓':c.id}</span><span><b>${esc(c.titulo)}</b><small>${sub}</small></span></button>`;
+  }).join('');
+}
+$('listaCasos').addEventListener('click', e => { const b = e.target.closest('[data-caso]'); if (b && !b.disabled) abrirCaso(+b.dataset.caso); });
+
+// ---------- caso ----------
+function abrirCaso(id) {
+  E.actual = id; guardar();
+  const c = casoAct(), s = est(id);
+  $('tNum').textContent = `${c.id} de ${CASOS.length}`;
+  $('tTitulo').textContent = c.titulo;
+  $('tCliente').textContent = 'Cliente: ' + c.cliente;
+  $('tDatos').textContent = c.tipo_datos === 'real' ? 'Datos reales' : 'Datos de práctica';
+  $('tTexto').textContent = c.ticket;
+  $('tFuente').textContent = c.fuente ? 'Fuente: ' + c.fuente : '';
+  $('leccion').innerHTML = c.leccion.map(l => `<li>${conCodigo(l)}</li>`).join('');
+  $('codigo').value = s.codigo ?? c.codigo_inicial;
+  $('aviso').innerHTML = ''; $('salida').innerHTML = '';
+  marcarError(null); pintarPistas(); pintarLista(); pintarMarcador();
+}
+function pintarPistas() {
+  const c = casoAct(), s = est(c.id);
+  $('pistas').innerHTML = c.pistas.slice(0, s.pistas).map((p,i) => `<div class="pista"><b>Pista ${i+1}</b>${conCodigo(p)}</div>`).join('');
+  const n = s.pistas;
+  $('btnPista').disabled = n >= c.pistas.length;
+  $('btnPista').textContent = n >= c.pistas.length ? 'No hay más pistas' : n === 2 ? 'Pedir la última pista' : 'Pedir pista';
+  $('pistaInfo').textContent = s.hecho ? '' : n < 2 ? `Las dos primeras pistas son gratis. Te quedan ${2-n} gratis.` : n === 2 ? 'La última pista casi te da la solución: si la pides, este caso vale 70 puntos en lugar de 100.' : 'Usaste las tres pistas: este caso vale 70 puntos. ¡Igual vale la pena terminarlo!';
+}
+let confirmarPista = false;
+$('btnPista').addEventListener('click', () => {
+  const s = est(E.actual);
+  if (s.pistas === 2 && !s.hecho && !confirmarPista) { confirmarPista = true; $('btnPista').textContent = 'Sí, quiero la última pista'; return; }
+  confirmarPista = false; s.pistas++; guardar(); pintarPistas();
+});
+
+// ---------- editor ----------
+const ta = $('codigo');
+function pintarGutter(errLinea) {
+  const n = ta.value.split('\n').length;
+  $('gutter').innerHTML = Array.from({length:n}, (_,i) => i+1 === errLinea ? `<span class="err">${i+1}</span>` : i+1).join('\n');
+  $('gutter').scrollTop = ta.scrollTop;
+}
+let lineaErr = null;
+const marcarError = l => { lineaErr = l; pintarGutter(l); };
+ta.addEventListener('input', () => { est(E.actual).codigo = ta.value; guardar(); pintarGutter(lineaErr); });
+ta.addEventListener('scroll', () => { $('gutter').scrollTop = ta.scrollTop; });
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!$('btnEjecutar').disabled) ejecutar(false); }
+});
+$('btnReset').addEventListener('click', () => { const c = casoAct(); ta.value = c.codigo_inicial; est(c.id).codigo = null; guardar(); marcarError(null); $('aviso').innerHTML=''; });
+
+// ---------- Python ----------
+const RUNNER = `
+import sys, io, ast, traceback, base64, json
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+pd.set_option("display.max_columns", 30)
+pd.set_option("display.width", 200)
+_ARCH = "<tu código>"
+
+def _render(v):
+    if v is None: return None
+    if isinstance(v, pd.DataFrame):
+        n = len(v)
+        return {"tipo": "tabla", "html": v.head(50).to_html(classes="tabla", border=0, max_cols=30),
+                "nota": (f"Mostrando 50 de {n} filas" if n > 50 else f"{n} filas") + f" × {v.shape[1]} columnas"}
+    if isinstance(v, pd.Series):
+        n = len(v)
+        return {"tipo": "tabla", "html": v.head(50).to_frame().to_html(classes="tabla", border=0),
+                "nota": f"Mostrando 50 de {n} valores" if n > 50 else f"{n} valores"}
+    if isinstance(v, (matplotlib.axes.Axes, matplotlib.figure.Figure)): return None
+    if isinstance(v, np.ndarray) and v.dtype == object: return {"tipo": "texto", "texto": repr(v.tolist())}
+    if isinstance(v, np.generic): v = v.item()
+    return {"tipo": "texto", "texto": repr(v)}
+
+def _plano(v):
+    if isinstance(v, np.generic): v = v.item()
+    if isinstance(v, (bool, int, float, str)) or v is None: return v
+    if isinstance(v, (pd.DataFrame, pd.Series)): return {"_tipo": "tabla"}
+    return str(v)
+
+def _vaciar(buf, salidas):
+    t = buf.getvalue()
+    if t:
+        salidas.append({"tipo": "texto", "texto": t.rstrip()})
+        buf.seek(0); buf.truncate()
+
+def ejecutar(codigo):
+    salidas, error, ns = [], None, {"__name__": "__main__"}
+    plt.close("all")
+    lineas = codigo.splitlines()
+    try:
+        arbol = ast.parse(codigo, _ARCH)
+    except SyntaxError as e:
+        l = e.lineno or 0
+        return json.dumps({"salidas": [], "vars": {}, "error": {"tipo": type(e).__name__, "linea": l,
+            "mensaje": str(e.msg), "texto": lineas[l-1].strip() if 0 < l <= len(lineas) else ""}})
+    buf = io.StringIO(); viejo = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    try:
+        for nodo in arbol.body:
+            if isinstance(nodo, ast.Expr):
+                v = eval(compile(ast.Expression(nodo.value), _ARCH, "eval"), ns)
+                _vaciar(buf, salidas)
+                r = _render(v)
+                if r: salidas.append(r)
+            else:
+                exec(compile(ast.Module([nodo], type_ignores=[]), _ARCH, "exec"), ns)
+                _vaciar(buf, salidas)
+    except Exception as e:
+        _vaciar(buf, salidas)
+        l = None
+        for fr in traceback.extract_tb(e.__traceback__):
+            if fr.filename == _ARCH: l = fr.lineno
+        error = {"tipo": type(e).__name__, "linea": l, "mensaje": str(e),
+                 "texto": lineas[l-1].strip() if l and l <= len(lineas) else ""}
+    finally:
+        sys.stdout, sys.stderr = viejo
+    for num in plt.get_fignums():
+        fig = plt.figure(num); b = io.BytesIO()
+        fig.savefig(b, format="png", dpi=110, bbox_inches="tight")
+        salidas.append({"tipo": "imagen", "src": "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()})
+    plt.close("all")
+    vs = {k: _plano(v) for k, v in ns.items() if k.startswith("respuesta_") or k == "recomendacion"}
+    return json.dumps({"salidas": salidas, "error": error, "vars": vs}, default=str)
+`;
+let py = null;
+async function iniciarPython() {
+  try {
+    py = await loadPyodide();
+    $('estadoTxt').textContent = 'Cargando pandas y gráficos…';
+    await py.loadPackage(['pandas','matplotlib']);
+    for (const [nombre, txt] of Object.entries(ARCHIVOS)) py.FS.writeFile(nombre, txt);
+    py.runPython(RUNNER);
+    $('estadoPy').classList.add('listo'); $('estadoTxt').textContent = 'Python listo';
+    ['btnEjecutar','btnRevisar','btnDatos'].forEach(b => $(b).disabled = false);
+  } catch (e) {
+    $('estadoTxt').textContent = 'No se pudo cargar Python. Revisa tu conexión a internet y recarga la página.';
+    console.error(e);
+  }
+}
+function correr(codigo) { return JSON.parse(py.globals.get('ejecutar')(codigo)); }
+
+// ---------- errores en español ----------
+function traducir(err) {
+  const L = err.linea ? `en la línea ${err.linea}` : '';
+  const m = err.mensaje || '';
+  let tit = 'Algo salió mal ' + L, txt = 'Revisa esa línea con calma y compárala con el ejemplo de la lección.';
+  const nombre = (m.match(/name '([^']+)'/) || [])[1];
+  if (/'___'/.test(m) || (err.texto || '').includes('___')) { tit = `Falta completar un espacio ___ ${L}`; txt = 'Reemplaza el ___ por lo que pide el comentario de arriba. Si no sabes qué va, pide una pista.'; }
+  else if (err.tipo === 'NameError') { tit = `Python no conoce «${nombre}» ${L}`; txt = 'Revisa que esté bien escrito (las mayúsculas cuentan) y que lo hayas creado en una línea anterior. Si es un texto, ponlo entre comillas: \'así\'.'; }
+  else if (err.tipo === 'KeyError') { tit = `No existe la columna ${m} ${L}`; txt = 'Revisa el nombre exacto de la columna con el botón Ver datos. Recuerda: sin tildes, en minúsculas y entre comillas.'; }
+  else if (err.tipo === 'IndentationError' || err.tipo === 'TabError') { tit = `Hay espacios de más o de menos al inicio de la línea ${err.linea}`; txt = 'En Python, los espacios al inicio de una línea importan. Borra los espacios del comienzo de esa línea.'; }
+  else if (err.tipo === 'SyntaxError') {
+    tit = `Python no entiende la línea ${err.linea}`;
+    txt = /unterminated string|EOL/.test(m) ? 'Abriste unas comillas y no las cerraste. Las comillas van en pares: \'texto\'.'
+        : /never closed|unexpected EOF|was not closed/.test(m) ? 'Hay un paréntesis o corchete que se abrió y no se cerró.'
+        : /unmatched/.test(m) ? 'Hay un paréntesis o corchete que se cierra sin haberse abierto.'
+        : /Maybe you meant '=='/.test(m) ? 'Para comparar se usan dos signos igual: ==. Un solo = sirve para guardar un valor.'
+        : /comma/.test(m) ? 'Parece que falta una coma entre dos valores.'
+        : 'Revisa que los paréntesis, corchetes y comillas estén completos y que no falten ni sobren signos.';
+  }
+  else if (err.tipo === 'AttributeError') { const f = (m.match(/attribute '([^']+)'/)||[])[1]; tit = `La función «${f}» no existe aquí (${L.replace('en ','')})`; txt = 'Revisa cómo se escribe. Las funciones correctas están en la lección de Diego.'; }
+  else if (err.tipo === 'TypeError') { tit = `Se mezclaron tipos de datos que no combinan ${L}`; txt = 'Pasa cuando se combina texto con números. Por ejemplo, una columna con números guardados como texto: primero hay que convertirla a número.'; }
+  else if (err.tipo === 'ValueError') { tit = `Un valor no tiene el formato esperado ${L}`; txt = 'Por ejemplo, un texto con comas o espacios no se convierte a número hasta quitarlos. También pasa si falta borrar las filas vacías.'; }
+  else if (err.tipo === 'FileNotFoundError') { tit = 'No encuentro el archivo'; txt = `Revisa el nombre entre comillas. El archivo de este caso se llama '${casoAct().archivo}'.`; }
+  return `<div class="aviso error"><h3>${esc(tit)}</h3><div>${esc(txt)}</div>${err.texto ? `<p class="out-nota">Tu línea: <code>${esc(err.texto)}</code></p>` : ''}<details><summary>Ver el mensaje original de Python</summary><code>${esc(err.tipo + ': ' + m)}</code></details></div>`;
+}
+
+function pintarSalida(r) {
+  $('salida').innerHTML = r.salidas.map(s =>
+    s.tipo === 'tabla' ? `<div><div class="out-tabla">${s.html}</div><div class="out-nota">${esc(s.nota)}</div></div>`
+    : s.tipo === 'imagen' ? `<img class="out-img" alt="Gráfico generado por tu código" src="${s.src}">`
+    : `<pre class="out-texto">${esc(s.texto)}</pre>`).join('');
+}
+
+function ejecutar(revisar) {
+  const c = casoAct();
+  $('aviso').innerHTML = '<p class="out-nota">Ejecutando…</p>';
+  setTimeout(() => {
+    let r;
+    try { r = correr(ta.value); } catch (e) { $('aviso').innerHTML = traducir({tipo:'Error', mensaje:String(e)}); return; }
+    pintarSalida(r);
+    marcarError(r.error ? r.error.linea : null);
+    if (r.error) { $('aviso').innerHTML = traducir(r.error); return; }
+    if (!revisar) { $('aviso').innerHTML = '<div class="aviso casi"><h3>Tu código funcionó</h3><div>Mira el resultado abajo. Cuando tengas tus respuestas, pulsa <b>Revisar respuesta</b>.</div></div>'; return; }
+    revisarRespuesta(c, r.vars);
+  }, 30);
+}
+
+// ---------- revisión ----------
+const norm = v => String(v).normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
+function compara(c, k, dado, esperado) {
+  if (dado === undefined) return {ok:false, msg:`Todavía no creaste <code>${k}</code>. Escribe una línea como <code>${k} = ...</code>`};
+  if (dado && typeof dado === 'object') return {ok:false, msg:`<code>${k}</code> guarda una tabla completa; aquí se espera un solo valor.`};
+  if (typeof esperado === 'number') {
+    const n = typeof dado === 'string' ? Number(dado.replace(/[ ,%]/g,'')) : Number(dado);
+    if (Number.isNaN(n)) return {ok:false, msg:`<code>${k}</code> debería ser un número, y es <code>${esc(dado)}</code>.`};
+    const tol = (c.tolerancia && c.tolerancia[k]) ?? Math.max(0.01, Math.abs(esperado)*1e-6);
+    return Math.abs(n - esperado) <= tol ? {ok:true} : {ok:false, msg:`<code>${k}</code> vale <code>${esc(n)}</code>, y todavía no es la respuesta. Revisa los pasos anteriores.`};
+  }
+  return norm(dado) === norm(esperado) ? {ok:true} : {ok:false, msg:`<code>${k}</code> vale <code>${esc(dado)}</code>, y todavía no es la respuesta. Si es un nombre, revisa que lo copiaste del resultado.`};
+}
+function revisarRespuesta(c, vars) {
+  const s = est(c.id);
+  const res = Object.entries(c.respuestas).map(([k,v]) => [k, compara(c, k, vars[k], v)]);
+  if (s.hecho) {
+    $('aviso').innerHTML = res.every(x => x[1].ok) ? '<div class="aviso ok"><h3>Sigue estando correcto</h3><div>Ya habías resuelto este caso. Puedes seguir practicando aquí o pasar al siguiente.</div></div>' : `<div class="aviso casi"><h3>Ya resolviste este caso antes</h3><ul>${res.filter(x=>!x[1].ok).map(x=>`<li>${x[1].msg}</li>`).join('')}</ul></div>`;
+    return;
+  }
+  s.intentos++; guardar();
+  if (!res.every(x => x[1].ok)) {
+    const bien = res.filter(x => x[1].ok).length;
+    $('aviso').innerHTML = `<div class="aviso casi"><h3>${bien ? '¡Vas bien! Te falta poco' : 'Todavía no, pero vas por buen camino'}</h3><ul>${res.map(([k,x]) => `<li>${x.ok ? `<code>${k}</code> está correcta.` : x.msg}</li>`).join('')}</ul><p class="out-nota">Equivocarse no resta puntos. Si te trabas, pide una pista.</p></div>`;
+    return;
+  }
+  // ¡correcto!
+  const antes = cargoDe(total());
+  const filas = [['Caso resuelto', s.pistas >= 3 ? 70 : 100]];
+  if (s.pistas >= 3) filas[0][0] = 'Caso resuelto (con la última pista)';
+  if (s.intentos === 1) filas.push(['Bonus: a la primera', 10]);
+  if (c.bonus_recomendacion) {
+    const rec = vars.recomendacion;
+    const okRec = typeof rec === 'string' && !rec.includes('___') && c.bonus_recomendacion.debe_mencionar.every(p => norm(rec).includes(norm(p)));
+    filas.push([okRec ? 'Bonus: buena recomendación' : 'Bonus de recomendación (menciona el país en tu recomendación)', okRec ? c.bonus_recomendacion.puntos : 0]);
+  }
+  s.puntos = filas.reduce((a,f) => a + f[1], 0); s.hecho = true; guardar();
+  const despues = cargoDe(total());
+  $('aviso').innerHTML = '<div class="aviso ok"><h3>¡Correcto!</h3><div>Respuesta revisada y aprobada por Carla.</div></div>';
+  $('exitoMsg').textContent = c.felicitacion;
+  $('exitoDesglose').innerHTML = filas.map(f => `<div><span>${esc(f[0])}</span><b>+${f[1]}</b></div>`).join('') + `<div class="total"><span>Total del caso</span><span>${s.puntos} puntos</span></div>`;
+  const asc = $('exitoAscenso');
+  if (despues > antes) { asc.textContent = `¡Te ascendieron! Ahora eres ${CARGOS[despues][0]}.`; asc.classList.remove('oculto'); } else asc.classList.add('oculto');
+  const hay = CASOS.some(x => x.id === c.id + 1);
+  $('btnSiguiente').textContent = hay ? 'Siguiente caso' : 'Ver mi bandeja';
+  abrir('dlgExito'); confeti();
+  pintarLista(); pintarMarcador(); pintarPistas();
+}
+$('btnSiguiente').addEventListener('click', () => { cerrar('dlgExito'); const c = casoAct(); if (CASOS.some(x => x.id === c.id + 1)) abrirCaso(c.id + 1); else $('aviso').innerHTML = '<div class="aviso ok"><h3>¡Terminaste el primer bloque!</h3><div>Pronto llegarán nuevos casos a tu bandeja. Puedes volver a cualquier caso para practicar.</div></div>'; });
+
+$('btnEjecutar').addEventListener('click', () => ejecutar(false));
+$('btnRevisar').addEventListener('click', () => ejecutar(true));
+$('btnDatos').addEventListener('click', () => {
+  const c = casoAct();
+  const r = correr(`import pandas as pd\n_d = pd.read_csv('${c.archivo}')\nprint('Archivo: ${c.archivo}  ·  Columnas:', ', '.join(_d.columns))\n_d.head(20)`);
+  pintarSalida(r); $('aviso').innerHTML = '<div class="aviso casi"><h3>Estas son las primeras 20 filas de los datos</h3><div>Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.</div></div>';
+});
+
+// ---------- diálogos ----------
+function abrir(id) { $(id).hidden = false; const b = $(id).querySelector('button'); if (b) b.focus(); }
+function cerrar(id) { $(id).hidden = true; }
+document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => { const d = b.closest('.dialogo'); d.hidden = true; if (d.id === 'dlgBienvenida') { E.vioBienvenida = true; guardar(); } }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dialogo:not([hidden])').forEach(d => { if (d.id !== 'dlgExito') d.hidden = true; }); });
+$('glosario').innerHTML = GLOSARIO.map(([t,d]) => `<dt>${esc(t)}</dt><dd>${fmtCode(d)}</dd>`).join('');
+$('btnGlosario').addEventListener('click', () => abrir('dlgGlosario'));
+$('btnComo').addEventListener('click', () => abrir('dlgBienvenida'));
+$('btnReiniciar').addEventListener('click', () => abrir('dlgReiniciar'));
+$('btnReiniciarSi').addEventListener('click', () => { E = {actual:1, casos:{}, vioBienvenida:true}; guardar(); cerrar('dlgReiniciar'); abrirCaso(1); });
+
+function confeti() {
+  const box = document.createElement('div'); box.className = 'confeti';
+  const col = ['#ff2e7e','#1b7a9a','#ffb44d','#4fd69c','#06222e'];
+  box.innerHTML = Array.from({length:70}, (_,i) => `<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*0.6}s"></i>`).join('');
+  document.body.appendChild(box); setTimeout(() => box.remove(), 3200);
+}
+
+// ---------- inicio ----------
+if (!desbloqueado(E.actual)) E.actual = 1;
+abrirCaso(E.actual);
+if (!E.vioBienvenida) abrir('dlgBienvenida');
+iniciarPython();
+}
+</script>
+</body>
+</html>

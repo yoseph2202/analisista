@@ -1,0 +1,201 @@
+venta_id,fecha,producto,categoria,cantidad,precio_unitario,total
+1001,2026-11-01,Agua 625 ml,Bebidas,1,1.8,1.8
+1002,2026-11-15,Galletas,Snacks,1,1.5,1.5
+1003,2026-11-20,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1004,2026-11-24,Yogur 1 L,Lácteos,4,7.5,30.0
+1005,2026-11-22,Papas fritas,Snacks,6,2.5,15.0
+1006,2026-11-20,Aceite 1 L,Abarrotes,4,9.9,39.6
+1007,2026-11-05,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1008,2026-11-28,Detergente,Limpieza,3,11.9,35.7
+1009,2026-11-19,Leche evaporada,Lácteos,3,4.3,12.9
+1010,2026-11-16,Gaseosa 1.5 L,Bebidas,1,6.5,6.5
+1011,2026-11-20,Galletas,Snacks,4,1.5,6.0
+1012,2026-11-11,Queso fresco,Lácteos,2,12.0,24.0
+1013,2026-11-05,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1014,2026-11-16,Aceite 1 L,Abarrotes,4,9.9,39.6
+1015,2026-11-09,Azúcar 1 kg,Abarrotes,2,4.2,8.4
+1016,2026-11-01,Galletas,Snacks,4,1.5,6.0
+1017,2026-11-30,Queso fresco,Lácteos,2,12.0,24.0
+1018,2026-11-06,Yogur 1 L,Lácteos,1,7.5,7.5
+1019,2026-11-10,Queso fresco,Lácteos,2,12.0,24.0
+1020,2026-11-09,Queso fresco,Lácteos,3,12.0,36.0
+1021,2026-11-29,Detergente,Limpieza,1,11.9,11.9
+1022,2026-11-24,Agua 625 ml,Bebidas,6,1.8,10.8
+1023,2026-11-07,Pan (bolsa),Panadería,2,3.0,6.0
+1024,2026-11-29,Yogur 1 L,Lácteos,2,7.5,15.0
+1025,2026-11-18,Gaseosa 1.5 L,Bebidas,2,6.5,13.0
+1026,2026-11-28,Queso fresco,Lácteos,2,12.0,24.0
+1027,2026-11-13,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1028,2026-11-10,Papas fritas,Snacks,2,2.5,5.0
+1029,2026-11-04,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1030,2026-11-07,Papas fritas,Snacks,2,2.5,5.0
+1031,2026-11-15,Pan (bolsa),Panadería,2,3.0,6.0
+1032,2026-11-06,Pan (bolsa),Panadería,3,3.0,9.0
+1033,2026-11-30,Azúcar 1 kg,Abarrotes,3,4.2,12.6
+1034,2026-11-19,Pan (bolsa),Panadería,2,3.0,6.0
+1035,2026-11-11,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1036,2026-11-15,Queso fresco,Lácteos,3,12.0,36.0
+1037,2026-11-02,Agua 625 ml,Bebidas,2,1.8,3.6
+1038,2026-11-18,Papas fritas,Snacks,4,2.5,10.0
+1039,2026-11-24,Detergente,Limpieza,2,11.9,23.8
+1040,2026-11-24,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1041,2026-11-23,Agua 625 ml,Bebidas,2,1.8,3.6
+1042,2026-11-15,Leche evaporada,Lácteos,3,4.3,12.9
+1043,2026-11-06,Leche evaporada,Lácteos,1,4.3,4.3
+1044,2026-11-30,Agua 625 ml,Bebidas,2,1.8,3.6
+1045,2026-11-08,Yogur 1 L,Lácteos,1,7.5,7.5
+1046,2026-11-22,Yogur 1 L,Lácteos,3,7.5,22.5
+1047,2026-11-12,Papas fritas,Snacks,1,2.5,2.5
+1048,2026-11-13,Pan (bolsa),Panadería,2,3.0,6.0
+1049,2026-11-16,Aceite 1 L,Abarrotes,4,9.9,39.6
+1050,2026-11-27,Detergente,Limpieza,6,11.9,71.4
+1051,2026-11-09,Detergente,Limpieza,2,11.9,23.8
+1052,2026-11-29,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1053,2026-11-02,Leche evaporada,Lácteos,1,4.3,4.3
+1054,2026-11-09,Leche evaporada,Lácteos,6,4.3,25.8
+1055,2026-11-02,Azúcar 1 kg,Abarrotes,3,4.2,12.6
+1056,2026-11-03,Queso fresco,Lácteos,1,12.0,12.0
+1057,2026-11-26,Yogur 1 L,Lácteos,1,7.5,7.5
+1058,2026-11-15,Galletas,Snacks,6,1.5,9.0
+1059,2026-11-14,Pan (bolsa),Panadería,2,3.0,6.0
+1060,2026-11-27,Pan (bolsa),Panadería,2,3.0,6.0
+1061,2026-11-06,Leche evaporada,Lácteos,6,4.3,25.8
+1062,2026-11-29,Aceite 1 L,Abarrotes,1,9.9,9.9
+1063,2026-11-18,Aceite 1 L,Abarrotes,4,9.9,39.6
+1064,2026-11-20,Galletas,Snacks,1,1.5,1.5
+1065,2026-11-24,Arroz 1 kg,Abarrotes,2,4.5,9.0
+1066,2026-11-07,Detergente,Limpieza,6,11.9,71.4
+1067,2026-11-23,Gaseosa 1.5 L,Bebidas,2,6.5,13.0
+1068,2026-11-05,Gaseosa 1.5 L,Bebidas,2,6.5,13.0
+1069,2026-11-05,Gaseosa 1.5 L,Bebidas,2,6.5,13.0
+1070,2026-11-23,Yogur 1 L,Lácteos,1,7.5,7.5
+1071,2026-11-09,Yogur 1 L,Lácteos,1,7.5,7.5
+1072,2026-11-26,Galletas,Snacks,2,1.5,3.0
+1073,2026-11-29,Yogur 1 L,Lácteos,3,7.5,22.5
+1074,2026-11-20,Leche evaporada,Lácteos,1,4.3,4.3
+1075,2026-11-17,Galletas,Snacks,1,1.5,1.5
+1076,2026-11-04,Papas fritas,Snacks,4,2.5,10.0
+1077,2026-11-11,Queso fresco,Lácteos,1,12.0,12.0
+1078,2026-11-03,Arroz 1 kg,Abarrotes,2,4.5,9.0
+1079,2026-11-13,Detergente,Limpieza,2,11.9,23.8
+1080,2026-11-16,Aceite 1 L,Abarrotes,6,9.9,59.4
+1081,2026-11-30,Detergente,Limpieza,3,11.9,35.7
+1082,2026-11-11,Agua 625 ml,Bebidas,3,1.8,5.4
+1083,2026-11-26,Gaseosa 1.5 L,Bebidas,1,6.5,6.5
+1084,2026-11-04,Leche evaporada,Lácteos,1,4.3,4.3
+1085,2026-11-09,Queso fresco,Lácteos,3,12.0,36.0
+1086,2026-11-15,Gaseosa 1.5 L,Bebidas,1,6.5,6.5
+1087,2026-11-06,Yogur 1 L,Lácteos,2,7.5,15.0
+1088,2026-11-21,Detergente,Limpieza,6,11.9,71.4
+1089,2026-11-15,Pan (bolsa),Panadería,3,3.0,9.0
+1090,2026-11-07,Agua 625 ml,Bebidas,1,1.8,1.8
+1091,2026-11-22,Queso fresco,Lácteos,3,12.0,36.0
+1092,2026-11-26,Papas fritas,Snacks,6,2.5,15.0
+1093,2026-11-21,Agua 625 ml,Bebidas,1,1.8,1.8
+1094,2026-11-19,Papas fritas,Snacks,2,2.5,5.0
+1095,2026-11-05,Pan (bolsa),Panadería,2,3.0,6.0
+1096,2026-11-11,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1097,2026-11-08,Yogur 1 L,Lácteos,6,7.5,45.0
+1098,2026-11-04,Aceite 1 L,Abarrotes,1,9.9,9.9
+1099,2026-11-19,Galletas,Snacks,1,1.5,1.5
+1100,2026-11-09,Azúcar 1 kg,Abarrotes,4,4.2,16.8
+1101,2026-11-11,Arroz 1 kg,Abarrotes,6,4.5,27.0
+1102,2026-11-18,Leche evaporada,Lácteos,1,4.3,4.3
+1103,2026-11-21,Leche evaporada,Lácteos,1,4.3,4.3
+1104,2026-11-04,Papas fritas,Snacks,1,2.5,2.5
+1105,2026-11-08,Aceite 1 L,Abarrotes,4,9.9,39.6
+1106,2026-11-06,Queso fresco,Lácteos,1,12.0,12.0
+1107,2026-11-26,Galletas,Snacks,4,1.5,6.0
+1108,2026-11-14,Pan (bolsa),Panadería,1,3.0,3.0
+1109,2026-11-15,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1110,2026-11-11,Gaseosa 1.5 L,Bebidas,1,6.5,6.5
+1111,2026-11-17,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1112,2026-11-01,Detergente,Limpieza,2,11.9,23.8
+1113,2026-11-21,Pan (bolsa),Panadería,1,3.0,3.0
+1114,2026-11-07,Queso fresco,Lácteos,1,12.0,12.0
+1115,2026-11-14,Aceite 1 L,Abarrotes,1,9.9,9.9
+1116,2026-11-29,Pan (bolsa),Panadería,3,3.0,9.0
+1117,2026-11-17,Arroz 1 kg,Abarrotes,6,4.5,27.0
+1118,2026-11-26,Arroz 1 kg,Abarrotes,4,4.5,18.0
+1119,2026-11-10,Leche evaporada,Lácteos,1,4.3,4.3
+1120,2026-11-09,Gaseosa 1.5 L,Bebidas,6,6.5,39.0
+1121,2026-11-06,Queso fresco,Lácteos,3,12.0,36.0
+1122,2026-11-26,Papas fritas,Snacks,1,2.5,2.5
+1123,2026-11-22,Azúcar 1 kg,Abarrotes,6,4.2,25.2
+1124,2026-11-19,Leche evaporada,Lácteos,4,4.3,17.2
+1125,2026-11-21,Queso fresco,Lácteos,3,12.0,36.0
+1126,2026-11-20,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1127,2026-11-17,Yogur 1 L,Lácteos,1,7.5,7.5
+1128,2026-11-17,Azúcar 1 kg,Abarrotes,6,4.2,25.2
+1129,2026-11-23,Arroz 1 kg,Abarrotes,2,4.5,9.0
+1130,2026-11-20,Pan (bolsa),Panadería,2,3.0,6.0
+1131,2026-11-13,Arroz 1 kg,Abarrotes,2,4.5,9.0
+1132,2026-11-06,Agua 625 ml,Bebidas,2,1.8,3.6
+1133,2026-11-30,Agua 625 ml,Bebidas,1,1.8,1.8
+1134,2026-11-24,Yogur 1 L,Lácteos,4,7.5,30.0
+1135,2026-11-01,Papas fritas,Snacks,3,2.5,7.5
+1136,2026-11-23,Aceite 1 L,Abarrotes,4,9.9,39.6
+1137,2026-11-20,Queso fresco,Lácteos,4,12.0,48.0
+1138,2026-11-03,Aceite 1 L,Abarrotes,12,9.9,118.8
+1139,2026-11-26,Yogur 1 L,Lácteos,1,7.5,7.5
+1140,2026-11-27,Agua 625 ml,Bebidas,1,1.8,1.8
+1141,2026-11-09,Leche evaporada,Lácteos,1,4.3,4.3
+1142,2026-11-08,Pan (bolsa),Panadería,1,3.0,3.0
+1143,2026-11-21,Papas fritas,Snacks,2,2.5,5.0
+1144,2026-11-09,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1145,2026-11-12,Yogur 1 L,Lácteos,1,7.5,7.5
+1146,2026-11-18,Detergente,Limpieza,2,11.9,23.8
+1147,2026-11-05,Gaseosa 1.5 L,Bebidas,1,6.5,6.5
+1148,2026-11-15,Queso fresco,Lácteos,2,12.0,24.0
+1149,2026-11-28,Azúcar 1 kg,Abarrotes,3,4.2,12.6
+1150,2026-11-13,Pan (bolsa),Panadería,6,3.0,18.0
+1151,2026-11-16,Yogur 1 L,Lácteos,1,7.5,7.5
+1152,2026-11-30,Pan (bolsa),Panadería,1,3.0,3.0
+1153,2026-11-10,Azúcar 1 kg,Abarrotes,2,4.2,8.4
+1154,2026-11-01,Agua 625 ml,Bebidas,3,1.8,5.4
+1155,2026-11-25,Arroz 1 kg,Abarrotes,1,4.5,4.5
+1156,2026-11-18,Agua 625 ml,Bebidas,2,1.8,3.6
+1157,2026-11-16,Galletas,Snacks,2,1.5,3.0
+1158,2026-11-09,Yogur 1 L,Lácteos,2,7.5,15.0
+1159,2026-11-22,Papas fritas,Snacks,3,2.5,7.5
+1160,2026-11-14,Yogur 1 L,Lácteos,2,7.5,15.0
+1161,2026-11-01,Galletas,Snacks,4,1.5,6.0
+1162,2026-11-30,Detergente,Limpieza,4,11.9,47.6
+1163,2026-11-17,Leche evaporada,Lácteos,2,4.3,8.6
+1164,2026-11-01,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1165,2026-11-10,Azúcar 1 kg,Abarrotes,2,4.2,8.4
+1166,2026-11-04,Arroz 1 kg,Abarrotes,4,4.5,18.0
+1167,2026-11-16,Aceite 1 L,Abarrotes,1,9.9,9.9
+1168,2026-11-05,Detergente,Limpieza,1,11.9,11.9
+1169,2026-11-01,Leche evaporada,Lácteos,1,4.3,4.3
+1170,2026-11-19,Agua 625 ml,Bebidas,1,1.8,1.8
+1171,2026-11-02,Agua 625 ml,Bebidas,3,1.8,5.4
+1172,2026-11-29,Yogur 1 L,Lácteos,1,7.5,7.5
+1173,2026-11-13,Queso fresco,Lácteos,6,12.0,72.0
+1174,2026-11-30,Pan (bolsa),Panadería,1,3.0,3.0
+1175,2026-11-07,Agua 625 ml,Bebidas,2,1.8,3.6
+1176,2026-11-24,Queso fresco,Lácteos,2,12.0,24.0
+1177,2026-11-25,Leche evaporada,Lácteos,3,4.3,12.9
+1178,2026-11-16,Aceite 1 L,Abarrotes,4,9.9,39.6
+1179,2026-11-27,Aceite 1 L,Abarrotes,1,9.9,9.9
+1180,2026-11-17,Agua 625 ml,Bebidas,1,1.8,1.8
+1181,2026-11-02,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1182,2026-11-30,Detergente,Limpieza,2,11.9,23.8
+1183,2026-11-04,Gaseosa 1.5 L,Bebidas,3,6.5,19.5
+1184,2026-11-18,Queso fresco,Lácteos,2,12.0,24.0
+1185,2026-11-19,Azúcar 1 kg,Abarrotes,1,4.2,4.2
+1186,2026-11-10,Azúcar 1 kg,Abarrotes,6,4.2,25.2
+1187,2026-11-13,Detergente,Limpieza,2,11.9,23.8
+1188,2026-11-06,Gaseosa 1.5 L,Bebidas,6,6.5,39.0
+1189,2026-11-22,Queso fresco,Lácteos,1,12.0,12.0
+1190,2026-11-27,Papas fritas,Snacks,1,2.5,2.5
+1191,2026-11-25,Detergente,Limpieza,6,11.9,71.4
+1192,2026-11-30,Papas fritas,Snacks,1,2.5,2.5
+1193,2026-11-22,Leche evaporada,Lácteos,2,4.3,8.6
+1194,2026-11-13,Gaseosa 1.5 L,Bebidas,1,6.5,6.5
+1195,2026-11-10,Queso fresco,Lácteos,1,12.0,12.0
+1196,2026-11-13,Agua 625 ml,Bebidas,1,1.8,1.8
+1197,2026-11-25,Azúcar 1 kg,Abarrotes,3,4.2,12.6
+1198,2026-11-04,Queso fresco,Lácteos,1,12.0,12.0
+1199,2026-11-07,Leche evaporada,Lácteos,1,4.3,4.3
+1200,2026-11-22,Pan (bolsa),Panadería,2,3.0,6.0
