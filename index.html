@@ -339,8 +339,8 @@ body.en-pc>header{display:none}
     <section class="ventana" id="vEditor" data-app="editor">
       <div class="v-titulo"><span class="v-ico ico-py"></span><span id="editorTitulo">mision.py · Editor de Python</span><div class="v-ctrl"><button data-min aria-label="Minimizar">–</button><button data-max aria-label="Maximizar">▢</button></div></div>
       <div class="barra-herr">
-        <button class="herr" id="btnEjecutar" disabled><span class="tri"></span>Ejecutar</button>
-        <button class="herr destacado" id="btnRevisar" disabled>✓ Revisar respuesta</button>
+        <button class="herr" id="btnEjecutar"><span class="tri"></span>Ejecutar</button>
+        <button class="herr destacado" id="btnRevisar">✓ Revisar respuesta</button>
         <span class="sep"></span>
         <button class="herr" id="btnDatos">Ver los datos</button>
         <button class="herr" id="btnReset">Reiniciar código</button>
@@ -647,9 +647,15 @@ const RUNNER = `
 import sys, io, ast, traceback, base64, json
 import numpy as np
 import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+_mpl = None
+plt = None
+def _activar_mpl():
+    global _mpl, plt
+    if _mpl is None:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot, matplotlib.axes, matplotlib.figure
+        plt = matplotlib.pyplot; _mpl = matplotlib
 pd.set_option("display.max_columns", 30)
 pd.set_option("display.width", 200)
 _ARCH = "<tu código>"
@@ -664,7 +670,7 @@ def _render(v):
         n = len(v)
         return {"tipo": "tabla", "html": v.head(50).to_frame().to_html(classes="tabla", border=0),
                 "nota": f"Mostrando 50 de {n} valores" if n > 50 else f"{n} valores"}
-    if isinstance(v, (matplotlib.axes.Axes, matplotlib.figure.Figure)): return None
+    if _mpl is not None and isinstance(v, (_mpl.axes.Axes, _mpl.figure.Figure)): return None
     if isinstance(v, np.ndarray) and v.dtype == object: return {"tipo": "texto", "texto": repr(v.tolist())}
     if isinstance(v, np.generic): v = v.item()
     return {"tipo": "texto", "texto": repr(v)}
@@ -683,7 +689,8 @@ def _vaciar(buf, salidas):
 
 def ejecutar(codigo):
     salidas, error, ns = [], None, {"__name__": "__main__"}
-    plt.close("all")
+    if any(k in codigo for k in ("plot", "plt", "matplotlib")): _activar_mpl()
+    if plt is not None: plt.close("all")
     lineas = codigo.splitlines()
     try:
         arbol = ast.parse(codigo, _ARCH)
@@ -712,28 +719,44 @@ def ejecutar(codigo):
                  "texto": lineas[l-1].strip() if l and l <= len(lineas) else ""}
     finally:
         sys.stdout, sys.stderr = viejo
-    for num in plt.get_fignums():
+    for num in (plt.get_fignums() if plt is not None else []):
         fig = plt.figure(num); b = io.BytesIO()
         fig.savefig(b, format="png", dpi=110, bbox_inches="tight")
         salidas.append({"tipo": "imagen", "src": "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()})
-    plt.close("all")
+    if plt is not None: plt.close("all")
     vs = {k: _plano(v) for k, v in ns.items() if k.startswith("respuesta_") or k == "recomendacion"}
     return json.dumps({"salidas": salidas, "error": error, "vars": vs}, default=str)
 `;
 let py = null;
+let pyFase = 'Descargando Python', mplListo = false, pyError = null;
+function estadoPython(txt) { $('estadoTxt').textContent = txt; $('estadoPyPc').textContent = txt; }
+const conLimite = (prom, ms, que) => Promise.race([prom, new Promise((_, no) => setTimeout(() => no(new Error(`${que} tardó más de ${ms/1000} segundos`)), ms))]);
 async function iniciarPython() {
+  const t0 = Date.now();
+  const tic = setInterval(() => estadoPython(`${pyFase}… ${Math.round((Date.now() - t0) / 1000)} s`), 1000);
   try {
-    py = await loadPyodide();
-    $('estadoTxt').textContent = 'Cargando pandas y gráficos…'; $('estadoPyPc').textContent = 'Cargando pandas…';
-    await py.loadPackage(['pandas','matplotlib']);
-    for (const [nombre, txt] of Object.entries(ARCHIVOS)) py.FS.writeFile(nombre, txt);
-    py.runPython(RUNNER);
-    $('estadoPy').classList.add('listo'); $('estadoTxt').textContent = 'Python listo'; $('trayPy').classList.add('listo'); $('estadoPyPc').textContent = 'Python listo';
-    ['btnEjecutar','btnRevisar'].forEach(b => $(b).disabled = false);
+    if (typeof loadPyodide !== 'function') throw new Error('No se pudo descargar el archivo de Python (pyodide.js)');
+    pyFase = 'Descargando Python (1 de 2)';
+    const inst = await conLimite(loadPyodide(), 150000, 'Descargar Python');
+    pyFase = 'Cargando pandas (2 de 2)';
+    await conLimite(inst.loadPackage(['pandas']), 150000, 'Cargar pandas');
+    for (const [nombre, txt] of Object.entries(ARCHIVOS)) inst.FS.writeFile(nombre, txt);
+    inst.runPython(RUNNER);
+    py = inst; clearInterval(tic);
+    estadoPython('Python listo'); $('estadoPy').classList.add('listo'); $('trayPy').classList.add('listo');
+    if (document.body.classList.contains('en-pc')) { burbuja('¡Python ya está listo! Ya puedes pulsar <b>Ejecutar</b>.', 'ok', true); notificar('Python está listo', 'Ya puedes ejecutar tu código'); }
   } catch (e) {
-    $('estadoTxt').textContent = 'No se pudo cargar Python. Revisa tu conexión a internet y recarga la página.'; $('estadoPyPc').textContent = 'Sin Python: revisa tu internet';
+    clearInterval(tic); pyError = String(e.message || e);
+    estadoPython('Python no cargó: recarga la página');
+    if (document.body.classList.contains('en-pc')) burbuja(`No pude preparar Python. Recarga la página (F5) para intentarlo de nuevo. Si vuelve a pasar, cuéntale a quien te dio el juego este mensaje: <code>${esc(pyError)}</code>`, 'ojo', true);
     console.error(e);
   }
+}
+async function asegurarGraficos(codigo) {
+  if (mplListo || !/plot|plt|matplotlib/.test(codigo)) return;
+  $('aviso').innerHTML = '<p class="out-nota">Preparando la herramienta de gráficos (solo la primera vez, unos segundos)…</p>';
+  estadoPython('Cargando gráficos…');
+  await py.loadPackage(['matplotlib']); mplListo = true; estadoPython('Python listo');
 }
 function correr(codigo) { return JSON.parse(py.globals.get('ejecutar')(codigo)); }
 
@@ -772,8 +795,14 @@ function pintarSalida(r) {
 }
 
 let ultimoError = null;
-function ejecutar(revisar) {
+async function ejecutar(revisar) {
   const c = casoAct();
+  if (!py) {
+    $('aviso').innerHTML = `<div class="aviso casi"><h3>Python todavía se está preparando</h3><div>${pyError ? 'No se pudo cargar. Recarga la página para intentarlo de nuevo.' : 'La primera vez tarda un poco porque se descarga. Te aviso apenas esté listo; mientras tanto puedes ir completando tu código.'}</div></div>`;
+    burbuja(pyError ? 'Python no pudo cargar. Recarga la página (F5).' : `Python todavía se está preparando (${esc($('estadoPyPc').textContent)}). Te aviso apenas esté listo.`, 'ojo', true);
+    return;
+  }
+  try { await asegurarGraficos(ta.value); } catch (e) { $('aviso').innerHTML = traducir({tipo:'Error', mensaje:'No se pudo cargar la herramienta de gráficos: ' + e}); return; }
   $('aviso').innerHTML = '<p class="out-nota">Ejecutando…</p>';
   setTimeout(() => {
     let r;
