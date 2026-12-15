@@ -144,6 +144,7 @@ public partial class Persona : Node3D
         var skin = mi.Skin;
         var matOrig = mi.GetActiveMaterial(0) as StandardMaterial3D;
         var nueva = new ArrayMesh();
+        var pies = new Dictionary<string, List<Vector3>> { ["l"] = new(), ["r"] = new() };
         for (var s = 0; s < original.GetSurfaceCount(); s++)
         {
             var arr = original.SurfaceGetArrays(s);
@@ -155,18 +156,21 @@ public partial class Persona : Node3D
             var col = new Color[n];
             for (var v = 0; v < n; v++)
             {
-                float r = 0, g = 0, bz = 0;
+                float r = 0, g = 0, bz = 0, pieL = 0, pieR = 0;
                 for (var k = 0; k < porVert; k++)
                 {
                     var idx = huesos[v * porVert + k];
                     var w = pesos[v * porVert + k];
                     if (w <= 0) continue;
                     var nombre = NombreBind(skin, idx);
+                    if (nombre.StartsWith("foot_") || nombre.StartsWith("ball_")) { if (nombre.EndsWith("_l")) pieL += w; else pieR += w; }
                     if (cfg.MangaCorta && nombre.StartsWith("lowerarm")) continue;
                     if (!Ropa.TryGetValue(nombre, out var grupo)) continue;
                     if (grupo == "camisa") r += w; else if (grupo == "pantalon") g += w; else bz += w;
                 }
                 col[v] = new Color(Suave(r), Suave(g), Suave(bz));
+                if (pieL > 0.5f) pies["l"].Add(verts[v]);
+                if (pieR > 0.5f) pies["r"].Add(verts[v]);
             }
             arr[(int)Mesh.ArrayType.Color] = col;
             // los canales extra de UV del modelo original no se usan: se quitan para no declarar su formato
@@ -184,6 +188,107 @@ public partial class Persona : Node3D
         }
         mi.Mesh = nueva;
         mi.Skin = skin;
+        foreach (var (lado, puntos) in pies) CrearZapato(mi, skin, "foot_" + lado, puntos, cfg);
+    }
+
+    /// <summary>
+    /// Zapato de verdad (geometría), porque pintar el pie dejaba ver los dedos. Se arma alrededor de los
+    /// vértices del pie en la pose de descanso: secciones redondeadas de talón a punta, con suela.
+    /// Va pegado al hueso del pie, así que sigue cualquier pose o animación.
+    /// </summary>
+    void CrearZapato(MeshInstance3D cuerpo, Skin? skin, string hueso, List<Vector3> puntos, Config cfg)
+    {
+        if (puntos.Count < 20 || _esq is null) return;
+        var bind = -1;
+        for (var i = 0; skin is not null && i < skin.GetBindCount(); i++)
+            if (NombreBind(skin, i) == hueso) { bind = i; break; }
+        if (bind < 0) return;
+        float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+        foreach (var p in puntos)
+        {
+            x0 = Mathf.Min(x0, p.X); x1 = Mathf.Max(x1, p.X); y0 = Mathf.Min(y0, p.Y); y1 = Mathf.Max(y1, p.Y);
+            z0 = Mathf.Min(z0, p.Z); z1 = Mathf.Max(z1, p.Z);
+        }
+        var largo = z1 - z0;                    // talón (z0) → punta (z1): el modelo mira hacia +Z
+        var margen = 0.008f;
+        var tope = y0 + Mathf.Min(y1 - y0, largo * 0.36f);
+        const int N = 18;                        // secciones a lo largo
+        const int M = 20;                        // puntos por sección
+        var ancho = new float[N]; var centro = new float[N]; var alto = new float[N];
+        for (var i = 0; i < N; i++)
+        {
+            float za = z0 + largo * i / N, zb = z0 + largo * (i + 1) / N, mn = float.MaxValue, mx = float.MinValue, my = y0;
+            foreach (var p in puntos)
+                if (p.Z >= za - 0.004f && p.Z <= zb + 0.004f) { mn = Mathf.Min(mn, p.X); mx = Mathf.Max(mx, p.X); my = Mathf.Max(my, p.Y); }
+            if (mn > mx) { mn = x0; mx = x1; }
+            ancho[i] = (mx - mn) / 2 + margen; centro[i] = (mx + mn) / 2; alto[i] = Mathf.Min(my, tope) + margen * 0.8f;
+        }
+        // suavizar perfiles
+        for (var pasada = 0; pasada < 2; pasada++)
+            for (var i = 1; i < N - 1; i++) { ancho[i] = (ancho[i - 1] + 2 * ancho[i] + ancho[i + 1]) / 4; alto[i] = (alto[i - 1] + 2 * alto[i] + alto[i + 1]) / 4; }
+
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        var suela = new Color(0.08f, 0.075f, 0.07f);
+        var cuero = Materiales.Hex(cfg.Zapatos);
+        var anillos = new List<Vector3[]>();
+        var piso = y0 - 0.006f;
+        for (var i = 0; i <= N; i++)
+        {
+            var u = (float)i / N;
+            var k = Mathf.Clamp(i, 0, N - 1);
+            // punta y talón redondeados
+            var red = u > 0.82f ? Mathf.Sqrt(Mathf.Max(0.12f, 1 - Mathf.Pow((u - 0.82f) / 0.18f, 2))) : u < 0.1f ? Mathf.Sqrt(Mathf.Max(0.05f, 1 - Mathf.Pow((0.1f - u) / 0.1f, 2))) : 1f;
+            var a = ancho[k] * (0.55f + 0.45f * red);
+            var arriba = piso + (alto[k] - piso) * (0.45f + 0.55f * red);
+            var b = (arriba - piso) / 2;
+            var cy = piso + b;
+            var z = z0 - margen * 0.7f + (largo + margen * 1.7f) * u;
+            var anillo = new Vector3[M];
+            for (var j = 0; j < M; j++)
+            {
+                var t = Mathf.Tau * j / M;
+                float c = Mathf.Cos(t), sn = Mathf.Sin(t);
+                var px = Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 2f / 3.2f) * a;
+                var py = Mathf.Sign(sn) * Mathf.Pow(Mathf.Abs(sn), 2f / (sn < 0 ? 6f : 2.6f)) * b;   // base plana, empeine redondo
+                anillo[j] = new Vector3(centro[k] + px, cy + py, z);
+            }
+            anillos.Add(anillo);
+        }
+        void Tri(Vector3 p1, Vector3 p2, Vector3 p3)
+        {
+            foreach (var p in new[] { p1, p2, p3 })
+            {
+                st.SetColor(p.Y < piso + 0.011f ? suela : cuero);
+                st.AddVertex(p);
+            }
+        }
+        for (var i = 0; i < anillos.Count - 1; i++)
+            for (var j = 0; j < M; j++)
+            {
+                var j2 = (j + 1) % M;
+                Tri(anillos[i][j], anillos[i + 1][j], anillos[i + 1][j2]);
+                Tri(anillos[i][j], anillos[i + 1][j2], anillos[i][j2]);
+            }
+        // tapas (talón y punta)
+        foreach (var (anillo, haciaAtras) in new[] { (anillos[0], true), (anillos[^1], false) })
+        {
+            var c = Vector3.Zero; foreach (var p in anillo) c += p; c /= M;
+            for (var j = 0; j < M; j++)
+            {
+                var j2 = (j + 1) % M;
+                if (haciaAtras) Tri(c, anillo[j2], anillo[j]); else Tri(c, anillo[j], anillo[j2]);
+            }
+        }
+        st.GenerateNormals();
+        var malla = st.Commit();
+        var mat = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.38f, MetallicSpecular = 0.6f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+        var zapato = new MeshInstance3D { Name = "Zapato_" + hueso, Mesh = malla, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.On };
+        var unido = new BoneAttachment3D { BoneName = hueso };
+        _esq.AddChild(unido);
+        unido.AddChild(zapato);
+        // vértice en espacio de la malla → espacio del hueso (pose de unión); la malla cuelga del esqueleto
+        zapato.Transform = skin!.GetBindPose(bind) * (_esq.GlobalTransform.AffineInverse() * cuerpo.GlobalTransform);
     }
 
     string NombreBind(Skin? skin, int idx)

@@ -19,7 +19,7 @@ PYTHON = os.environ.get("ANALISISTA_TEST_PYTHON") or sys.executable
 class Worker:
     def __init__(self, env=None):
         entorno = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", **(env or {})}
-        self.p = subprocess.Popen([PYTHON, "-I", "-u", str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.p = subprocess.Popen([PYTHON, "-I", "-X", "utf8", "-u", str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, text=True, encoding="utf-8", bufsize=1, env=entorno)
         self.n = 0
 
@@ -50,6 +50,12 @@ def compara(esperado, dado, tol):
     if isinstance(esperado, (int, float)):
         return abs(float(dado) - esperado) <= tol
     return str(dado).strip().lower() == str(esperado).strip().lower()
+
+
+def test_acentos_ida_y_vuelta(w):
+    r = w.ejecutar("print('Pequeño café en Perú: ñ á é í ó ú ü ¿¡')\nrespuesta_1 = 'año'")
+    assert r["salidas"][0]["texto"] == "Pequeño café en Perú: ñ á é í ó ú ü ¿¡"
+    assert r["vars"]["respuesta_1"] == "año"
 
 
 def test_hola(w):

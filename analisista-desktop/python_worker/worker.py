@@ -38,6 +38,11 @@ MAX_IMAGENES = 4
 MAX_PNG = 3_000_000       # bytes por imagen
 _ARCH = "<tu código>"
 
+# El protocolo es siempre UTF-8 con fin de línea \n. Con -I (aislado) Python ignora PYTHONUTF8 y
+# PYTHONIOENCODING, y en Windows usaría la página de códigos del sistema (cp1252): se fija aquí.
+sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+
 # Canal del protocolo: se guarda antes de que el código del jugador toque sys.stdout
 _canal = sys.stdout
 sys.stdout = io.StringIO()

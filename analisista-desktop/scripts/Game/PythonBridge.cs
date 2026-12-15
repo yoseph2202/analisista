@@ -128,6 +128,8 @@ public partial class PythonBridge : Node
             };
             foreach (var a in extra) psi.ArgumentList.Add(a);
             psi.ArgumentList.Add("-I");   // aislado: ignora PYTHONPATH y paquetes del usuario
+            psi.ArgumentList.Add("-X");   // -I también ignora PYTHONUTF8: el modo UTF-8 se pide así
+            psi.ArgumentList.Add("utf8");
             psi.ArgumentList.Add("-u");
             psi.ArgumentList.Add(Path.Combine(_carpeta, "worker.py"));
             psi.Environment["PYTHONIOENCODING"] = "utf-8";
