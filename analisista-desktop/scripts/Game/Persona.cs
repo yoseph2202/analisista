@@ -173,6 +173,9 @@ public partial class Persona : Node3D
                 if (pieR > 0.5f) pies["r"].Add(verts[v]);
             }
             arr[(int)Mesh.ArrayType.Color] = col;
+            var (vs, ns) = SuavizarTela(verts, arr[(int)Mesh.ArrayType.Normal].AsVector3Array(), arr[(int)Mesh.ArrayType.Index].AsInt32Array(), col);
+            arr[(int)Mesh.ArrayType.Vertex] = vs;
+            arr[(int)Mesh.ArrayType.Normal] = ns;
             // los canales extra de UV del modelo original no se usan: se quitan para no declarar su formato
             foreach (var c in new[] { Mesh.ArrayType.Custom0, Mesh.ArrayType.Custom1, Mesh.ArrayType.Custom2, Mesh.ArrayType.Custom3 }) arr[(int)c] = default;
             var flags = porVert == 8 ? Mesh.ArrayFormat.FlagUse8BoneWeights : 0;
@@ -289,6 +292,77 @@ public partial class Persona : Node3D
         unido.AddChild(zapato);
         // vértice en espacio de la malla → espacio del hueso (pose de unión); la malla cuelga del esqueleto
         zapato.Transform = skin!.GetBindPose(bind) * (_esq.GlobalTransform.AffineInverse() * cuerpo.GlobalTransform);
+    }
+
+    /// <summary>
+    /// La tela no marca músculos ni curvas como la piel: se alisa la superficie donde hay ropa
+    /// (suavizado de Laplace sobre vértices soldados por posición, para no abrir costuras de UV).
+    /// </summary>
+    static (Vector3[], Vector3[]) SuavizarTela(Vector3[] v, Vector3[] normales, int[] idx, Color[] col)
+    {
+        var n = v.Length;
+        var grupo = new int[n];
+        var mapa = new Dictionary<(int, int, int), int>();
+        var reps = new List<int>();
+        for (var i = 0; i < n; i++)
+        {
+            var k = ((int)MathF.Round(v[i].X * 20000), (int)MathF.Round(v[i].Y * 20000), (int)MathF.Round(v[i].Z * 20000));
+            if (!mapa.TryGetValue(k, out var g)) { g = reps.Count; mapa[k] = g; reps.Add(i); }
+            grupo[i] = g;
+        }
+        var G = reps.Count;
+        var vecinos = new HashSet<int>[G];
+        for (var g = 0; g < G; g++) vecinos[g] = new HashSet<int>();
+        for (var t = 0; t + 2 < idx.Length; t += 3)
+            for (var e = 0; e < 3; e++)
+            {
+                int a = grupo[idx[t + e]], b = grupo[idx[t + (e + 1) % 3]];
+                if (a != b) { vecinos[a].Add(b); vecinos[b].Add(a); }
+            }
+        var pos = new Vector3[G];
+        var peso = new float[G];
+        for (var g = 0; g < G; g++)
+        {
+            pos[g] = v[reps[g]];
+            var c = col[reps[g]];
+            // torso y piernas se alisan; zapatos no (van tapados)
+            peso[g] = Mathf.Clamp(c.R + c.G * 0.7f, 0, 1);
+        }
+        var tmp = new Vector3[G];
+        for (var it = 0; it < 20; it++)
+        {
+            for (var g = 0; g < G; g++)
+            {
+                if (peso[g] <= 0 || vecinos[g].Count == 0) { tmp[g] = pos[g]; continue; }
+                var m = Vector3.Zero;
+                foreach (var o in vecinos[g]) m += pos[o];
+                m /= vecinos[g].Count;
+                // Taubin: un paso hacia el promedio y otro hacia afuera, para no encoger la ropa
+                var f = (it % 2 == 0 ? 0.5f : -0.53f) * peso[g];
+                tmp[g] = pos[g] + (m - pos[g]) * f;
+            }
+            (pos, tmp) = (tmp, pos);
+        }
+        // normales nuevas (por grupo, ponderadas por área) para que la luz tampoco marque los músculos
+        var ng = new Vector3[G];
+        for (var t = 0; t + 2 < idx.Length; t += 3)
+        {
+            int a = grupo[idx[t]], b = grupo[idx[t + 1]], c = grupo[idx[t + 2]];
+            var cara = (pos[b] - pos[a]).Cross(pos[c] - pos[a]);
+            ng[a] += cara; ng[b] += cara; ng[c] += cara;
+        }
+        var r = new Vector3[n];
+        var rn = new Vector3[n];
+        for (var i = 0; i < n; i++)
+        {
+            var g = grupo[i];
+            r[i] = pos[g];
+            var nueva = ng[g].LengthSquared() > 0 ? ng[g].Normalized() : normales[i];
+            // el triángulo puede venir con el otro orden: se respeta el sentido de la normal original
+            if (nueva.Dot(normales[i]) < 0) nueva = -nueva;
+            rn[i] = normales[i].Lerp(nueva, peso[g]).Normalized();
+        }
+        return (r, rn);
     }
 
     string NombreBind(Skin? skin, int idx)
