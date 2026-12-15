@@ -111,6 +111,7 @@ table.tabla tbody th{color:var(--soft);font-weight:500}
 .aviso.casi{border-color:var(--line);background:var(--chip)}
 .aviso details{margin-top:8px;font-size:13px;color:var(--soft)}
 .aviso ul{margin:6px 0 0;padding-left:20px}
+.t-red{font-size:12px;opacity:.85}.t-red.sin{color:#ffb44d;opacity:1;font-weight:700}
 .dialogo{position:fixed;inset:0;background:rgba(6,34,46,.55);display:grid;place-items:center;padding:20px;z-index:20}
 .dialogo[hidden]{display:none}
 .caja{background:var(--panel);color:var(--ink);border-radius:20px;max-width:620px;width:100%;padding:28px;max-height:90vh;overflow:auto;position:relative}
@@ -250,13 +251,39 @@ body.en-pc>header{display:none}
 .burbuja.ojo{border-left:4px solid var(--accent)}
 @media(prefers-reduced-motion:no-preference){.burbuja.nueva{animation:aparece .35s ease-out}}
 @keyframes aparece{from{opacity:0;transform:translateY(6px)}}
-#vistaOficina{max-width:1100px;margin:0 auto;padding:18px 24px;display:grid;gap:14px}
-.objetivo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-.objetivo b{font-family:"Space Grotesk";font-size:18px}
-.objetivo small{color:var(--soft);display:block;font-size:13px}
-.escena{width:100%;max-width:max(560px,calc((100vh - 250px) * 1.6));margin:0 auto;position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--ink);background:#0c3141;line-height:0}
-#lienzo{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation}
-#cerca{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:20px;font-size:14px;line-height:1.4;pointer-events:none}
+#vistaOficina{position:fixed;left:0;right:0;bottom:0;top:var(--alto-cab,84px);background:#1b1d1f;overflow:hidden}
+#lienzo3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#vistaOficina .objetivo{position:absolute;left:16px;top:14px;max-width:min(520px,60vw);background:rgba(6,34,46,.82);color:#e3f3f8;border:0;border-radius:12px;padding:10px 14px;display:block;backdrop-filter:blur(4px)}
+#vistaOficina .objetivo small{color:#9fd0df}
+#vistaOficina .objetivo b{font-size:17px;color:#fff;line-height:1.35;display:block}
+#flecha{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(6,34,46,.82);color:#fff;border-radius:22px;padding:6px 14px 6px 8px;display:flex;gap:8px;align-items:center;font-size:14px;pointer-events:none}
+#flecha[hidden]{display:none}
+#flecha i{width:26px;height:26px;border-radius:50%;background:#ff2e7e;display:block;transform:rotate(var(--a,0));position:relative}
+#flecha i::after{content:"";position:absolute;left:8px;top:4px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:14px solid #fff}
+#mira{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1.5px rgba(0,0,0,.45);pointer-events:none;transition:transform .15s}
+#mira.sobre{transform:scale(2.2);background:#ff2e7e}
+#vistaOficina #cerca{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:rgba(6,34,46,.88);color:#fff;padding:7px 14px;border-radius:20px;font-size:15px;pointer-events:none;white-space:nowrap}
+#cerca kbd{background:#fff;color:#06222e;border-radius:5px;padding:1px 7px;font-weight:700;margin-right:4px;font-family:inherit}
+#entrar3d{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);background:rgba(6,34,46,.9);color:#fff;border:2px solid #ff2e7e;border-radius:16px;padding:12px 20px;display:grid;gap:4px;max-width:min(620px,86vw);text-align:center;cursor:pointer}
+#entrar3d[hidden]{display:none}
+#entrar3d b{font-family:"Space Grotesk";font-size:18px}
+#entrar3d span{font-size:13.5px;color:#cdeef7;line-height:1.5}
+.incidente{position:absolute;right:16px;top:14px;max-width:min(380px,40vw);border-radius:12px;padding:12px 14px;display:grid;gap:4px;color:#fff;font-size:14.5px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.incidente[hidden]{display:none}
+.incidente b{font-family:"Space Grotesk";font-size:17px}
+.incidente.alerta{background:#b9531a}.incidente.sismo{background:#b3171a;animation:late 1s infinite}.incidente.ok{background:#127a43}.incidente.trabajo{background:#1b5f7a}
+@keyframes late{50%{box-shadow:0 0 0 6px rgba(255,80,80,.45)}}
+@media(prefers-reduced-motion:reduce){.incidente.sismo{animation:none}}
+#vistaOficina .atajos{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(6,34,46,.82);color:#e3f3f8;padding:8px 10px;border-radius:14px;flex-wrap:nowrap;white-space:nowrap;justify-content:center;max-width:calc(100% - 32px)}
+#vistaOficina .atajos button{min-height:36px;padding:4px 12px;font-size:14px}
+#vistaOficina #charla{bottom:84px;max-width:760px;margin:0 auto;z-index:3}
+#charla[hidden]{display:none}
+#fundido{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;color:#fff;text-align:center;padding:30px}
+#fundido.si{opacity:1;pointer-events:auto}
+#fundido.texto{background:#0f2a1c}
+#fundido b{font-family:"Space Grotesk";font-size:30px}
+#fundido p{font-size:18px;line-height:1.6;max-width:640px}
+#fundido small{color:#a9d9bd;font-size:14px}
 #charla{position:absolute;left:16px;right:16px;bottom:16px;background:var(--panel);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:56px 1fr;gap:14px;line-height:1.5;box-shadow:0 8px 0 rgba(6,34,46,.25)}
 #charla svg{width:56px;height:56px;border-radius:50%;display:block}
 #charla b{font-family:"Space Grotesk";font-size:17px}
@@ -294,13 +321,16 @@ body.en-pc>header{display:none}
 </header>
 
 <section id="vistaOficina">
-  <div class="objetivo"><div><small>Lo que tengo que hacer ahora</small><b id="objetivo">Habla con Carla</b></div><span class="atajo">Camina con las flechas o haz clic en el piso · E para hablar</span></div>
-  <div class="escena">
-    <canvas id="lienzo" width="768" height="480" aria-label="Oficina de Andes Data. Usa los botones de abajo para moverte si prefieres no usar el teclado."></canvas>
-    <div id="cerca" hidden></div>
-    <div id="charla" hidden role="dialog" aria-live="polite"><div id="charlaAv"></div><div><b id="charlaQuien"></b><p id="charlaTxt"></p><div class="botones"><button class="suave" id="charlaSaltar">Saltar</button><button class="primario" id="charlaSig">Siguiente</button></div></div></div>
-  </div>
-  <div class="atajos"><span>Ir directo:</span><button class="suave" data-ir="carla">Con Carla</button><button class="suave" data-ir="diego">Con Diego</button><button class="primario" data-ir="pc">A mi computadora</button></div>
+  <canvas id="lienzo3d" aria-label="Oficina de Andes Data en 3D. Usa los botones Ir directo si prefieres no caminar."></canvas>
+  <div class="objetivo"><small>Lo que tengo que hacer ahora</small><b id="objetivo">Habla con Carla</b></div>
+  <div id="flecha" hidden><i></i><span id="flechaTxt"></span></div>
+  <div id="mira"></div>
+  <div id="cerca" hidden></div>
+  <div id="incidente" class="incidente" hidden></div>
+  <button id="entrar3d" hidden><b>Haz clic para entrar a la oficina</b><span>Ratón: mirar · W A S D o flechas: caminar · E: usar o hablar · C: agacharte · Shift: caminar rápido · Esc: soltar el ratón</span></button>
+  <div id="charla" hidden role="dialog" aria-live="polite"><div id="charlaAv"></div><div><b id="charlaQuien"></b><p id="charlaTxt"></p><div class="botones"><button class="suave" id="charlaSaltar">Saltar</button><button class="primario" id="charlaSig">Siguiente</button></div></div></div>
+  <div class="atajos"><span>Ir directo:</span><button class="suave" data-ir="carla">Con Carla</button><button class="suave" data-ir="diego">Con Diego</button><button class="suave" data-ir="servidor">Cuarto de servidores</button><button class="primario" data-ir="pc">A mi computadora</button><button class="suave" id="btnSonido">Sonido: sí</button></div>
+  <div id="fundido"></div>
 </section>
 
 <main id="vistaTrabajo" class="oculto">
@@ -395,7 +425,7 @@ body.en-pc>header{display:none}
       <button data-tarea="correo"><span class="v-ico ico-correo"></span>Correo<i class="globo oculto" id="globoCorreo"></i></button>
       <button data-tarea="datos"><span class="v-ico ico-datos"></span>Datos</button>
     </div>
-    <div class="t-bandeja"><span id="trayYo"></span><span id="trayPy" class="t-py" title="Python"></span><span class="t-reloj"><b id="reloj"></b><small id="fecha"></small></span></div>
+    <div class="t-bandeja"><span id="trayRed" class="t-red">Conectado</span><span id="trayYo"></span><span id="trayPy" class="t-py" title="Python"></span><span class="t-reloj"><b id="reloj"></b><small id="fecha"></small></span></div>
   </footer>
 
   <div class="arranque oculto" id="arranque"><div id="arrAv"></div><b id="arrNombre"></b><small>Iniciando sesión…</small></div>
@@ -447,6 +477,7 @@ body.en-pc>header{display:none}
 </div>
 
 <script type="application/json" id="datos">__DATOS__</script>
+<script type="text/plain" id="threeSrc">__THREE__</script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
 <script>window.PY_BASE = "https://cdn.jsdelivr.net/pyodide/v0.29.3/full/";</script>
 <script>
@@ -501,7 +532,7 @@ let E = {actual:1, casos:{}, vioBienvenida:false, jugador:null};
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && g.casos) E = Object.assign(E, g); } catch(e) {}
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch(e) {} };
 const est = id => (E.casos[id] ||= {intentos:0, pistas:0, hecho:false, puntos:0, codigo:null});
-const total = () => Object.values(E.casos).reduce((s,c) => s + (c.puntos||0), 0);
+const total = () => Object.values(E.casos).reduce((s,c) => s + (c.puntos||0), 0) + Object.values(E.bonos || {}).reduce((a,b) => a + b, 0);
 const cargoDe = p => { let i = 0; CARGOS.forEach((c,k) => { if (p >= c[1]) i = k; }); return i; };
 const desbloqueado = id => id === 1 || est(id-1).hecho;
 const casoAct = () => CASOS.find(c => c.id === E.actual);
@@ -901,6 +932,7 @@ function leerCSV(txt) {
 }
 function cargarDatos() {
   const c = casoAct();
+  if (window.SERVIDOR_CAIDO) { $('datosCont').innerHTML = '<p class="vacio">No se puede conectar con el servidor de archivos (SRV-DATOS). Vuelve a la oficina y revísalo en el cuarto de servidores.</p>'; datosCargados = null; return; }
   if (datosCargados === c.id) return;
   const filas = leerCSV(ARCHIVOS[c.archivo]), cab = filas[0], cuerpo = filas.slice(1, 21), total = filas.length - 1;
   $('datosCont').innerHTML = `<p class="vacio" style="margin-bottom:8px">Primeras ${cuerpo.length} de ${total} filas · ${cab.length} columnas. Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.</p>`
@@ -940,7 +972,7 @@ $('btnEmpezar').addEventListener('click', () => {
 $('inNombre').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnEmpezar').click(); });
 $('btnComo').addEventListener('click', abrirPersonaje);
 $('btnReiniciar').addEventListener('click', () => { cerrar('dlgBienvenida'); abrir('dlgReiniciar'); });
-$('btnReiniciarSi').addEventListener('click', () => { E = {actual:1, casos:{}, vioBienvenida:false, jugador:null}; guardar(); cerrar('dlgReiniciar'); abrirCaso(1); abrirPersonaje(); });
+$('btnReiniciarSi').addEventListener('click', () => { E = {actual:1, casos:{}, vioBienvenida:false, jugador:null, inc:{}, bonos:{}}; window.OBJ_EXTRA = null; guardar(); cerrar('dlgReiniciar'); abrirCaso(1); abrirPersonaje(); });
 
 function confeti() {
   const box = document.createElement('div'); box.className = 'confeti';
@@ -950,81 +982,14 @@ function confeti() {
 }
 
 // ---------- inicio ----------
-// ---------- oficina ----------
-const TS = 48, COLS = 16, FILAS = 10;
-const cv = $('lienzo'), g = cv.getContext('2d');
-const OBJ = [
-  {id:'mesaCarla', x:2, y:3, w:3, h:1, tipo:'mesa'},
-  {id:'mesaDiego', x:11, y:3, w:3, h:1, tipo:'mesa'},
-  {id:'miMesa', x:6, y:6, w:3, h:1, tipo:'mesa', mia:true},
-  {id:'pizarra', x:6, y:1, w:4, h:1, tipo:'pizarra'},
-  {id:'estante', x:11, y:1, w:3, h:1, tipo:'estante'},
-  {id:'cafe', x:14, y:6, w:1, h:1, tipo:'cafe'},
-  {id:'sofa', x:1, y:5, w:1, h:2, tipo:'sofa'},
-  {id:'planta1', x:1, y:1, w:1, h:1, tipo:'planta'},
-  {id:'planta2', x:1, y:8, w:1, h:1, tipo:'planta'},
-  {id:'planta3', x:14, y:8, w:1, h:1, tipo:'planta'}
-];
+// ---------- oficina (la escena 3D está en el módulo oficina3d) ----------
 const NPC = {
   carla: {nombre:'Carla', x:3, y:2, camisa:'#ff2e7e', cara:{piel:'#d9a07a', pelo:'#3a2416', fondo:'#ffd3e4', tipo:'largo'}},
   diego: {nombre:'Diego', x:12, y:2, camisa:'#1b7a9a', cara:{piel:'#b07850', pelo:'#1a1210', fondo:'#cdeef7', tipo:'corto'}}
 };
-const OBJETIVOS = {
-  carla: [[3,2],[2,3],[3,3],[4,3]], diego: [[12,2],[11,3],[12,3],[13,3]],
-  pc: [[6,6],[7,6],[8,6]], cafe: [[14,6]], pizarra: [[6,1],[7,1],[8,1],[9,1]]
-};
-const yo = {x:8, y:8, px:8*TS, py:8*TS, camino:[], alLlegar:null, paso:0};
-const caras = {};
-function imagen(svg) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return im; }
-function cargarCaras() {
-  caras.yo = imagen(avatarSVG(E.jugador ? E.jugador.avatar : 0));
-  caras.carla = imagen(avatarSVG(NPC.carla.cara)); caras.diego = imagen(avatarSVG(NPC.diego.cara));
-}
-const bloqueado = (x, y) => x <= 0 || y <= 0 || x >= COLS-1 || y >= FILAS-1
-  || OBJ.some(o => x >= o.x && x < o.x+o.w && y >= o.y && y < o.y+o.h)
-  || Object.values(NPC).some(n => n.x === x && n.y === y);
-function objetivoEn(x, y) { for (const [k, t] of Object.entries(OBJETIVOS)) if (t.some(([a,b]) => a === x && b === y)) return k; return null; }
-function vecinosLibres(k) {
-  const r = [];
-  OBJETIVOS[k].forEach(([a,b]) => [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy]) => { const x = a+dx, y = b+dy; if (!bloqueado(x,y) && !r.some(p => p[0]===x && p[1]===y)) r.push([x,y]); }));
-  return r;
-}
-function ruta(meta) {
-  const clave = (x,y) => x + ',' + y, prev = {[clave(yo.x,yo.y)]: null}, cola = [[yo.x,yo.y]];
-  while (cola.length) {
-    const [x,y] = cola.shift();
-    if (meta.some(m => m[0]===x && m[1]===y)) { const p = []; let k = clave(x,y); while (prev[k]) { p.unshift(k.split(',').map(Number)); k = prev[k]; } return p; }
-    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x+dx, ny = y+dy, k = clave(nx,ny); if (!bloqueado(nx,ny) && !(k in prev)) { prev[k] = clave(x,y); cola.push([nx,ny]); } }
-  }
-  return null;
-}
-const junto = k => OBJETIVOS[k].some(([a,b]) => Math.abs(a-yo.x) + Math.abs(b-yo.y) === 1);
-function irA(k) {
-  if (charlando()) return;
-  if (junto(k)) { interactuar(k); return; }
-  const p = ruta(vecinosLibres(k)); if (p) { yo.camino = p; yo.alLlegar = k; }
-}
-document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irA(b.dataset.ir)));
-cv.addEventListener('click', e => {
-  if (charlando()) return;
-  const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * COLS), y = Math.floor((e.clientY - r.top) / r.height * FILAS);
-  const k = objetivoEn(x, y);
-  if (k) return irA(k);
-  if (!bloqueado(x, y)) { const p = ruta([[x,y]]); if (p) { yo.camino = p; yo.alLlegar = null; } }
-});
-const teclas = {};
-const DIRS = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0], w:[0,-1], s:[0,1], a:[-1,0], d:[1,0]};
-const enOficina = () => !$('vistaOficina').classList.contains('oculto') && !document.querySelector('.dialogo:not([hidden])');
-document.addEventListener('keydown', e => {
-  if (!enOficina() || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-  if (charlando()) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') { e.preventDefault(); avanzarCharla(); } return; }
-  const k = DIRS[e.key] || DIRS[e.key.toLowerCase && e.key.toLowerCase()];
-  if (k) { e.preventDefault(); teclas[e.key.toLowerCase()] = k; yo.camino = []; yo.alLlegar = null; }
-  if (e.key === 'e' || e.key === 'E' || e.key === ' ' || e.key === 'Enter') { const c = cercano(); if (c) { e.preventDefault(); interactuar(c); } }
-});
-document.addEventListener('keyup', e => { delete teclas[e.key.toLowerCase()]; });
-const cercano = () => ['carla','diego','pc','cafe','pizarra'].find(junto);
-const NOMBRES = {carla:'hablar con Carla', diego:'hablar con Diego', pc:'usar mi computadora', cafe:'tomar un café', pizarra:'mirar la pizarra'};
+const NOMBRES = {carla:'hablar con Carla', diego:'hablar con Diego', pc:'sentarme en mi computadora', cafe:'tomar un café', pizarra:'mirar la pizarra'};
+function cargarCaras() {}
+const enOficina = () => !$('vistaOficina').classList.contains('oculto');
 
 // ---------- conversación ----------
 let charla = [], alTerminar = null;
@@ -1034,7 +999,7 @@ function decir(lineas, fin) {
 }
 function avanzarCharla(primera) {
   if (!primera) charla.shift();
-  if (!charla.length) { $('charla').hidden = true; const f = alTerminar; alTerminar = null; actualizarObjetivo(); if (f) f(); return; }
+  if (!charla.length) { $('charla').hidden = true; const f = alTerminar; alTerminar = null; if (f) f(); actualizarObjetivo(); return; }
   const [quien, txt] = charla[0];
   const j = E.jugador || {nombre:'Yo', avatar:0};
   $('charlaAv').innerHTML = quien === 'yo' ? avatarSVG(j.avatar) : avatarSVG(NPC[quien].cara);
@@ -1057,7 +1022,7 @@ function interactuar(k) {
         ['carla', c.id === 1 ? `¡Hola, ${n}! Qué bueno tenerte en el equipo. Te tengo tu primer ticket.` : `${n}, llegó un ticket nuevo. Se llama "${c.titulo}".`],
         ['carla', c.ticket],
         ['carla', 'En tu computadora, Dato, el asistente, te va a explicar todo lo que necesitas. ¡Ve cuando quieras!']
-      ], () => { s.ticket = true; E.actual = c.id; guardar(); });
+      ], () => { s.ticket = true; E.actual = c.id; guardar(); window.OFICINA && OFICINA.alRecibirTicket(c.id); });
     }
     return decir([['carla', `¿Cómo vas con "${c.titulo}"? Sin apuro: equivocarse es parte de aprender.`]]);
   }
@@ -1072,23 +1037,29 @@ function interactuar(k) {
   }
   if (k === 'cafe') decir([['yo', 'Un café y sigo con energía. Los datos no se analizan solos.']]);
   if (k === 'pizarra') {
+    if (window.OFICINA) OFICINA.refrescar();
     const hechos = CASOS.filter(x => est(x.id).hecho).length;
     decir([['yo', `La pizarra dice: "Casos del primer bloque: ${hechos} de ${CASOS.length} resueltos". ${hechos === CASOS.length ? '¡Están todos!' : 'Vamos por el siguiente.'}`]]);
   }
 }
 function actualizarObjetivo() {
   const c = pendiente(), s = c ? est(c.id) : null;
-  $('objetivo').textContent = !c ? 'Terminé el primer bloque. Puedo repasar casos en mi computadora.'
+  $('objetivo').textContent = window.OBJ_EXTRA ? window.OBJ_EXTRA : !c ? 'Terminé el primer bloque. Puedo repasar casos en mi computadora.'
     : !s.ticket ? 'Hablar con Carla para recibir mi próximo ticket'
     : `Sentarme en mi computadora y resolver "${c.titulo}"`;
 }
 function irAOficina() {
   $('vistaTrabajo').classList.add('oculto'); $('vistaOficina').classList.remove('oculto'); document.body.classList.remove('en-pc'); $('menuInicio').classList.add('oculto');
-  actualizarObjetivo();
+  $('vistaOficina').style.setProperty('--alto-cab', document.querySelector('header').offsetHeight + 'px');
+  actualizarObjetivo(); pintarMarcador();
   const c = pendiente();
-  if (c && E.jugador && !est(c.id).narr) { est(c.id).narr = true; guardar(); setTimeout(() => decir([['yo', c.narracion]]), 300); }
+  const entrar = () => { if (window.OFICINA) OFICINA.entrar(); };
+  if (c && E.jugador && !est(c.id).narr) { est(c.id).narr = true; guardar(); setTimeout(() => decir([['yo', c.narracion]], entrar), 300); }
+  else if (E.jugador) entrar();
 }
 function irAComputadora(id) {
+  if (window.OFICINA) OFICINA.salir();
+  pintarRed();
   $('vistaOficina').classList.add('oculto'); $('vistaTrabajo').classList.remove('oculto'); document.body.classList.add('en-pc');
   abrirCaso(id); window.scrollTo(0, 0);
   const j = E.jugador || {nombre:'', avatar:0};
@@ -1175,108 +1146,24 @@ $('chatForm').addEventListener('submit', e => {
 });
 let yoSilencio = false;
 
-// ---------- dibujo ----------
-function rr(x, y, w, h, r, color) { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
-function dibujarPersona(px, py, cara, camisa, nombre, bob) {
-  const cx = px + TS/2, base = py + TS - 4;
-  g.fillStyle = 'rgba(6,34,46,.25)'; g.beginPath(); g.ellipse(cx, base, 15, 5, 0, 0, 7); g.fill();
-  rr(cx - 13, base - 24 - bob, 26, 22, 9, camisa);
-  const hy = base - 46 - bob;
-  g.save(); g.beginPath(); g.arc(cx, hy + 13, 15, 0, 7); g.clip();
-  if (cara && cara.complete && cara.naturalWidth) g.drawImage(cara, cx - 15, hy - 2, 30, 30); else { g.fillStyle = '#f1c7a1'; g.fill(); }
-  g.restore();
-  g.strokeStyle = '#06222e'; g.lineWidth = 2; g.beginPath(); g.arc(cx, hy + 13, 15, 0, 7); g.stroke();
-  if (nombre) { g.font = '600 12px Inter, sans-serif'; const w = g.measureText(nombre).width + 12; rr(cx - w/2, hy - 20, w, 17, 8, 'rgba(6,34,46,.8)'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(nombre, cx, hy - 7); }
-}
-function aviso(x, y, t) {
-  const b = Math.sin(t / 250) * 3;
-  rr(x - 11, y - 30 + b, 22, 24, 11, '#ff2e7e');
-  g.fillStyle = '#fff'; g.font = '700 16px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('!', x, y - 12 + b);
-}
-function dibujar(t) {
-  const c = pendiente(), s = c ? est(c.id) : null;
-  for (let y = 0; y < FILAS; y++) for (let x = 0; x < COLS; x++) { g.fillStyle = (x + y) % 2 ? '#e9f6fa' : '#dff1f7'; g.fillRect(x*TS, y*TS, TS, TS); }
-  rr(5*TS - 8, 5*TS - 8, 5*TS + 16, 4*TS - 8, 14, '#c9e6ef');
-  g.fillStyle = '#06222e'; g.fillRect(0, 0, COLS*TS, TS); g.fillRect(0, 0, 10, FILAS*TS); g.fillRect(COLS*TS - 10, 0, 10, FILAS*TS); g.fillRect(0, FILAS*TS - 10, COLS*TS, 10);
-  [2, 3.6, 11.4, 13].forEach(x => { rr(x*TS, 8, TS*1.2, TS - 16, 4, '#9fd6e8'); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x*TS + 6, 12, 6, TS - 24); });
-  rr(7.6*TS, FILAS*TS - 12, TS*0.8, 12, 3, '#ff2e7e');
-  g.fillStyle = '#e3f3f8'; g.font = '600 14px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText('ANDES DATA', 8*TS, 30);
-  for (const o of OBJ) {
-    const x = o.x*TS, y = o.y*TS, w = o.w*TS, h = o.h*TS;
-    if (o.tipo === 'mesa') {
-      rr(x + 2, y + 6, w - 4, h - 8, 6, '#b97a4b'); rr(x + 2, y + 6, w - 4, 8, 6, '#d39463');
-      const mx = x + w/2 - 20; rr(mx, y - 6, 40, 26, 4, '#06222e');
-      const brilla = o.mia && c && s.ticket;
-      g.fillStyle = brilla ? (Math.sin(t/300) > 0 ? '#ff2e7e' : '#ff7aa9') : '#3d6b7d'; g.fillRect(mx + 4, y - 2, 32, 17);
-      rr(x + 10, y + 18, 18, 10, 3, '#f5f5f5');
-      if (o.mia) { g.fillStyle = '#06222e'; g.beginPath(); g.arc(x + w/2, y + h + 22, 12, 0, 7); g.fill(); }
-      if (o.mia && brilla) aviso(x + w/2, y - 4, t);
-    } else if (o.tipo === 'pizarra') {
-      rr(x + 4, y + 4, w - 8, h - 14, 4, '#ffffff'); g.strokeStyle = '#06222e'; g.lineWidth = 3; g.strokeRect(x + 4, y + 4, w - 8, h - 14);
-      const hechos = CASOS.filter(z => est(z.id).hecho).length;
-      g.fillStyle = '#06222e'; g.font = '600 13px Inter, sans-serif'; g.textAlign = 'left'; g.fillText(`Casos: ${hechos}/${CASOS.length}`, x + 14, y + 24);
-      for (let i = 0; i < CASOS.length; i++) { g.fillStyle = est(CASOS[i].id).hecho ? '#0f7b4f' : '#b9dbe6'; g.fillRect(x + 110 + i*14, y + 14, 10, 12); }
-    } else if (o.tipo === 'estante') {
-      rr(x + 2, y + 2, w - 4, h - 6, 4, '#8a5a36');
-      ['#ff2e7e','#1b7a9a','#ffb44d','#4fd69c','#e3f3f8','#7a5cff','#ff2e7e','#1b7a9a','#ffb44d'].forEach((col, i) => { g.fillStyle = col; g.fillRect(x + 8 + i*14, y + 10, 10, 26); });
-    } else if (o.tipo === 'cafe') {
-      rr(x + 8, y + 2, w - 16, h - 6, 6, '#46636f'); rr(x + 14, y + 10, w - 28, 12, 3, '#06222e');
-      g.fillStyle = '#ff2e7e'; g.beginPath(); g.arc(x + w - 16, y + 32, 3, 0, 7); g.fill(); rr(x + 17, y + 28, 12, 12, 3, '#ffffff');
-    } else if (o.tipo === 'sofa') {
-      rr(x + 4, y + 4, w - 8, h - 8, 12, '#1b7a9a'); rr(x + 14, y + 12, w - 22, h - 24, 8, '#2a93b5');
-    } else if (o.tipo === 'planta') {
-      rr(x + 14, y + 26, 20, 18, 4, '#b97a4b');
-      g.fillStyle = '#2f9e6a'; [[24,18,12],[16,22,9],[32,22,9],[24,8,9]].forEach(([a,b,r]) => { g.beginPath(); g.arc(x + a, y + b, r, 0, 7); g.fill(); });
-    }
-  }
-  const pj = [
-    ['carla', NPC.carla.x*TS, NPC.carla.y*TS, 0], ['diego', NPC.diego.x*TS, NPC.diego.y*TS, 0], ['yo', yo.px, yo.py, yo.camino.length || Object.keys(teclas).length ? Math.abs(Math.sin(yo.paso)) * 3 : 0]
-  ].sort((a, b) => a[2] - b[2]);
-  for (const [k, px, py, bob] of pj) {
-    if (k === 'yo') dibujarPersona(px, py, caras.yo, '#06222e', E.jugador ? E.jugador.nombre : '', bob);
-    else dibujarPersona(px, py, caras[k], NPC[k].camisa, NPC[k].nombre, 0);
-  }
-  if (c && !s.ticket) aviso(NPC.carla.x*TS + TS/2, NPC.carla.y*TS - 28, t);
-}
-function mover() {
-  if (charlando()) return;
-  const destino = yo.camino[0];
-  if (!destino && Object.keys(teclas).length) {
-    const [dx, dy] = Object.values(teclas).at(-1);
-    if (!bloqueado(yo.x + dx, yo.y + dy)) yo.camino = [[yo.x + dx, yo.y + dy]];
-  }
-  const d = yo.camino[0];
-  if (!d) return;
-  const tx = d[0]*TS, ty = d[1]*TS, v = 4;
-  yo.px += Math.sign(tx - yo.px) * Math.min(v, Math.abs(tx - yo.px));
-  yo.py += Math.sign(ty - yo.py) * Math.min(v, Math.abs(ty - yo.py));
-  yo.paso += 0.35;
-  if (yo.px === tx && yo.py === ty) {
-    yo.x = d[0]; yo.y = d[1]; yo.camino.shift();
-    if (!yo.camino.length && yo.alLlegar) { const k = yo.alLlegar; yo.alLlegar = null; interactuar(k); }
-  }
-}
-function bucle(t) {
-  if (!$('vistaOficina').classList.contains('oculto')) {
-    mover(); dibujar(t);
-    const k = !charlando() && cercano();
-    $('cerca').hidden = !k; if (k) $('cerca').textContent = `Pulsa E para ${NOMBRES[k]}`;
-  }
-  requestAnimationFrame(bucle);
-}
-const dpr = Math.min(2, window.devicePixelRatio || 1);
-cv.width = COLS*TS*dpr; cv.height = FILAS*TS*dpr; g.scale(dpr, dpr);
-
+function pintarRed() { const t = $('trayRed'); if (t) { t.textContent = window.SIN_INTERNET ? 'Sin internet' : 'Conectado'; t.classList.toggle('sin', !!window.SIN_INTERNET); } }
+window.JUEGO = {
+  interactuar, charlando, avanzarCharla, decir, pendiente, est, guardar, actualizarObjetivo, NOMBRES, enOficina, pintarRed,
+  E: () => E, casos: () => CASOS, nombre: () => (E.jugador ? E.jugador.nombre : ''),
+  bono(k, p) { E.bonos ||= {}; if (!E.bonos[k]) { E.bonos[k] = p; guardar(); pintarMarcador(); } }
+};
 // ---------- inicio ----------
 if (!desbloqueado(E.actual)) E.actual = 1;
 abrirCaso(E.actual);
 cargarCaras();
 $('asisAv').innerHTML = DATO_SVG; $('avCarla').innerHTML = avatarSVG(NPC.carla.cara);
 irAOficina();
-requestAnimationFrame(bucle);
 if (!E.jugador) abrirPersonaje();
 iniciarPython();
 }
+</script>
+<script type="module">
+__OFICINA3D__
 </script>
 </body>
 </html>
