@@ -448,6 +448,7 @@ body.en-pc>header{display:none}
 
 <script type="application/json" id="datos">__DATOS__</script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+<script>window.PY_BASE = "https://cdn.jsdelivr.net/pyodide/v0.29.3/full/";</script>
 <script>
 {
 const D = JSON.parse(document.getElementById('datos').textContent);
@@ -731,15 +732,29 @@ let py = null;
 let pyFase = 'Descargando Python', mplListo = false, pyError = null;
 function estadoPython(txt) { $('estadoTxt').textContent = txt; $('estadoPyPc').textContent = txt; }
 const conLimite = (prom, ms, que) => Promise.race([prom, new Promise((_, no) => setTimeout(() => no(new Error(`${que} tardó más de ${ms/1000} segundos`)), ms))]);
+let bajados = 0;
+async function precargar(nombres) {
+  // Descarga los archivos grandes mostrando los MB; el navegador los guarda y Pyodide los reutiliza.
+  await Promise.all(nombres.map(async n => {
+    const r = await fetch(window.PY_BASE + n);
+    if (!r.ok) throw new Error(`No se pudo descargar ${n} (código ${r.status})`);
+    if (!r.body) { bajados += (await r.arrayBuffer()).byteLength; return; }
+    const lector = r.body.getReader();
+    for (;;) { const {done, value} = await lector.read(); if (done) break; bajados += value.byteLength; }
+  }));
+}
+const mb = () => (bajados / 1048576).toFixed(1);
 async function iniciarPython() {
   const t0 = Date.now();
-  const tic = setInterval(() => estadoPython(`${pyFase}… ${Math.round((Date.now() - t0) / 1000)} s`), 1000);
+  const tic = setInterval(() => estadoPython(`${pyFase}… ${pyFase.startsWith('Descargando') ? mb() + ' MB · ' : ''}${Math.round((Date.now() - t0) / 1000)} s`), 1000);
   try {
     if (typeof loadPyodide !== 'function') throw new Error('No se pudo descargar el archivo de Python (pyodide.js)');
-    pyFase = 'Descargando Python (1 de 2)';
-    const inst = await conLimite(loadPyodide(), 150000, 'Descargar Python');
-    pyFase = 'Cargando pandas (2 de 2)';
-    await conLimite(inst.loadPackage(['pandas']), 150000, 'Cargar pandas');
+    pyFase = 'Descargando Python (1 de 3)';
+    await precargar(['pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json']);
+    pyFase = 'Iniciando Python (2 de 3)';
+    const inst = await conLimite(loadPyodide({indexURL: window.PY_BASE}), 120000, 'Iniciar Python');
+    pyFase = 'Cargando pandas (3 de 3)';
+    await conLimite(inst.loadPackage(['pandas'], {messageCallback: () => {}}), 180000, 'Cargar pandas');
     for (const [nombre, txt] of Object.entries(ARCHIVOS)) inst.FS.writeFile(nombre, txt);
     inst.runPython(RUNNER);
     py = inst; clearInterval(tic);
