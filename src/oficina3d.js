@@ -1,6 +1,15 @@
 // Oficina 3D de Andes Data (Lima). Primera persona con Three.js.
 // Se carga como módulo después del script principal, que expone window.JUEGO.
-const THREE = await import(URL.createObjectURL(new Blob([document.getElementById('threeSrc').textContent], {type: 'text/javascript'})));
+const blobJS = txt => URL.createObjectURL(new Blob([txt], {type: 'text/javascript'}));
+const threeURL = blobJS(document.getElementById('threeSrc').textContent);
+const THREE = await import(threeURL);
+// GLTFLoader de Three.js, con sus importaciones apuntando a la copia incrustada
+async function cargadorGLTF() {
+  const conThree = id => document.getElementById(id).textContent.replaceAll("from 'three'", `from '${threeURL}'`);
+  const bguURL = blobJS(conThree('bguSrc'));
+  const {GLTFLoader} = await import(blobJS(conThree('gltfSrc').replace("from '../utils/BufferGeometryUtils.js'", `from '${bguURL}'`)));
+  return new GLTFLoader();
+}
 const J = window.JUEGO;
 const $ = id => document.getElementById(id);
 const sinMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -326,7 +335,7 @@ function planta(x, z, alto = 1.1) {
   solido(x - 0.22, z - 0.22, x + 0.22, z + 0.22); return g;
 }
 const plantas = [planta(-8.5, -6.4), planta(8.4, -6.4), planta(-2.3, 6.5), planta(5.5, 2.5)];
-{ const sofa = grupo(-5.2, 6.4, Math.PI); poner(caja(2.0, 0.42, 0.8), new THREE.MeshStandardMaterial({color: '#3c4a57', roughness: 1}), 0, 0.21, 0, sofa); poner(caja(2.0, 0.5, 0.18), new THREE.MeshStandardMaterial({color: '#3c4a57', roughness: 1}), 0, 0.62, 0.33, sofa); solido(-6.25, 5.95, -4.15, 6.85); }
+let sofaSimple; { const sofa = sofaSimple = grupo(-5.2, 6.4, Math.PI); poner(caja(2.0, 0.42, 0.8), new THREE.MeshStandardMaterial({color: '#3c4a57', roughness: 1}), 0, 0.21, 0, sofa); poner(caja(2.0, 0.5, 0.18), new THREE.MeshStandardMaterial({color: '#3c4a57', roughness: 1}), 0, 0.62, 0.33, sofa); solido(-6.25, 5.95, -4.15, 6.85); }
 
 // pizarra con el avance (pared sur)
 const pizarraCanvas = document.createElement('canvas'); pizarraCanvas.width = 1024; pizarraCanvas.height = 512;
@@ -807,17 +816,62 @@ function bucle(t) {
   render.render(escena, cam);
 }
 
+// ---------- modelos 3D realistas (Poly Haven, licencia CC0) ----------
+// La oficina aparece al instante con formas simples; los modelos reales se cargan después y las reemplazan.
+async function cargarModelos() {
+  const datos = JSON.parse(document.getElementById('modelosSrc').textContent || '{}');
+  if (!Object.keys(datos).length) return;
+  const loader = await cargadorGLTF(), cache = {};
+  const modelo = async n => {
+    if (!datos[n]) return null;
+    cache[n] ||= new Promise((ok, mal) => {
+      const bin = atob(datos[n]), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      loader.parse(u8.buffer, '', g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); ok(g.scene); }, mal);
+    });
+    return (await cache[n]).clone();
+  };
+  // pone el modelo apoyado en el piso (o en y), centrado en x,z, con giro y escala opcional según su alto
+  async function colocar(n, x, y, z, rot = 0, alto = 0, padre = escena) {
+    const m = await modelo(n); if (!m) return null;
+    const g = new THREE.Group(); g.add(m);
+    let caja3 = new THREE.Box3().setFromObject(m);
+    if (alto) { const s = alto / (caja3.max.y - caja3.min.y); m.scale.setScalar(s); caja3 = new THREE.Box3().setFromObject(m); }
+    const c = caja3.getCenter(new THREE.Vector3());
+    m.position.set(-c.x, -caja3.min.y, -c.z);
+    g.position.set(x, y, z); g.rotation.y = rot; padre.add(g); return g;
+  }
+  try {
+    for (const p of plantas) { p.children.forEach(c => c.visible = false); await colocar('potted_plant_02', 0, 0, 0, azar() * 6, 1.25, p); }
+    if (await colocar('sofa_02', -5.2, 0, 6.45, Math.PI)) sofaSimple.visible = false;
+    await colocar('modern_coffee_table_01', -5.2, 0, 5.35, 0);
+    await colocar('modern_arm_chair_01', -6.75, 0, 5.2, Math.PI / 2);
+    await colocar('modern_arm_chair_01', -3.65, 0, 5.2, -Math.PI / 2);
+    solido(-5.8, 5.05, -4.6, 5.65); solido(-7.15, 4.8, -6.35, 5.6); solido(-4.05, 4.8, -3.25, 5.6);
+    await colocar('drawer_cabinet', -AN + 0.3, 0, -3.6, Math.PI / 2); solido(-AN, -4.2, -AN + 0.55, -3.0);
+    await colocar('drawer_cabinet', 6.6, 0, -6.7, 0); solido(6.0, -7, 7.2, -6.4);
+    await colocar('steel_frame_shelves_01', AN - 0.3, 0, 3.75, -Math.PI / 2); solido(AN - 0.55, 3.15, AN, 4.35);
+    await colocar('WetFloorSign_01', -7.7, 0, 3.4, 0.5);
+    const alarma = await colocar('fire_alarm', -2.7, 1.45, FO - 0.08, Math.PI);
+    await colocar('stationery_supplies', 0.45, 0.755, fila1z - 0.05, 0.3);
+    await colocar('stationery_supplies', -5.1, 0.755, -5.35, 2.8);
+    await colocar('stationery_supplies', 5.6, 0.755, -4.75, 3.4);
+  } catch (e) { console.warn('No se pudieron cargar algunos modelos 3D:', e); }
+}
+
 // ---------- API para el script principal ----------
 window.OFICINA = {
   entrar() { ajustar(); pintarPizarra(); setTimeout(ajustar, 50); alEntrar(); },
   salir() { soltarRaton(); },
   alRecibirTicket,
   refrescar() { pintarPizarra(); },
-  irDirecto
+  irDirecto,
+  _ver(x, z, g, c) { yo.x = x; yo.z = z; yo.giro = g; yo.cabeceo = c; }   // para pruebas
 };
 yo.giro = 0;
 pintarPizarra(); pintarReloj(); ajustar();
 servidorCaido(INC().servidor === 1); internetCaido(INC().internet === 1);
 requestAnimationFrame(bucle);
+setTimeout(cargarModelos, 300);
 if (J.enOficina()) window.OFICINA.entrar();
 document.body.classList.add('oficina-lista');

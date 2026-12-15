@@ -26,7 +26,8 @@ Ninguno resta puntos: resolverlos da puntos extra.
 - `index.html`: el juego listo para jugar (generado).
 - `src/plantilla.html`: el código del juego (escritorio, Dato, Python, puntajes).
 - `src/oficina3d.js`: la oficina 3D, las personas y los incidentes.
-- `vendor/three.module.min.js`: Three.js r170 (licencia MIT), se incrusta en `index.html`.
+- `vendor/`: Three.js r170 y su GLTFLoader (licencia MIT), se incrustan en `index.html`.
+- `modelos/`: muebles y plantas realistas de Poly Haven (CC0), ver `modelos/LICENCIAS.md`.
 - `casos/`: datos de cada caso (CSV) y `casos.json` con tickets, lecciones, pistas y respuestas.
 - `herramientas/generar_casos.py`: regenera los casos a partir de los datos del Banco Mundial.
 - `herramientas/construir.py`: une la plantilla y los casos en `index.html`.
