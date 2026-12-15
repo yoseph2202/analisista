@@ -126,7 +126,7 @@ public partial class Persona : Node3D
                 case 8: _anteI = b; break; case 9: _manoD = b; break; case 10: _manoI = b; break;
             }
         }
-        Posar();
+        ArmarAnimaciones(modelo);
         if (Sentado && _pelvis >= 0)
         {
             // sentar la cadera sobre la silla (0,56 m)
@@ -134,8 +134,10 @@ public partial class Persona : Node3D
             modelo.Position += new Vector3(0, 0.56f - y, 0);
             _raiz.Position = new Vector3(0, 0, -0.06f);   // un poco hacia el escritorio
         }
-        for (var b = 0; b < _esq.GetBoneCount(); b++) _base[b] = _esq.GetBonePoseRotation(b);
+        _listo = true;
     }
+
+    bool _listo;
 
     /// <summary>Pinta camisa, pantalón y zapatos según qué hueso mueve cada vértice.</summary>
     void PintarRopa(MeshInstance3D mi, Config cfg)
@@ -430,14 +432,9 @@ public partial class Persona : Node3D
 
     public override void _Process(double delta)
     {
-        if (_esq is null || _base.Count == 0) return;
+        if (_esq is null || !_listo) return;
         var dt = (float)delta;
         _t += dt;
-        foreach (var b in new[] { _pelvis, _spine2, _spine3, _cuello, _cabeza, _brazoD, _anteD, _brazoI, _anteI, _manoD, _manoI })
-            if (b >= 0) _esq.SetBonePoseRotation(b, _base[b]);
-
-        _gesto = Mathf.MoveToward(_gesto, Hablando ? 1 : 0, dt * 2.5f);
-        var t = _t + _fase;
 
         // girar el cuerpo hacia el jugador mientras conversan (solo de pie)
         var metaGiro = _giroBase;
@@ -445,36 +442,18 @@ public partial class Persona : Node3D
         var hacia = objetivo - GlobalPosition;
         if (EnConversacion && !Sentado && hacia.Length() < 4)
             metaGiro = Mathf.Atan2(-hacia.X, -hacia.Z);   // la persona mira hacia -Z local
+        if (Velocidad > 0.05f) metaGiro = _giroBase;       // caminando mira hacia donde va
         var giro = Mathf.LerpAngle(Rotation.Y, metaGiro, Mathf.Min(1, dt * 3f));
         Rotation = new Vector3(0, giro, 0);
+        ActualizarAnimacion(dt);
+    }
 
-        // respiración y balanceo suave
-        RotarModelo(_spine2, new Quaternion(Vector3.Right, Mathf.Sin(t * 1.6f) * 0.018f));
-        if (!Sentado) RotarModelo(_pelvis, new Quaternion(Vector3.Forward, Mathf.Sin(t * 0.45f) * 0.012f));
-
-        // gesto al hablar: brazo derecho que acompaña, un poco de torso
-        if (_gesto > 0.001f)
-        {
-            var k = _gesto;
-            RotarModelo(_spine3, new Quaternion(Vector3.Up, Mathf.Sin(t * 1.3f) * 0.05f * k));
-            if (!Sentado)
-            {
-                RotarModelo(_brazoD, new Quaternion(Vector3.Right, -0.35f * k + Mathf.Sin(t * 2.2f) * 0.08f * k));
-                RotarModelo(_anteD, new Quaternion(Vector3.Right, -0.9f * k + Mathf.Sin(t * 3.1f) * 0.18f * k));
-                RotarModelo(_manoD, new Quaternion(Vector3.Forward, Mathf.Sin(t * 2.7f) * 0.25f * k));
-                RotarModelo(_anteI, new Quaternion(Vector3.Right, -0.25f * k + Mathf.Sin(t * 2.4f + 1) * 0.06f * k));
-            }
-        }
-        else if (Sentado)
-        {
-            // teclear: manos que se mueven un poco
-            RotarModelo(_manoD, new Quaternion(Vector3.Right, Mathf.Sin(t * 9f) * 0.06f));
-            RotarModelo(_manoI, new Quaternion(Vector3.Right, Mathf.Sin(t * 8.3f + 2) * 0.06f));
-        }
-
-        // mirada: cabeza y cuello siguen al jugador cuando está cerca (con límites naturales)
+    /// <summary>Cabeza y cuello siguen al jugador cuando está cerca (con límites naturales). Va después de la animación.</summary>
+    void AplicarMirada(float dt)
+    {
+        if (_esq is null || !_listo) return;
         float metaY = 0, metaX = 0;
-        if (Objetivo is not null && _cabeza >= 0)
+        if (Objetivo is not null && _cabeza >= 0 && Velocidad < 0.05f)
         {
             var cab = _esq.GlobalTransform * _esq.GetBoneGlobalPose(_cabeza).Origin;
             var d = _raiz.GlobalTransform.Basis.Inverse() * (Objetivo.GlobalPosition - cab);
@@ -486,9 +465,8 @@ public partial class Persona : Node3D
         }
         _mirarY = Mathf.Lerp(_mirarY, metaY, Mathf.Min(1, dt * 4));
         _mirarX = Mathf.Lerp(_mirarX, metaX, Mathf.Min(1, dt * 4));
-        var asiente = _gesto * Mathf.Sin(t * 5.2f) * 0.035f;
         RotarModelo(_cuello, new Quaternion(Vector3.Up, _mirarY * 0.4f) * new Quaternion(Vector3.Right, _mirarX * 0.3f));
-        RotarModelo(_cabeza, new Quaternion(Vector3.Up, _mirarY * 0.6f) * new Quaternion(Vector3.Right, _mirarX * 0.7f + asiente));
+        RotarModelo(_cabeza, new Quaternion(Vector3.Up, _mirarY * 0.6f) * new Quaternion(Vector3.Right, _mirarX * 0.7f));
     }
 
     /// <summary>Punto de la cara, para el retrato en vivo del diálogo.</summary>

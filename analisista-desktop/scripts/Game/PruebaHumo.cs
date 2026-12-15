@@ -116,6 +116,8 @@ public partial class PruebaHumo : Node
         await Cuadros(30);
         Comprobar(m.Dialogo.Abierto, "Se abre la conversación con Carla");
         Comprobar(m.Personas["carla"].Hablando, "Carla gesticula mientras habla");
+        Comprobar(m.Personas["carla"].EstadoAnimacion == "de_pie" && m.Personas["rosa"].EstadoAnimacion == "sentado",
+            $"Animaciones con AnimationTree: Carla «{m.Personas["carla"].EstadoAnimacion}», Rosa «{m.Personas["rosa"].EstadoAnimacion}»");
         await Cuadros(60);
         await Captura("03_dialogo");
         for (var i = 0; i < 10 && m.Dialogo.Abierto; i++) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(3); }
