@@ -53,6 +53,11 @@ QUITAR_PAQUETES = ["pandas/tests", "numpy/tests", "numpy/_core/tests", "numpy/li
                    "contourpy/util/tests", "kiwisolver/tests", "fontTools/misc/plistlib/tests"]
 
 
+def huella_lock(p) -> str:
+    """Huella del lock sin importar si git lo dejó con fin de línea de Windows (CRLF) o Unix (LF)."""
+    return hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def sha256(p: Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -228,7 +233,7 @@ def construir(sin_pyc: bool):
         if f.is_file():
             archivos[f.relative_to(destino).as_posix()] = sha256(f)
     manifiesto = {"formato": 1, "python": py["version"], "plataforma": lock["plataforma"],
-                  "lock_sha256": sha256(LOCK),
+                  "lock_sha256": huella_lock(LOCK),
                   "paquetes": {p["nombre"]: p["version"] for p in lock["paquetes"]},
                   "archivos": archivos}
     (destino / "MANIFEST-analisista.json").write_text(json.dumps(manifiesto, indent=1) + "\n", encoding="utf-8")

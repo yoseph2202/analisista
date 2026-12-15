@@ -15,6 +15,11 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 
 
+def huella_lock(p) -> str:
+    """Huella del lock sin importar si git lo dejó con fin de línea de Windows (CRLF) o Unix (LF)."""
+    return hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def sha256(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -28,7 +33,7 @@ def main():
     m = json.loads((carpeta / "MANIFEST-analisista.json").read_text(encoding="utf-8"))
     problemas = []
     lock = RAIZ / "python_worker" / "runtime-windows.lock.json"
-    if lock.exists() and sha256(lock) != m["lock_sha256"]:
+    if lock.exists() and huella_lock(lock) != m["lock_sha256"]:
         problemas.append("el manifiesto se hizo con otro lock (vuelve a construir el runtime)")
     for rel, h in m["archivos"].items():
         f = carpeta / rel
