@@ -57,6 +57,7 @@ aside h2{font-size:18px;margin-bottom:12px}
 .mensaje{display:grid;grid-template-columns:44px 1fr;gap:14px}
 .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:"Space Grotesk";font-size:20px;color:#fff;background:var(--accent)}
 .avatar.diego{background:#1b7a9a}
+.avatar svg{width:44px;height:44px;border-radius:50%;display:block}
 .de{font-size:13px;color:var(--soft);margin-bottom:4px}
 .mensaje h2{font-size:26px;margin-bottom:8px}
 .etiqueta{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:var(--chip);color:var(--soft);margin-right:6px}
@@ -110,21 +111,62 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
 @keyframes caer{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.confeti{display:none}button:hover:not(:disabled){transform:none}.barra i{transition:none}}
 .oculto{display:none!important}
+#vistaOficina{max-width:1100px;margin:0 auto;padding:18px 24px;display:grid;gap:14px}
+.objetivo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.objetivo b{font-family:"Space Grotesk";font-size:18px}
+.objetivo small{color:var(--soft);display:block;font-size:13px}
+.escena{width:100%;max-width:max(560px,calc((100vh - 250px) * 1.6));margin:0 auto;position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--ink);background:#0c3141;line-height:0}
+#lienzo{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation}
+#cerca{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:20px;font-size:14px;line-height:1.4;pointer-events:none}
+#charla{position:absolute;left:16px;right:16px;bottom:16px;background:var(--panel);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:56px 1fr;gap:14px;line-height:1.5;box-shadow:0 8px 0 rgba(6,34,46,.25)}
+#charla svg{width:56px;height:56px;border-radius:50%;display:block}
+#charla b{font-family:"Space Grotesk";font-size:17px}
+#charla p{margin:4px 0 10px;font-size:17px}
+#charla .botones{justify-content:flex-end}
+.atajos{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.atajos span{color:var(--soft);font-size:14px}
+.yo{display:flex;gap:10px;align-items:center}
+.yo svg{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent)}
+.yo b{display:block;font-family:"Space Grotesk";font-size:17px}
+.yo small{font-size:12px;opacity:.8}
+.avatares{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:8px 0 16px}
+.avatares button{padding:4px;border-radius:50%;aspect-ratio:1;border:3px solid transparent;background:none;min-height:0}
+.avatares button[aria-pressed=true]{border-color:var(--accent)}
+.avatares svg{width:100%;height:auto;display:block;border-radius:50%}
+.campo{display:grid;gap:6px;margin:14px 0 4px;font-weight:600}
+.campo input{font:inherit;font-size:17px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.campo input:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.yo-mensaje{background:var(--ink);color:var(--bg);border:0}
+.yo-mensaje .de{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.yo-mensaje p{margin:0;font-size:17px;font-style:italic}
+.avatar-yo svg{width:44px;height:44px;border-radius:50%;display:block}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Analis<span>ista</span></h1><div class="empresa">Tu primer trabajo en Andes Data, consultora de datos</div></div>
   <div class="marcador">
+    <div class="yo" id="yo"></div>
     <div id="estadoPy"><span class="punto"></span><span id="estadoTxt">Preparando Python… la primera vez tarda unos 20 segundos</span></div>
-    <div><div class="cargo" id="cargo">Practicante</div><div class="barra"><i id="barra" style="width:0%"></i></div><div class="puntos" id="puntos">0 puntos</div></div>
+    <div><div class="cargo" id="cargo" hidden>Practicante</div><div class="barra"><i id="barra" style="width:0%"></i></div><div class="puntos" id="puntos">0 puntos</div></div>
     <button id="btnGlosario">Glosario</button>
-    <button id="btnComo">Cómo se juega</button>
+    <button id="btnComo">Mi personaje</button>
   </div>
 </header>
 
-<main>
+<section id="vistaOficina">
+  <div class="objetivo"><div><small>Lo que tengo que hacer ahora</small><b id="objetivo">Habla con Carla</b></div><span class="atajo">Camina con las flechas o haz clic en el piso · E para hablar</span></div>
+  <div class="escena">
+    <canvas id="lienzo" width="768" height="480" aria-label="Oficina de Andes Data. Usa los botones de abajo para moverte si prefieres no usar el teclado."></canvas>
+    <div id="cerca" hidden></div>
+    <div id="charla" hidden role="dialog" aria-live="polite"><div id="charlaAv"></div><div><b id="charlaQuien"></b><p id="charlaTxt"></p><div class="botones"><button class="suave" id="charlaSaltar">Saltar</button><button class="primario" id="charlaSig">Siguiente</button></div></div></div>
+  </div>
+  <div class="atajos"><span>Ir directo:</span><button class="suave" data-ir="carla">Con Carla</button><button class="suave" data-ir="diego">Con Diego</button><button class="primario" data-ir="pc">A mi computadora</button></div>
+</section>
+
+<main id="vistaTrabajo" class="oculto">
   <aside class="panel">
+    <button class="primario" id="btnOficina" style="width:100%;margin-bottom:16px">Volver a la oficina</button>
     <h2>Bandeja de entrada</h2>
     <div class="casos" id="listaCasos"></div>
     <p class="ayuda">Cada caso se desbloquea al terminar el anterior. Tu avance se guarda solo en este navegador.</p>
@@ -132,10 +174,14 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
   </aside>
 
   <section class="col">
+    <article class="panel mensaje yo-mensaje">
+      <div class="avatar-yo" id="narrAvatar"></div>
+      <div><div class="de" id="narrDe">Yo</div><p id="narracion"></p></div>
+    </article>
     <article class="panel mensaje">
-      <div class="avatar">C</div>
+      <div class="avatar" id="avCarla">C</div>
       <div>
-        <div class="de">Carla, jefa de analítica · Ticket <span id="tNum"></span></div>
+        <div class="de">Carla, jefa de analítica → para <span class="nombreYo"></span> · Ticket <span id="tNum"></span></div>
         <h2 id="tTitulo"></h2>
         <div style="margin-bottom:10px"><span class="etiqueta" id="tCliente"></span><span class="etiqueta" id="tDatos"></span></div>
         <p class="ticket" id="tTexto"></p>
@@ -143,14 +189,14 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
       </div>
     </article>
     <article class="panel mensaje leccion">
-      <div class="avatar diego">D</div>
+      <div class="avatar diego" id="avDiego">D</div>
       <div>
-        <div class="de">Diego, analista senior · Lo que necesitas saber</div>
+        <div class="de">Diego, analista senior → para <span class="nombreYo"></span> · Lo que necesitas saber</div>
         <ol id="leccion"></ol>
       </div>
     </article>
     <article class="panel">
-      <div class="trabajo-cab"><h2>¿Te trabaste?</h2><button class="suave" id="btnPista">Pedir pista</button></div>
+      <div class="trabajo-cab"><h2>¿Me trabé?</h2><button class="suave" id="btnPista">Pedir pista</button></div>
       <p class="out-nota" id="pistaInfo"></p>
       <div class="pistas" id="pistas"></div>
     </article>
@@ -158,7 +204,7 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
 
   <section class="panel trabajo">
     <div class="trabajo-cab">
-      <h2>Tu código</h2>
+      <h2>Mi código</h2>
       <div class="botones">
         <button class="suave" id="btnDatos" disabled>Ver datos</button>
         <button class="suave" id="btnReset">Volver al código inicial</button>
@@ -181,8 +227,11 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
 
 <div class="dialogo" id="dlgBienvenida" hidden>
   <div class="caja" role="dialog" aria-modal="true" aria-labelledby="bienTit">
-    <h2 id="bienTit">¡Bienvenido a Andes Data!</h2>
-    <p>Hoy empiezas como <b>Practicante</b> de analista de datos. Ya sabes trabajar con tablas en Excel; aquí vas a aprender a hacer lo mismo, y más, con Python.</p>
+    <h2 id="bienTit">Tu primer día en Andes Data</h2>
+    <p>En este juego tú eres el personaje principal: alguien que sabe trabajar con tablas en Excel y hoy empieza como <b>Practicante</b> de analista de datos. Aquí vas a aprender a hacer lo mismo, y más, con Python.</p>
+    <label class="campo" for="inNombre">¿Cómo te llamas?<input id="inNombre" maxlength="20" autocomplete="given-name" placeholder="Escribe tu nombre"></label>
+    <div class="campo" style="margin-bottom:0">Elige tu personaje</div>
+    <div class="avatares" id="avatares"></div>
     <div class="pasos">
       <div class="paso"><span>1</span><div><b>Lee el ticket.</b> Carla, tu jefa, te explica qué quiere saber el cliente.</div></div>
       <div class="paso"><span>2</span><div><b>Aprende con Diego.</b> Te explica cada paso comparándolo con Excel.</div></div>
@@ -190,13 +239,14 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
       <div class="paso"><span>4</span><div><b>Pulsa Revisar respuesta.</b> Si aciertas, sumas puntos y subes de cargo.</div></div>
     </div>
     <p class="out-nota">No hay límite de tiempo. Si te trabas, pide una pista: las dos primeras son gratis.</p>
-    <button class="primario" data-cerrar>Empezar mi primer día</button>
+    <p class="out-nota oculto" id="faltaNombre" style="color:var(--bad)">Escribe tu nombre para empezar.</p>
+    <button class="primario" id="btnEmpezar">Empezar mi primer día</button>
   </div>
 </div>
 
 <div class="dialogo" id="dlgExito" hidden>
   <div class="caja" role="dialog" aria-modal="true" aria-labelledby="exitoTit">
-    <h2 id="exitoTit">¡Caso resuelto!</h2>
+    <h2 id="exitoTit">¡Lo logré!</h2>
     <p id="exitoMsg"></p>
     <div class="desglose" id="exitoDesglose"></div>
     <p id="exitoAscenso" class="aviso ok oculto"></p>
@@ -243,6 +293,26 @@ const GLOSARIO = [
   ["Comentario (#)","Todo lo que va después de # es una nota para personas. Python lo ignora."]
 ];
 const $ = id => document.getElementById(id);
+const AVATARES = [
+  {piel:'#f1c7a1', pelo:'#2b1d14', fondo:'#ff2e7e', tipo:'corto'},
+  {piel:'#c98e62', pelo:'#1a1210', fondo:'#1b7a9a', tipo:'largo'},
+  {piel:'#8d5a3b', pelo:'#120c08', fondo:'#ffb44d', tipo:'rizos'},
+  {piel:'#f6d5b8', pelo:'#c4682b', fondo:'#4fd69c', tipo:'mono'},
+  {piel:'#5e3a26', pelo:'#0d0907', fondo:'#7a5cff', tipo:'rapado'},
+  {piel:'#e0ac80', pelo:'#5a3a22', fondo:'#06222e', tipo:'gorro'}
+];
+function avatarSVG(i) {
+  const a = typeof i === 'object' ? i : (AVATARES[i] || AVATARES[0]);
+  const pelo = {
+    corto: `<path d="M18 42c0-18 10-26 22-26s22 8 22 26c-4-8-12-12-22-12s-18 4-22 12z" fill="${a.pelo}"/>`,
+    largo: `<path d="M16 70V42c0-18 10-27 24-27s24 9 24 27v28h-8V44c-4-8-10-12-16-12s-12 4-16 12v26z" fill="${a.pelo}"/>`,
+    rizos: `<g fill="${a.pelo}"><circle cx="24" cy="30" r="9"/><circle cx="34" cy="22" r="9"/><circle cx="46" cy="22" r="9"/><circle cx="56" cy="30" r="9"/><circle cx="20" cy="40" r="7"/><circle cx="60" cy="40" r="7"/></g>`,
+    mono: `<path d="M18 44c0-18 10-27 22-27s22 9 22 27c-6-9-14-12-22-12s-16 3-22 12z" fill="${a.pelo}"/><circle cx="40" cy="12" r="8" fill="${a.pelo}"/>`,
+    rapado: `<path d="M21 38c2-13 10-19 19-19s17 6 19 19c-6-5-12-7-19-7s-13 2-19 7z" fill="${a.pelo}" opacity=".85"/>`,
+    gorro: `<path d="M17 38c0-14 10-22 23-22s23 8 23 22z" fill="#ff2e7e"/><rect x="14" y="35" width="52" height="7" rx="3.5" fill="#ffffff"/>`
+  }[a.tipo];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="${a.fondo}"/><path d="M14 80c2-14 13-20 26-20s24 6 26 20z" fill="#ffffff" opacity=".9"/><rect x="34" y="52" width="12" height="10" fill="${a.piel}"/><circle cx="40" cy="42" r="18" fill="${a.piel}"/>${pelo}<circle cx="33" cy="44" r="2.2" fill="#1a1210"/><circle cx="47" cy="44" r="2.2" fill="#1a1210"/><path d="M34 51q6 5 12 0" stroke="#1a1210" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtCode = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 // marca como código lo que parece código dentro de la lección
@@ -250,7 +320,7 @@ const conCodigo = s => esc(s).replace(/((?:pd|df|t|tabla|cancelados|grandes|cont
 
 // ---------- estado guardado ----------
 const CLAVE = 'analisista-v1';
-let E = {actual:1, casos:{}, vioBienvenida:false};
+let E = {actual:1, casos:{}, vioBienvenida:false, jugador:null};
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && g.casos) E = Object.assign(E, g); } catch(e) {}
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch(e) {} };
 const est = id => (E.casos[id] ||= {intentos:0, pistas:0, hecho:false, puntos:0, codigo:null});
@@ -263,6 +333,11 @@ const casoAct = () => CASOS.find(c => c.id === E.actual);
 function pintarMarcador() {
   const p = total(), i = cargoDe(p), sig = CARGOS[i+1];
   $('cargo').textContent = CARGOS[i][0];
+  const j = E.jugador || {nombre:'Tú', avatar:0};
+  $('yo').innerHTML = `${avatarSVG(j.avatar)}<div><b>${esc(j.nombre)}</b><small>${esc(CARGOS[i][0])}</small></div>`;
+  $('narrAvatar').innerHTML = avatarSVG(j.avatar);
+  $('narrDe').textContent = `Yo, ${j.nombre} · ${CARGOS[i][0]}`;
+  document.querySelectorAll('.nombreYo').forEach(n => n.textContent = j.nombre);
   $('puntos').textContent = sig ? `${p} puntos · ${sig[1]-p} para ${sig[0]}` : `${p} puntos`;
   $('barra').style.width = sig ? Math.min(100, (p-CARGOS[i][1])/(sig[1]-CARGOS[i][1])*100) + '%' : '100%';
 }
@@ -274,7 +349,7 @@ function pintarLista() {
     return `<button class="${cls}" data-caso="${c.id}" ${lock?'disabled':''}><span class="n">${s.hecho?'✓':c.id}</span><span><b>${esc(c.titulo)}</b><small>${sub}</small></span></button>`;
   }).join('');
 }
-$('listaCasos').addEventListener('click', e => { const b = e.target.closest('[data-caso]'); if (b && !b.disabled) abrirCaso(+b.dataset.caso); });
+$('listaCasos').addEventListener('click', e => { const b = e.target.closest('[data-caso]'); if (b && !b.disabled) { est(+b.dataset.caso).ticket = true; abrirCaso(+b.dataset.caso); } });
 
 // ---------- caso ----------
 function abrirCaso(id) {
@@ -285,6 +360,7 @@ function abrirCaso(id) {
   $('tCliente').textContent = 'Cliente: ' + c.cliente;
   $('tDatos').textContent = c.tipo_datos === 'real' ? 'Datos reales' : 'Datos de práctica';
   $('tTexto').textContent = c.ticket;
+  $('narracion').textContent = c.narracion || '';
   $('tFuente').textContent = c.fuente ? 'Fuente: ' + c.fuente : '';
   $('leccion').innerHTML = c.leccion.map(l => `<li>${conCodigo(l)}</li>`).join('');
   $('codigo').value = s.codigo ?? c.codigo_inicial;
@@ -504,16 +580,16 @@ function revisarRespuesta(c, vars) {
   s.puntos = filas.reduce((a,f) => a + f[1], 0); s.hecho = true; guardar();
   const despues = cargoDe(total());
   $('aviso').innerHTML = '<div class="aviso ok"><h3>¡Correcto!</h3><div>Respuesta revisada y aprobada por Carla.</div></div>';
-  $('exitoMsg').textContent = c.felicitacion;
+  $('exitoMsg').textContent = `Carla: «${c.felicitacion}»`;
   $('exitoDesglose').innerHTML = filas.map(f => `<div><span>${esc(f[0])}</span><b>+${f[1]}</b></div>`).join('') + `<div class="total"><span>Total del caso</span><span>${s.puntos} puntos</span></div>`;
   const asc = $('exitoAscenso');
-  if (despues > antes) { asc.textContent = `¡Te ascendieron! Ahora eres ${CARGOS[despues][0]}.`; asc.classList.remove('oculto'); } else asc.classList.add('oculto');
+  if (despues > antes) { asc.textContent = `¡Me ascendieron! Ahora soy ${CARGOS[despues][0]}.`; asc.classList.remove('oculto'); } else asc.classList.add('oculto');
   const hay = CASOS.some(x => x.id === c.id + 1);
-  $('btnSiguiente').textContent = hay ? 'Siguiente caso' : 'Ver mi bandeja';
+  $('btnSiguiente').textContent = 'Volver a la oficina';
   abrir('dlgExito'); confeti();
   pintarLista(); pintarMarcador(); pintarPistas();
 }
-$('btnSiguiente').addEventListener('click', () => { cerrar('dlgExito'); const c = casoAct(); if (CASOS.some(x => x.id === c.id + 1)) abrirCaso(c.id + 1); else $('aviso').innerHTML = '<div class="aviso ok"><h3>¡Terminaste el primer bloque!</h3><div>Pronto llegarán nuevos casos a tu bandeja. Puedes volver a cualquier caso para practicar.</div></div>'; });
+$('btnSiguiente').addEventListener('click', () => { cerrar('dlgExito'); irAOficina(); });
 
 $('btnEjecutar').addEventListener('click', () => ejecutar(false));
 $('btnRevisar').addEventListener('click', () => ejecutar(true));
@@ -527,12 +603,31 @@ $('btnDatos').addEventListener('click', () => {
 function abrir(id) { $(id).hidden = false; const b = $(id).querySelector('button'); if (b) b.focus(); }
 function cerrar(id) { $(id).hidden = true; }
 document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => { const d = b.closest('.dialogo'); d.hidden = true; if (d.id === 'dlgBienvenida') { E.vioBienvenida = true; guardar(); } }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dialogo:not([hidden])').forEach(d => { if (d.id !== 'dlgExito') d.hidden = true; }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.dialogo:not([hidden])').forEach(d => { if (d.id !== 'dlgExito' && !(d.id === 'dlgBienvenida' && !E.jugador)) d.hidden = true; }); });
 $('glosario').innerHTML = GLOSARIO.map(([t,d]) => `<dt>${esc(t)}</dt><dd>${fmtCode(d)}</dd>`).join('');
 $('btnGlosario').addEventListener('click', () => abrir('dlgGlosario'));
-$('btnComo').addEventListener('click', () => abrir('dlgBienvenida'));
+let avatarElegido = 0;
+function pintarAvatares() {
+  $('avatares').innerHTML = AVATARES.map((_,i) => `<button type="button" data-av="${i}" aria-pressed="${i===avatarElegido}" aria-label="Personaje ${i+1}">${avatarSVG(i)}</button>`).join('');
+}
+$('avatares').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) { avatarElegido = +b.dataset.av; pintarAvatares(); } });
+function abrirPersonaje() {
+  avatarElegido = E.jugador ? E.jugador.avatar : 0;
+  $('inNombre').value = E.jugador ? E.jugador.nombre : '';
+  $('btnEmpezar').textContent = E.jugador ? 'Guardar y volver al trabajo' : 'Empezar mi primer día';
+  $('faltaNombre').classList.add('oculto');
+  pintarAvatares(); $('dlgBienvenida').hidden = false; $('inNombre').focus();
+}
+$('btnEmpezar').addEventListener('click', () => {
+  const n = $('inNombre').value.trim();
+  if (!n) { $('faltaNombre').classList.remove('oculto'); $('inNombre').focus(); return; }
+  E.jugador = {nombre:n, avatar:avatarElegido}; E.vioBienvenida = true; guardar();
+  cerrar('dlgBienvenida'); pintarMarcador(); cargarCaras(); irAOficina();
+});
+$('inNombre').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnEmpezar').click(); });
+$('btnComo').addEventListener('click', abrirPersonaje);
 $('btnReiniciar').addEventListener('click', () => abrir('dlgReiniciar'));
-$('btnReiniciarSi').addEventListener('click', () => { E = {actual:1, casos:{}, vioBienvenida:true}; guardar(); cerrar('dlgReiniciar'); abrirCaso(1); });
+$('btnReiniciarSi').addEventListener('click', () => { E = {actual:1, casos:{}, vioBienvenida:false, jugador:null}; guardar(); cerrar('dlgReiniciar'); abrirCaso(1); abrirPersonaje(); });
 
 function confeti() {
   const box = document.createElement('div'); box.className = 'confeti';
@@ -542,9 +637,252 @@ function confeti() {
 }
 
 // ---------- inicio ----------
+// ---------- oficina ----------
+const TS = 48, COLS = 16, FILAS = 10;
+const cv = $('lienzo'), g = cv.getContext('2d');
+const OBJ = [
+  {id:'mesaCarla', x:2, y:3, w:3, h:1, tipo:'mesa'},
+  {id:'mesaDiego', x:11, y:3, w:3, h:1, tipo:'mesa'},
+  {id:'miMesa', x:6, y:6, w:3, h:1, tipo:'mesa', mia:true},
+  {id:'pizarra', x:6, y:1, w:4, h:1, tipo:'pizarra'},
+  {id:'estante', x:11, y:1, w:3, h:1, tipo:'estante'},
+  {id:'cafe', x:14, y:6, w:1, h:1, tipo:'cafe'},
+  {id:'sofa', x:1, y:5, w:1, h:2, tipo:'sofa'},
+  {id:'planta1', x:1, y:1, w:1, h:1, tipo:'planta'},
+  {id:'planta2', x:1, y:8, w:1, h:1, tipo:'planta'},
+  {id:'planta3', x:14, y:8, w:1, h:1, tipo:'planta'}
+];
+const NPC = {
+  carla: {nombre:'Carla', x:3, y:2, camisa:'#ff2e7e', cara:{piel:'#d9a07a', pelo:'#3a2416', fondo:'#ffd3e4', tipo:'largo'}},
+  diego: {nombre:'Diego', x:12, y:2, camisa:'#1b7a9a', cara:{piel:'#b07850', pelo:'#1a1210', fondo:'#cdeef7', tipo:'corto'}}
+};
+const OBJETIVOS = {
+  carla: [[3,2],[2,3],[3,3],[4,3]], diego: [[12,2],[11,3],[12,3],[13,3]],
+  pc: [[6,6],[7,6],[8,6]], cafe: [[14,6]], pizarra: [[6,1],[7,1],[8,1],[9,1]]
+};
+const yo = {x:8, y:8, px:8*TS, py:8*TS, camino:[], alLlegar:null, paso:0};
+const caras = {};
+function imagen(svg) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return im; }
+function cargarCaras() {
+  caras.yo = imagen(avatarSVG(E.jugador ? E.jugador.avatar : 0));
+  caras.carla = imagen(avatarSVG(NPC.carla.cara)); caras.diego = imagen(avatarSVG(NPC.diego.cara));
+}
+const bloqueado = (x, y) => x <= 0 || y <= 0 || x >= COLS-1 || y >= FILAS-1
+  || OBJ.some(o => x >= o.x && x < o.x+o.w && y >= o.y && y < o.y+o.h)
+  || Object.values(NPC).some(n => n.x === x && n.y === y);
+function objetivoEn(x, y) { for (const [k, t] of Object.entries(OBJETIVOS)) if (t.some(([a,b]) => a === x && b === y)) return k; return null; }
+function vecinosLibres(k) {
+  const r = [];
+  OBJETIVOS[k].forEach(([a,b]) => [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy]) => { const x = a+dx, y = b+dy; if (!bloqueado(x,y) && !r.some(p => p[0]===x && p[1]===y)) r.push([x,y]); }));
+  return r;
+}
+function ruta(meta) {
+  const clave = (x,y) => x + ',' + y, prev = {[clave(yo.x,yo.y)]: null}, cola = [[yo.x,yo.y]];
+  while (cola.length) {
+    const [x,y] = cola.shift();
+    if (meta.some(m => m[0]===x && m[1]===y)) { const p = []; let k = clave(x,y); while (prev[k]) { p.unshift(k.split(',').map(Number)); k = prev[k]; } return p; }
+    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x+dx, ny = y+dy, k = clave(nx,ny); if (!bloqueado(nx,ny) && !(k in prev)) { prev[k] = clave(x,y); cola.push([nx,ny]); } }
+  }
+  return null;
+}
+const junto = k => OBJETIVOS[k].some(([a,b]) => Math.abs(a-yo.x) + Math.abs(b-yo.y) === 1);
+function irA(k) {
+  if (charlando()) return;
+  if (junto(k)) { interactuar(k); return; }
+  const p = ruta(vecinosLibres(k)); if (p) { yo.camino = p; yo.alLlegar = k; }
+}
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => irA(b.dataset.ir)));
+cv.addEventListener('click', e => {
+  if (charlando()) return;
+  const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * COLS), y = Math.floor((e.clientY - r.top) / r.height * FILAS);
+  const k = objetivoEn(x, y);
+  if (k) return irA(k);
+  if (!bloqueado(x, y)) { const p = ruta([[x,y]]); if (p) { yo.camino = p; yo.alLlegar = null; } }
+});
+const teclas = {};
+const DIRS = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0], w:[0,-1], s:[0,1], a:[-1,0], d:[1,0]};
+const enOficina = () => !$('vistaOficina').classList.contains('oculto') && !document.querySelector('.dialogo:not([hidden])');
+document.addEventListener('keydown', e => {
+  if (!enOficina() || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (charlando()) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E') { e.preventDefault(); avanzarCharla(); } return; }
+  const k = DIRS[e.key] || DIRS[e.key.toLowerCase && e.key.toLowerCase()];
+  if (k) { e.preventDefault(); teclas[e.key.toLowerCase()] = k; yo.camino = []; yo.alLlegar = null; }
+  if (e.key === 'e' || e.key === 'E' || e.key === ' ' || e.key === 'Enter') { const c = cercano(); if (c) { e.preventDefault(); interactuar(c); } }
+});
+document.addEventListener('keyup', e => { delete teclas[e.key.toLowerCase()]; });
+const cercano = () => ['carla','diego','pc','cafe','pizarra'].find(junto);
+const NOMBRES = {carla:'hablar con Carla', diego:'hablar con Diego', pc:'usar mi computadora', cafe:'tomar un café', pizarra:'mirar la pizarra'};
+
+// ---------- conversación ----------
+let charla = [], alTerminar = null;
+const charlando = () => !$('charla').hidden;
+function decir(lineas, fin) {
+  charla = lineas.slice(); alTerminar = fin || null; $('charla').hidden = false; avanzarCharla(true);
+}
+function avanzarCharla(primera) {
+  if (!primera) charla.shift();
+  if (!charla.length) { $('charla').hidden = true; const f = alTerminar; alTerminar = null; actualizarObjetivo(); if (f) f(); return; }
+  const [quien, txt] = charla[0];
+  const j = E.jugador || {nombre:'Yo', avatar:0};
+  $('charlaAv').innerHTML = quien === 'yo' ? avatarSVG(j.avatar) : avatarSVG(NPC[quien].cara);
+  $('charlaQuien').textContent = quien === 'yo' ? `${j.nombre} (yo)` : NPC[quien].nombre;
+  $('charlaTxt').textContent = txt;
+  $('charlaSig').textContent = charla.length > 1 ? 'Siguiente' : 'Listo';
+  $('charlaSaltar').classList.toggle('oculto', charla.length <= 2);
+  $('charlaSig').focus();
+}
+$('charlaSig').addEventListener('click', () => avanzarCharla());
+$('charlaSaltar').addEventListener('click', () => { charla = [charla.at(-1)]; avanzarCharla(true); });
+
+const pendiente = () => CASOS.find(c => !est(c.id).hecho) || null;
+function interactuar(k) {
+  const c = pendiente(), s = c ? est(c.id) : null, n = E.jugador ? E.jugador.nombre : '';
+  if (k === 'carla') {
+    if (!c) return decir([['carla', `¡${n}, terminaste todo el primer bloque! Estoy muy orgullosa. Pronto te llegarán casos nuevos.`], ['carla', 'Mientras tanto, puedes repasar cualquier caso desde tu computadora.']]);
+    if (!s.ticket) {
+      return decir([
+        ['carla', c.id === 1 ? `¡Hola, ${n}! Qué bueno tenerte en el equipo. Te tengo tu primer ticket.` : `${n}, llegó un ticket nuevo. Se llama "${c.titulo}".`],
+        ['carla', c.ticket],
+        ['carla', 'Diego te puede explicar lo que necesitas. Cuando quieras empezar, siéntate en tu computadora.']
+      ], () => { s.ticket = true; E.actual = c.id; guardar(); });
+    }
+    return decir([['carla', `¿Cómo vas con "${c.titulo}"? Sin apuro: equivocarse es parte de aprender.`]]);
+  }
+  if (k === 'diego') {
+    if (!c) return decir([['diego', '¡Lo hiciste muy bien! Cuando lleguen casos nuevos, aquí estaré para explicarte.']]);
+    if (!s.ticket) return decir([['diego', `¡Hola, ${n}! Creo que Carla te está buscando. Habla con ella primero y luego vienes.`]]);
+    return decir([['diego', `Te explico lo que vas a necesitar para "${c.titulo}".`], ...c.leccion.map(l => ['diego', l]), ['diego', 'Todo esto te lo dejé anotado en tu computadora. ¡Tú puedes!']], () => { s.leccion = true; guardar(); });
+  }
+  if (k === 'pc') {
+    if (c && !s.ticket) return decir([['yo', 'Mejor hablo primero con Carla para saber qué tengo que hacer.']]);
+    irAComputadora(c ? c.id : E.actual);
+  }
+  if (k === 'cafe') decir([['yo', 'Un café y sigo con energía. Los datos no se analizan solos.']]);
+  if (k === 'pizarra') {
+    const hechos = CASOS.filter(x => est(x.id).hecho).length;
+    decir([['yo', `La pizarra dice: "Casos del primer bloque: ${hechos} de ${CASOS.length} resueltos". ${hechos === CASOS.length ? '¡Están todos!' : 'Vamos por el siguiente.'}`]]);
+  }
+}
+function actualizarObjetivo() {
+  const c = pendiente(), s = c ? est(c.id) : null;
+  $('objetivo').textContent = !c ? 'Terminé el primer bloque. Puedo repasar casos en mi computadora.'
+    : !s.ticket ? 'Hablar con Carla para recibir mi próximo ticket'
+    : !s.leccion ? `Pasar donde Diego para que me explique, o ir a mi computadora`
+    : `Sentarme en mi computadora y resolver "${c.titulo}"`;
+}
+function irAOficina() {
+  $('vistaTrabajo').classList.add('oculto'); $('vistaOficina').classList.remove('oculto');
+  actualizarObjetivo();
+  const c = pendiente();
+  if (c && E.jugador && !est(c.id).narr) { est(c.id).narr = true; guardar(); setTimeout(() => decir([['yo', c.narracion]]), 300); }
+}
+function irAComputadora(id) {
+  $('vistaOficina').classList.add('oculto'); $('vistaTrabajo').classList.remove('oculto');
+  abrirCaso(id); window.scrollTo(0, 0);
+}
+$('btnOficina').addEventListener('click', irAOficina);
+
+// ---------- dibujo ----------
+function rr(x, y, w, h, r, color) { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
+function dibujarPersona(px, py, cara, camisa, nombre, bob) {
+  const cx = px + TS/2, base = py + TS - 4;
+  g.fillStyle = 'rgba(6,34,46,.25)'; g.beginPath(); g.ellipse(cx, base, 15, 5, 0, 0, 7); g.fill();
+  rr(cx - 13, base - 24 - bob, 26, 22, 9, camisa);
+  const hy = base - 46 - bob;
+  g.save(); g.beginPath(); g.arc(cx, hy + 13, 15, 0, 7); g.clip();
+  if (cara && cara.complete && cara.naturalWidth) g.drawImage(cara, cx - 15, hy - 2, 30, 30); else { g.fillStyle = '#f1c7a1'; g.fill(); }
+  g.restore();
+  g.strokeStyle = '#06222e'; g.lineWidth = 2; g.beginPath(); g.arc(cx, hy + 13, 15, 0, 7); g.stroke();
+  if (nombre) { g.font = '600 12px Inter, sans-serif'; const w = g.measureText(nombre).width + 12; rr(cx - w/2, hy - 20, w, 17, 8, 'rgba(6,34,46,.8)'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(nombre, cx, hy - 7); }
+}
+function aviso(x, y, t) {
+  const b = Math.sin(t / 250) * 3;
+  rr(x - 11, y - 30 + b, 22, 24, 11, '#ff2e7e');
+  g.fillStyle = '#fff'; g.font = '700 16px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('!', x, y - 12 + b);
+}
+function dibujar(t) {
+  const c = pendiente(), s = c ? est(c.id) : null;
+  for (let y = 0; y < FILAS; y++) for (let x = 0; x < COLS; x++) { g.fillStyle = (x + y) % 2 ? '#e9f6fa' : '#dff1f7'; g.fillRect(x*TS, y*TS, TS, TS); }
+  rr(5*TS - 8, 5*TS - 8, 5*TS + 16, 4*TS - 8, 14, '#c9e6ef');
+  g.fillStyle = '#06222e'; g.fillRect(0, 0, COLS*TS, TS); g.fillRect(0, 0, 10, FILAS*TS); g.fillRect(COLS*TS - 10, 0, 10, FILAS*TS); g.fillRect(0, FILAS*TS - 10, COLS*TS, 10);
+  [2, 3.6, 11.4, 13].forEach(x => { rr(x*TS, 8, TS*1.2, TS - 16, 4, '#9fd6e8'); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x*TS + 6, 12, 6, TS - 24); });
+  rr(7.6*TS, FILAS*TS - 12, TS*0.8, 12, 3, '#ff2e7e');
+  g.fillStyle = '#e3f3f8'; g.font = '600 14px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText('ANDES DATA', 8*TS, 30);
+  for (const o of OBJ) {
+    const x = o.x*TS, y = o.y*TS, w = o.w*TS, h = o.h*TS;
+    if (o.tipo === 'mesa') {
+      rr(x + 2, y + 6, w - 4, h - 8, 6, '#b97a4b'); rr(x + 2, y + 6, w - 4, 8, 6, '#d39463');
+      const mx = x + w/2 - 20; rr(mx, y - 6, 40, 26, 4, '#06222e');
+      const brilla = o.mia && c && s.ticket;
+      g.fillStyle = brilla ? (Math.sin(t/300) > 0 ? '#ff2e7e' : '#ff7aa9') : '#3d6b7d'; g.fillRect(mx + 4, y - 2, 32, 17);
+      rr(x + 10, y + 18, 18, 10, 3, '#f5f5f5');
+      if (o.mia) { g.fillStyle = '#06222e'; g.beginPath(); g.arc(x + w/2, y + h + 22, 12, 0, 7); g.fill(); }
+      if (o.mia && brilla) aviso(x + w/2, y - 4, t);
+    } else if (o.tipo === 'pizarra') {
+      rr(x + 4, y + 4, w - 8, h - 14, 4, '#ffffff'); g.strokeStyle = '#06222e'; g.lineWidth = 3; g.strokeRect(x + 4, y + 4, w - 8, h - 14);
+      const hechos = CASOS.filter(z => est(z.id).hecho).length;
+      g.fillStyle = '#06222e'; g.font = '600 13px Inter, sans-serif'; g.textAlign = 'left'; g.fillText(`Casos: ${hechos}/${CASOS.length}`, x + 14, y + 24);
+      for (let i = 0; i < CASOS.length; i++) { g.fillStyle = est(CASOS[i].id).hecho ? '#0f7b4f' : '#b9dbe6'; g.fillRect(x + 110 + i*14, y + 14, 10, 12); }
+    } else if (o.tipo === 'estante') {
+      rr(x + 2, y + 2, w - 4, h - 6, 4, '#8a5a36');
+      ['#ff2e7e','#1b7a9a','#ffb44d','#4fd69c','#e3f3f8','#7a5cff','#ff2e7e','#1b7a9a','#ffb44d'].forEach((col, i) => { g.fillStyle = col; g.fillRect(x + 8 + i*14, y + 10, 10, 26); });
+    } else if (o.tipo === 'cafe') {
+      rr(x + 8, y + 2, w - 16, h - 6, 6, '#46636f'); rr(x + 14, y + 10, w - 28, 12, 3, '#06222e');
+      g.fillStyle = '#ff2e7e'; g.beginPath(); g.arc(x + w - 16, y + 32, 3, 0, 7); g.fill(); rr(x + 17, y + 28, 12, 12, 3, '#ffffff');
+    } else if (o.tipo === 'sofa') {
+      rr(x + 4, y + 4, w - 8, h - 8, 12, '#1b7a9a'); rr(x + 14, y + 12, w - 22, h - 24, 8, '#2a93b5');
+    } else if (o.tipo === 'planta') {
+      rr(x + 14, y + 26, 20, 18, 4, '#b97a4b');
+      g.fillStyle = '#2f9e6a'; [[24,18,12],[16,22,9],[32,22,9],[24,8,9]].forEach(([a,b,r]) => { g.beginPath(); g.arc(x + a, y + b, r, 0, 7); g.fill(); });
+    }
+  }
+  const pj = [
+    ['carla', NPC.carla.x*TS, NPC.carla.y*TS, 0], ['diego', NPC.diego.x*TS, NPC.diego.y*TS, 0], ['yo', yo.px, yo.py, yo.camino.length || Object.keys(teclas).length ? Math.abs(Math.sin(yo.paso)) * 3 : 0]
+  ].sort((a, b) => a[2] - b[2]);
+  for (const [k, px, py, bob] of pj) {
+    if (k === 'yo') dibujarPersona(px, py, caras.yo, '#06222e', E.jugador ? E.jugador.nombre : '', bob);
+    else dibujarPersona(px, py, caras[k], NPC[k].camisa, NPC[k].nombre, 0);
+  }
+  if (c && !s.ticket) aviso(NPC.carla.x*TS + TS/2, NPC.carla.y*TS - 28, t);
+  else if (c && !s.leccion) aviso(NPC.diego.x*TS + TS/2, NPC.diego.y*TS - 28, t);
+}
+function mover() {
+  if (charlando()) return;
+  const destino = yo.camino[0];
+  if (!destino && Object.keys(teclas).length) {
+    const [dx, dy] = Object.values(teclas).at(-1);
+    if (!bloqueado(yo.x + dx, yo.y + dy)) yo.camino = [[yo.x + dx, yo.y + dy]];
+  }
+  const d = yo.camino[0];
+  if (!d) return;
+  const tx = d[0]*TS, ty = d[1]*TS, v = 4;
+  yo.px += Math.sign(tx - yo.px) * Math.min(v, Math.abs(tx - yo.px));
+  yo.py += Math.sign(ty - yo.py) * Math.min(v, Math.abs(ty - yo.py));
+  yo.paso += 0.35;
+  if (yo.px === tx && yo.py === ty) {
+    yo.x = d[0]; yo.y = d[1]; yo.camino.shift();
+    if (!yo.camino.length && yo.alLlegar) { const k = yo.alLlegar; yo.alLlegar = null; interactuar(k); }
+  }
+}
+function bucle(t) {
+  if (!$('vistaOficina').classList.contains('oculto')) {
+    mover(); dibujar(t);
+    const k = !charlando() && cercano();
+    $('cerca').hidden = !k; if (k) $('cerca').textContent = `Pulsa E para ${NOMBRES[k]}`;
+  }
+  requestAnimationFrame(bucle);
+}
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+cv.width = COLS*TS*dpr; cv.height = FILAS*TS*dpr; g.scale(dpr, dpr);
+
+// ---------- inicio ----------
 if (!desbloqueado(E.actual)) E.actual = 1;
 abrirCaso(E.actual);
-if (!E.vioBienvenida) abrir('dlgBienvenida');
+cargarCaras();
+$('avCarla').innerHTML = avatarSVG(NPC.carla.cara); $('avDiego').innerHTML = avatarSVG(NPC.diego.cara);
+irAOficina();
+requestAnimationFrame(bucle);
+if (!E.jugador) abrirPersonaje();
 iniciarPython();
 }
 </script>

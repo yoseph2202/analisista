@@ -1,11 +1,12 @@
 [
   {
     "id": 1,
+    "narracion": "Es mi primer día en Andes Data. Tengo escritorio, una taza de café y un archivo de Doña Rosa esperándome. Respiro hondo: yo sé de tablas, esto lo puedo hacer.",
     "titulo": "Primer día",
     "cliente": "Bodega Doña Rosa",
     "tipo_datos": "ficticio",
     "archivo": "caso1_ventas_bodega.csv",
-    "ticket": "¡Bienvenido a Andes Data! Para empezar suave: Doña Rosa nos mandó las ventas de su bodega de noviembre. Quiere saber dos cosas: ¿cuántas ventas registró en total? y ¿cuál fue la venta más alta (en soles)?",
+    "ticket": "¡Te damos la bienvenida a Andes Data! Para empezar suave: Doña Rosa nos mandó las ventas de su bodega de noviembre. Quiere saber dos cosas: ¿cuántas ventas registró en total? y ¿cuál fue la venta más alta (en soles)?",
     "leccion": [
       "En Excel abres un archivo con doble clic. En Python lo abrimos con pandas, una librería para trabajar con tablas.",
       "pd.read_csv('archivo.csv') lee el archivo y lo guarda en una tabla. A esa tabla la llamamos df (de 'data frame').",
@@ -28,6 +29,7 @@
   },
   {
     "id": 2,
+    "narracion": "Ya me siento en confianza. Carla me reenvió un correo urgente de RápidoYa. Si encuentro dónde se pierden los pedidos, les resuelvo un problema grande.",
     "titulo": "Los pedidos perdidos",
     "cliente": "RápidoYa (app de delivery)",
     "tipo_datos": "ficticio",
@@ -55,6 +57,7 @@
   },
   {
     "id": 3,
+    "narracion": "Hoy me tocó el archivo que nadie quería: población con comas, espacios y filas repetidas. Diego dice que limpiar datos es la mitad del trabajo. Vamos a ver.",
     "titulo": "Datos sucios",
     "cliente": "Red de municipios de América Latina",
     "tipo_datos": "real",
@@ -84,6 +87,7 @@
   },
   {
     "id": 4,
+    "narracion": "Me invitaron a una reunión con un cliente de verdad. Quieren saber dónde subieron más los precios. Voy a hacer mi primera tabla dinámica en Python.",
     "titulo": "El precio de la canasta",
     "cliente": "Cadena de supermercados regional",
     "tipo_datos": "real",
@@ -115,6 +119,7 @@
   },
   {
     "id": 5,
+    "narracion": "Es mi primer informe para la gerencia. Si mi recomendación convence, quizás me asciendan. Me tiemblan un poco las manos, pero ya sé lo que hago.",
     "titulo": "Informe para la gerencia",
     "cliente": "Nubecita (startup de software)",
     "tipo_datos": "real",

@@ -40,9 +40,9 @@ filas[137].update({"producto": "Aceite 1 L", "categoria": "Abarrotes", "cantidad
 c1 = pd.DataFrame(filas)
 c1.to_csv(OUT / "caso1_ventas_bodega.csv", index=False)
 casos.append({
-    "id": 1, "titulo": "Primer día", "cliente": "Bodega Doña Rosa", "tipo_datos": "ficticio",
+    "id": 1, "narracion": "Es mi primer día en Andes Data. Tengo escritorio, una taza de café y un archivo de Doña Rosa esperándome. Respiro hondo: yo sé de tablas, esto lo puedo hacer.", "titulo": "Primer día", "cliente": "Bodega Doña Rosa", "tipo_datos": "ficticio",
     "archivo": "caso1_ventas_bodega.csv",
-    "ticket": "¡Bienvenido a Andes Data! Para empezar suave: Doña Rosa nos mandó las ventas de su bodega de noviembre. "
+    "ticket": "¡Te damos la bienvenida a Andes Data! Para empezar suave: Doña Rosa nos mandó las ventas de su bodega de noviembre. "
               "Quiere saber dos cosas: ¿cuántas ventas registró en total? y ¿cuál fue la venta más alta (en soles)?",
     "leccion": [
         "En Excel abres un archivo con doble clic. En Python lo abrimos con pandas, una librería para trabajar con tablas.",
@@ -80,7 +80,7 @@ c2 = pd.DataFrame(filas)
 c2.to_csv(OUT / "caso2_pedidos_delivery.csv", index=False)
 canc = c2[c2["estado"] == "Cancelado"]["ciudad"].value_counts()
 casos.append({
-    "id": 2, "titulo": "Los pedidos perdidos", "cliente": "RápidoYa (app de delivery)", "tipo_datos": "ficticio",
+    "id": 2, "narracion": "Ya me siento en confianza. Carla me reenvió un correo urgente de RápidoYa. Si encuentro dónde se pierden los pedidos, les resuelvo un problema grande.", "titulo": "Los pedidos perdidos", "cliente": "RápidoYa (app de delivery)", "tipo_datos": "ficticio",
     "archivo": "caso2_pedidos_delivery.csv",
     "ticket": "RápidoYa reparte comida en 5 ciudades y está perdiendo clientes por pedidos cancelados. "
               "¿En qué ciudad hubo más pedidos cancelados en octubre, y cuántos fueron?",
@@ -122,7 +122,7 @@ sucio["anio"] = sucio["anio"].astype("Int64")
 sucio.to_csv(OUT / "caso3_poblacion_sucia.csv", index=False)
 total_2024 = int(limpio[limpio["anio"] == 2024]["poblacion"].sum())
 casos.append({
-    "id": 3, "titulo": "Datos sucios", "cliente": "Red de municipios de América Latina", "tipo_datos": "real",
+    "id": 3, "narracion": "Hoy me tocó el archivo que nadie quería: población con comas, espacios y filas repetidas. Diego dice que limpiar datos es la mitad del trabajo. Vamos a ver.", "titulo": "Datos sucios", "cliente": "Red de municipios de América Latina", "tipo_datos": "real",
     "fuente": "Población total por país, Banco Mundial (vía github.com/datasets/population). Ensuciado a propósito para el ejercicio.",
     "archivo": "caso3_poblacion_sucia.csv",
     "ticket": "Nos pasaron la población de 19 países de América Latina (2015 a 2024), pero el sistema que la exportó la dejó hecha un desastre. "
@@ -163,7 +163,7 @@ t = c4.pivot_table(index="pais", columns="anio", values="ipc")
 t["aumento_pct"] = (t[2024] / t[2019] - 1) * 100
 top = t["aumento_pct"].sort_values(ascending=False)
 casos.append({
-    "id": 4, "titulo": "El precio de la canasta", "cliente": "Cadena de supermercados regional", "tipo_datos": "real",
+    "id": 4, "narracion": "Me invitaron a una reunión con un cliente de verdad. Quieren saber dónde subieron más los precios. Voy a hacer mi primera tabla dinámica en Python.", "titulo": "El precio de la canasta", "cliente": "Cadena de supermercados regional", "tipo_datos": "real",
     "fuente": "Índice de precios al consumidor (2010 = 100), Banco Mundial (vía github.com/datasets/cpi).",
     "archivo": "caso4_precios_ipc.csv",
     "ticket": "Una cadena de supermercados quiere saber en qué país los precios subieron más en los últimos años, para revisar sus márgenes. "
@@ -204,7 +204,7 @@ c5.to_csv(OUT / "caso5_paises_2024.csv", index=False)
 x = c5.dropna().copy(); x["pib_per_capita"] = x["pib_usd"] / x["poblacion"]
 elegidos = x[x["poblacion"] > 10_000_000].sort_values("pib_per_capita", ascending=False)
 casos.append({
-    "id": 5, "titulo": "Informe para la gerencia", "cliente": "Nubecita (startup de software)", "tipo_datos": "real",
+    "id": 5, "narracion": "Es mi primer informe para la gerencia. Si mi recomendación convence, quizás me asciendan. Me tiemblan un poco las manos, pero ya sé lo que hago.", "titulo": "Informe para la gerencia", "cliente": "Nubecita (startup de software)", "tipo_datos": "real",
     "fuente": "PIB en dólares corrientes y población total 2024, Banco Mundial (vía github.com/datasets/gdp y github.com/datasets/population).",
     "archivo": "caso5_paises_2024.csv",
     "ticket": "Caso final del bloque. Nubecita quiere abrir su primera oficina fuera de casa. Busca un país grande (más de 10 millones de habitantes) "
