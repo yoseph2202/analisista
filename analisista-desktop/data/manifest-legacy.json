@@ -1,0 +1,701 @@
+{
+  "fuente": {
+    "archivo": "analisista-3d.html",
+    "bytes": 12864437,
+    "sha256": "d5f27f214e084a6aa59a6bf70210753d9a181c69a7a1f8de596e9b7607ac27b2"
+  },
+  "casos": [
+    {
+      "id": 1,
+      "titulo": "Primer día",
+      "archivo": "caso1_ventas_bodega.csv",
+      "respuestas": {
+        "respuesta_1": 200,
+        "respuesta_2": 118.8
+      },
+      "tolerancia": {},
+      "bonus_recomendacion": null,
+      "lecciones": 5,
+      "pistas": 3
+    },
+    {
+      "id": 2,
+      "titulo": "Los pedidos perdidos",
+      "archivo": "caso2_pedidos_delivery.csv",
+      "respuestas": {
+        "respuesta_1": "Buenos Aires",
+        "respuesta_2": 27
+      },
+      "tolerancia": {},
+      "bonus_recomendacion": null,
+      "lecciones": 5,
+      "pistas": 3
+    },
+    {
+      "id": 3,
+      "titulo": "Datos sucios",
+      "archivo": "caso3_poblacion_sucia.csv",
+      "respuestas": {
+        "respuesta_1": 19,
+        "respuesta_2": 639234020
+      },
+      "tolerancia": {},
+      "bonus_recomendacion": null,
+      "lecciones": 6,
+      "pistas": 3
+    },
+    {
+      "id": 4,
+      "titulo": "El precio de la canasta",
+      "archivo": "caso4_precios_ipc.csv",
+      "respuestas": {
+        "respuesta_1": "Uruguay",
+        "respuesta_2": 43.2
+      },
+      "tolerancia": {
+        "respuesta_2": 0.15
+      },
+      "bonus_recomendacion": null,
+      "lecciones": 5,
+      "pistas": 3
+    },
+    {
+      "id": 5,
+      "titulo": "Informe para la gerencia",
+      "archivo": "caso5_paises_2024.csv",
+      "respuestas": {
+        "respuesta_1": "Chile"
+      },
+      "tolerancia": {},
+      "bonus_recomendacion": {
+        "debe_mencionar": [
+          "Chile"
+        ],
+        "puntos": 20
+      },
+      "lecciones": 5,
+      "pistas": 3
+    }
+  ],
+  "csv": {
+    "caso1_ventas_bodega.csv": {
+      "bytes": 9631,
+      "filas": 201,
+      "sha256": "c555823dd02abc105656cc0e3f8d60798e0bb8697666d544b38a100fbd8f144c"
+    },
+    "caso2_pedidos_delivery.csv": {
+      "bytes": 58086,
+      "filas": 1001,
+      "sha256": "82a78febc6163900ecc8968fd84c7b72fbfd9b21c997e834ef904bed5f3d3ff6"
+    },
+    "caso3_poblacion_sucia.csv": {
+      "bytes": 5461,
+      "filas": 203,
+      "sha256": "27018a8d6e69bf6cb6c6390a6c1b6f576a1d0f9f3bdec43505d5e8761e3fcc9f"
+    },
+    "caso4_precios_ipc.csv": {
+      "bytes": 3469,
+      "filas": 163,
+      "sha256": "3c29ae27e7aa238e04c0969c6d1024f1f78237a29929b4dd5f8c2332003248d4"
+    },
+    "caso5_paises_2024.csv": {
+      "bytes": 631,
+      "filas": 20,
+      "sha256": "8ef6bc534f279faa7f2864326b64ffb64efadb524fa2296c2c964a4db8f67e3e"
+    }
+  },
+  "modelos": {
+    "WetFloorSign_01": {
+      "bytes": 115440,
+      "sha256": "e31b77c14db657edcafbec428bcde32af364ed5477d535261df7dec3912ca1d8",
+      "origen": "Poly Haven",
+      "titulo": "Wet Floor Sign 01",
+      "autor": "Fran Calvente",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v1.6.16",
+      "mallas": 1,
+      "materiales": [
+        "WetFloorSign_01"
+      ],
+      "texturas": 3,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 228,
+      "caja_local_m": {
+        "min": [
+          -0.15,
+          0.002,
+          -0.193
+        ],
+        "max": [
+          0.15,
+          0.632,
+          0.165
+        ]
+      }
+    },
+    "drawer_cabinet": {
+      "bytes": 996956,
+      "sha256": "c802686455a3d0c8e128fca2e9f61baf3c231e72373fccf45240d5f325e300ee",
+      "origen": "Poly Haven",
+      "titulo": "Drawer Cabinet",
+      "autor": "Ulan Cabanilla",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v1.6.16",
+      "mallas": 5,
+      "materiales": [
+        "drawer_cabinet"
+      ],
+      "texturas": 3,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 26406,
+      "caja_local_m": {
+        "min": [
+          -0.571,
+          0,
+          -0.248
+        ],
+        "max": [
+          0.571,
+          1.881,
+          0.24
+        ]
+      }
+    },
+    "fire_alarm": {
+      "bytes": 345048,
+      "sha256": "d1c918938dc23cf2a217f550b3e5fa8b956da8360cef374f979d7ccbe4414faf",
+      "origen": "Poly Haven",
+      "titulo": "Fire Alarm",
+      "autor": "Slinc",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v5.1.20",
+      "mallas": 2,
+      "materiales": [
+        "fire_alarm"
+      ],
+      "texturas": 3,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 2705,
+      "caja_local_m": {
+        "min": [
+          -0.05,
+          -0.077,
+          -0.003
+        ],
+        "max": [
+          0.05,
+          0.066,
+          0.027
+        ]
+      }
+    },
+    "modern_arm_chair_01": {
+      "bytes": 547712,
+      "sha256": "72bc07d48c98012c4b505c79a69d3979281e1db30c4f382290befa5857e4f342",
+      "origen": "Poly Haven",
+      "titulo": "Modern Arm Chair 01",
+      "autor": "Vibrant Nordic",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v3.3.32",
+      "mallas": 1,
+      "materiales": [
+        "modern_arm_chair_01_legs",
+        "modern_arm_chair_01_pillow"
+      ],
+      "texturas": 6,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 8916,
+      "caja_local_m": {
+        "min": [
+          -0.407,
+          0.0,
+          -0.575
+        ],
+        "max": [
+          0.414,
+          1.023,
+          0.411
+        ]
+      }
+    },
+    "modern_coffee_table_01": {
+      "bytes": 296940,
+      "sha256": "0393629489ac8b88037b29679f00ddede460a8c234842839119f81234f71c579",
+      "origen": "Poly Haven",
+      "titulo": "Modern Coffee Table 01",
+      "autor": "Amin",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v1.7.33",
+      "mallas": 1,
+      "materiales": [
+        "modern_coffee_table_01"
+      ],
+      "texturas": 3,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 4504,
+      "caja_local_m": {
+        "min": [
+          -0.3,
+          -0.0,
+          -0.601
+        ],
+        "max": [
+          0.3,
+          0.39,
+          0.601
+        ]
+      }
+    },
+    "pelo_Hair_Beard": {
+      "bytes": 146268,
+      "sha256": "d68aa45fd1479871d6e1d8390b069ed27d2e4aa853fbe3e22a66045a133af118",
+      "origen": "Quaternius",
+      "titulo": "Universal Base Characters (Standard): Hair_Beard",
+      "autor": "Quaternius",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v4.0.44",
+      "mallas": 1,
+      "materiales": [
+        "MI_Hair_1"
+      ],
+      "texturas": 2,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 1034,
+      "caja_local_m": {
+        "min": [
+          -0.081,
+          1.55,
+          -0.008
+        ],
+        "max": [
+          0.081,
+          1.689,
+          0.097
+        ]
+      }
+    },
+    "pelo_Hair_Buns": {
+      "bytes": 278488,
+      "sha256": "dc54c673d7286a0f4432e35fd8d7855dc6e0ea1cac533675b6506c60a3f97df8",
+      "origen": "Quaternius",
+      "titulo": "Universal Base Characters (Standard): Hair_Buns",
+      "autor": "Quaternius",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v4.0.44",
+      "mallas": 1,
+      "materiales": [
+        "MI_Hair_2"
+      ],
+      "texturas": 2,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 3284,
+      "caja_local_m": {
+        "min": [
+          -15.076,
+          -13.41,
+          -177.915
+        ],
+        "max": [
+          15.076,
+          10.266,
+          -153.005
+        ]
+      }
+    },
+    "pelo_Hair_Buzzed": {
+      "bytes": 140884,
+      "sha256": "17bfb76d804250c0fc8266dc02c18611f0b5162e34661b4f6033f31dc93b3925",
+      "origen": "Quaternius",
+      "titulo": "Universal Base Characters (Standard): Hair_Buzzed",
+      "autor": "Quaternius",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v4.0.44",
+      "mallas": 1,
+      "materiales": [
+        "MI_Hair_1"
+      ],
+      "texturas": 2,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 830,
+      "caja_local_m": {
+        "min": [
+          -0.077,
+          1.644,
+          -0.108
+        ],
+        "max": [
+          0.077,
+          1.814,
+          0.083
+        ]
+      }
+    },
+    "pelo_Hair_Long": {
+      "bytes": 262580,
+      "sha256": "058cbcf6b00fdf4ae9497c540cabb6accb437206000c826e92c0dd40cc7470c2",
+      "origen": "Quaternius",
+      "titulo": "Universal Base Characters (Standard): Hair_Long",
+      "autor": "Quaternius",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v4.0.44",
+      "mallas": 1,
+      "materiales": [
+        "MI_Hair_2"
+      ],
+      "texturas": 2,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 2906,
+      "caja_local_m": {
+        "min": [
+          -0.122,
+          1.501,
+          -0.162
+        ],
+        "max": [
+          0.122,
+          1.777,
+          0.109
+        ]
+      }
+    },
+    "pelo_Hair_SimpleParted": {
+      "bytes": 153024,
+      "sha256": "ad2dbc2152e07bf350837c31ba5f92530c318a24e382a090888441b0457c884b",
+      "origen": "Quaternius",
+      "titulo": "Universal Base Characters (Standard): Hair_SimpleParted",
+      "autor": "Quaternius",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v4.0.44",
+      "mallas": 1,
+      "materiales": [
+        "MI_Hair_1"
+      ],
+      "texturas": 2,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 1301,
+      "caja_local_m": {
+        "min": [
+          -0.085,
+          1.661,
+          -0.108
+        ],
+        "max": [
+          0.09,
+          1.84,
+          0.079
+        ]
+      }
+    },
+    "persona_hombre": {
+      "bytes": 1016652,
+      "sha256": "1b9b57a92c0ef587087e772ff06c603f57d0aedadceab60f0f29843f4a230480",
+      "origen": "Quaternius",
+      "titulo": "Universal Base Characters (Standard): Superhero_Male_FullBody",
+      "autor": "Quaternius",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v4.3.47",
+      "mallas": 3,
+      "materiales": [
+        "MI_Hair_1",
+        "MI_Eyes",
+        "MI_Superhero_Male"
+      ],
+      "texturas": 7,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/png",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 1,
+      "huesos": 65,
+      "triangulos": 14318,
+      "caja_local_m": {
+        "min": [
+          -0.929,
+          -0.01,
+          -0.163
+        ],
+        "max": [
+          0.929,
+          1.81,
+          0.128
+        ]
+      }
+    },
+    "persona_mujer": {
+      "bytes": 1307964,
+      "sha256": "e8e37a3b35612da5147689ab5fb66edc490c68c09bb99430b5ceb14b97ad302e",
+      "origen": "Quaternius",
+      "titulo": "Universal Base Characters (Standard): Superhero_Female_FullBody",
+      "autor": "Quaternius",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v4.3.47",
+      "mallas": 3,
+      "materiales": [
+        "MI_Hair_2",
+        "MI_Eyes",
+        "MI_Superhero_Female"
+      ],
+      "texturas": 7,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/png",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 1,
+      "huesos": 65,
+      "triangulos": 15060,
+      "caja_local_m": {
+        "min": [
+          -0.834,
+          -0.008,
+          -0.162
+        ],
+        "max": [
+          0.834,
+          1.767,
+          0.14
+        ]
+      }
+    },
+    "potted_plant_02": {
+      "bytes": 2279808,
+      "sha256": "ca4fa7e6d9cece98d2f1413bd217217b6bdbe236edb36c0f8b25812e027af7b4",
+      "origen": "Poly Haven",
+      "titulo": "Potted Plant 02",
+      "autor": "Rico Cilliers",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v1.6.16",
+      "mallas": 3,
+      "materiales": [
+        "potted_plant_02_pot",
+        "potted_plant_02_leaves"
+      ],
+      "texturas": 6,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 69806,
+      "caja_local_m": {
+        "min": [
+          -0.394,
+          -0.097,
+          -0.421
+        ],
+        "max": [
+          0.335,
+          0.536,
+          0.336
+        ]
+      }
+    },
+    "sofa_02": {
+      "bytes": 239040,
+      "sha256": "3cbb0f19ba9036dc21b2161d6c902c86e6a4aa38598016347d4ebbbf1bc12cb4",
+      "origen": "Poly Haven",
+      "titulo": "Sofa 02",
+      "autor": "Kirill Sannikov",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v1.6.16",
+      "mallas": 2,
+      "materiales": [
+        "sofa_02"
+      ],
+      "texturas": 3,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 2728,
+      "caja_local_m": {
+        "min": [
+          -0.904,
+          -0.0,
+          -0.509
+        ],
+        "max": [
+          0.904,
+          0.709,
+          0.309
+        ]
+      }
+    },
+    "stationery_supplies": {
+      "bytes": 376292,
+      "sha256": "8f69255103feeb194e749f5fa51099798beb62ae843adba33ca39ec820b5e7ca",
+      "origen": "Poly Haven",
+      "titulo": "Stationery Supplies",
+      "autor": "Mateusz Sadek",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v5.1.18",
+      "mallas": 9,
+      "materiales": [
+        "stationery_supplies"
+      ],
+      "texturas": 3,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 4412,
+      "caja_local_m": {
+        "min": [
+          -0.103,
+          -0.037,
+          -0.042
+        ],
+        "max": [
+          0.09,
+          0.047,
+          0.042
+        ]
+      }
+    },
+    "steel_frame_shelves_01": {
+      "bytes": 326100,
+      "sha256": "9029a0d67c2976fa4f96caea3318d370608edae21253ca25a4340150b3b558fb",
+      "origen": "Poly Haven",
+      "titulo": "Steel Frame Shelves 01",
+      "autor": "James Ray Cock",
+      "licencia": "CC0 1.0",
+      "valido": true,
+      "generador": "Khronos glTF Blender I/O v1.7.33",
+      "mallas": 1,
+      "materiales": [
+        "steel_frame_shelves_01"
+      ],
+      "texturas": 3,
+      "imagenes": [
+        "image/jpeg",
+        "image/jpeg",
+        "image/jpeg"
+      ],
+      "animaciones": [],
+      "esqueletos": 0,
+      "huesos": 0,
+      "triangulos": 4348,
+      "caja_local_m": {
+        "min": [
+          -5.487,
+          -0.011,
+          -2.511
+        ],
+        "max": [
+          5.487,
+          21.394,
+          2.511
+        ]
+      }
+    }
+  },
+  "cases_json_sha256": "51970e19e8dfeeacb0826fde97591c8d8626de88860fe0e6f8627add7f16695c"
+}

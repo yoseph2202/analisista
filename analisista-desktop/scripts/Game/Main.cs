@@ -1,0 +1,255 @@
+using System.Collections.Generic;
+using System.Linq;
+using Analisista.Core;
+using Analisista.UI;
+using Godot;
+
+namespace Analisista.Game;
+
+/// <summary>
+/// Escena principal: arma la oficina, el jugador, las personas y las pantallas, y coordina el flujo
+/// del juego (hablar con Carla → recibir misión → ir a la computadora → resolver → volver a la oficina).
+/// </summary>
+public partial class Main : Node3D
+{
+    public Oficina Oficina { get; private set; } = null!;
+    public Jugador Yo { get; private set; } = null!;
+    public Hud Hud { get; private set; } = null!;
+    public DialogoUI Dialogo { get; private set; } = null!;
+    public Escritorio Pc { get; private set; } = null!;
+    public MenuPausa Pausa { get; private set; } = null!;
+    public Bienvenida Bienvenida { get; private set; } = null!;
+    public readonly Dictionary<string, Persona> Personas = new();
+
+    public enum Modo { Oficina, Conversando, Sentandose, Computadora, Pausa, Personaje }
+    public Modo Ahora { get; private set; } = Modo.Personaje;
+    /// <summary>Objetivo especial de un incidente (Fase 4). Si es null, se usa el del caso.</summary>
+    public string? ObjetivoExtra;
+    public string? Guia;
+
+    double _tReloj;
+
+    public override void _Ready()
+    {
+        Oficina = new Oficina();
+        AddChild(Oficina);
+        Oficina.Construir();
+
+        Yo = GD.Load<PackedScene>("res://scenes/Player.tscn").Instantiate<Jugador>();
+        AddChild(Yo);
+        Yo.Teletransportar(Oficina.Inicio, new Vector2(-1, 0), 0);
+
+        // Las personas miran hacia -Z local; rot = PI las hace mirar hacia +Z (como en el HTML)
+        foreach (var (clave, pos, rot, sentado) in new[]
+                 {
+                     ("carla", new Vector3(-5.5f, 0, -4.55f), Mathf.Pi, false),
+                     ("diego", new Vector3(5.2f, 0, -3.95f), Mathf.Pi, false),
+                     ("rosa", new Vector3(-1.45f, 0, Oficina.Fila2Z - 0.7f), Mathf.Pi, true),
+                     ("luis", new Vector3(1.45f, 0, Oficina.Fila2Z - 0.7f), Mathf.Pi, true),
+                     ("ana", new Vector3(-3.05f, 0, 2.5f), 0f, true),
+                 })
+        {
+            var p = Persona.Crear(clave, pos, rot, sentado);
+            p.Objetivo = Yo.Camara;
+            Oficina.AddChild(p);
+            Personas[clave] = p;
+        }
+
+        Hud = new Hud();
+        AddChild(Hud);
+        Dialogo = new DialogoUI { BuscarPersona = k => Personas.GetValueOrDefault(k) };
+        AddChild(Dialogo);
+        Pc = new Escritorio();
+        AddChild(Pc);
+        Pausa = new MenuPausa();
+        AddChild(Pausa);
+        Bienvenida = new Bienvenida();
+        AddChild(Bienvenida);
+
+        Yo.Usar += Usar;
+        Yo.ApuntaCambio += k => Hud.Apuntando(k);
+        Hud.Entrar += () => CambiarModo(Modo.Oficina);
+        Hud.IrDirecto += IrDirecto;
+        Pausa.Continuar += () => CambiarModo(Modo.Oficina);
+        Pausa.IrDirecto += k => { CambiarModo(Modo.Oficina); IrDirecto(k); };
+        Pausa.MiPersonaje += () => { Pausa.Cerrar(); AbrirPersonaje(); };
+        Pausa.AjustesCambiaron += AplicarAjustes;
+        Pc.VolverOficina += VolverDeLaComputadora;
+        Pc.MiPersonaje += AbrirPersonaje;
+        Bienvenida.Listo += () => { Hud.PintarMarcador(); if (Pc.Abierto) { Ahora = Modo.Computadora; return; } IrAOficina(); };
+
+        AplicarAjustes();
+        Oficina.PintarPizarra(Juego.I.Casos, Juego.I.E);
+        Oficina.ActualizarReloj();
+        _ = Juego.I.Python.Iniciar();   // Python se prepara en segundo plano mientras caminas
+
+        if (Juego.I.E.Jugador is null) AbrirPersonaje();
+        else IrAOficina(primeraVez: true);
+
+        if (OS.GetCmdlineUserArgs().Contains("--prueba")) AddChild(new PruebaHumo());
+    }
+
+    public void AplicarAjustes() => Juego.I.Graficos.Aplicar(GetViewport(), Oficina.Ambiente.Environment, Oficina.Sol);
+
+    void AbrirPersonaje()
+    {
+        Ahora = Modo.Personaje;
+        Yo.Activo = false;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        Bienvenida.Abrir();
+    }
+
+    // ---------- modos y ratón ----------
+
+    void CambiarModo(Modo m)
+    {
+        Ahora = m;
+        Hud.MostrarEntrar(false);
+        Pausa.Cerrar();
+        var enOficina = m == Modo.Oficina;
+        Yo.Activo = enOficina;
+        Hud.MostrarMira(enOficina);
+        Input.MouseMode = enOficina ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+        if (m == Modo.Pausa) Pausa.Abrir();
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (e.IsActionPressed(Entradas.Pausa) && !e.IsEcho())
+        {
+            if (Ahora == Modo.Oficina) { GetViewport().SetInputAsHandled(); CambiarModo(Modo.Pausa); }
+            else if (Ahora == Modo.Pausa) { GetViewport().SetInputAsHandled(); CambiarModo(Modo.Oficina); }
+        }
+        // clic en la oficina con el ratón suelto: volver a tomar el control
+        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && Ahora == Modo.Oficina && Input.MouseMode != Input.MouseModeEnum.Captured)
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    public override void _Notification(int what)
+    {
+        // si la ventana pierde el foco mientras caminas, se pausa (no te mueves solo)
+        if (what == NotificationApplicationFocusOut && Ahora == Modo.Oficina && !OS.GetCmdlineUserArgs().Contains("--prueba"))
+            CambiarModo(Modo.Pausa);
+        if (what == NotificationWMCloseRequest) Juego.I.Guardar();
+    }
+
+    // ---------- flujo del juego ----------
+
+    public void IrAOficina(bool primeraVez = false)
+    {
+        Pc.Ocultar();
+        Yo.SoltarCamara();
+        Oficina.PintarPizarra(Juego.I.Casos, Juego.I.E);
+        Hud.PintarMarcador();
+        ActualizarObjetivo();
+        var c = Juego.I.Pendiente;
+        if (c is not null && !Juego.I.E.Est(c.Id).Narr)
+        {
+            Juego.I.E.Est(c.Id).Narr = true;
+            Juego.I.Guardar();
+            Decir(new[] { new Linea("yo", c.Narracion) }, null, () => Entrar(primeraVez));
+            return;
+        }
+        Entrar(primeraVez);
+    }
+
+    void Entrar(bool primeraVez)
+    {
+        if (primeraVez) { CambiarModo(Modo.Oficina); Hud.MostrarEntrar(true); Input.MouseMode = Input.MouseModeEnum.Visible; Yo.Activo = false; return; }
+        CambiarModo(Modo.Oficina);
+    }
+
+    void ActualizarObjetivo() => Hud.Objetivo(Conversaciones.Objetivo(Juego.I.E, Juego.I.Casos, ObjetivoExtra));
+
+    public void Decir(IEnumerable<Linea> lineas, string? conQuien, System.Action? fin)
+    {
+        CambiarModo(Modo.Conversando);
+        if (conQuien is not null && Personas.TryGetValue(conQuien, out var p)) p.EnConversacion = true;
+        Dialogo.Decir(lineas, () =>
+        {
+            foreach (var x in Personas.Values) x.EnConversacion = false;
+            CambiarModo(Modo.Oficina);
+            ActualizarObjetivo();
+            fin?.Invoke();
+        });
+    }
+
+    void Usar(string clave)
+    {
+        if (Ahora != Modo.Oficina) return;
+        var conv = Conversaciones.Interactuar(clave, Juego.I.E, Juego.I.Casos);
+        if (conv is null) return;
+        if (conv.AlTerminar == Conversacion.Accion.AbrirComputadora && conv.Lineas.Count == 0) { SentarseEnPc(conv.CasoId); return; }
+        Decir(conv.Lineas, Personas.ContainsKey(clave) ? clave : null, () =>
+        {
+            if (conv.AlTerminar == Conversacion.Accion.EntregarTicket)
+            {
+                var e = Juego.I.E;
+                e.Est(conv.CasoId).Ticket = true;
+                e.Actual = conv.CasoId;
+                Juego.I.Guardar();
+                ActualizarObjetivo();
+                Hud.Notificar("Carla te asignó un caso", $"Misión {conv.CasoId}: {Juego.I.Casos.First(x => x.Id == conv.CasoId).Titulo}");
+            }
+            if (clave == "pizarra") Oficina.PintarPizarra(Juego.I.Casos, Juego.I.E);
+        });
+    }
+
+    /// <summary>Me siento: la cámara va hasta el monitor y aparece el escritorio nativo.</summary>
+    public void SentarseEnPc(int casoId)
+    {
+        CambiarModo(Modo.Sentandose);
+        Hud.MostrarMira(false);
+        Hud.Flecha(false);
+        Yo.IrConCamara(Oficina.CamaraPc, Oficina.MiraPc, 0.9f, async () =>
+        {
+            await Hud.Fundido(() => { Ahora = Modo.Computadora; Pc.Mostrar(casoId); }, 0.25f);
+        });
+    }
+
+    async void VolverDeLaComputadora()
+    {
+        if (Ahora != Modo.Computadora) return;
+        Ahora = Modo.Sentandose;
+        await Hud.Fundido(() =>
+        {
+            Pc.Ocultar();
+            Yo.SoltarCamara();
+            var l = Oficina.Lugares["pc"];
+            Yo.Teletransportar(l.Pos, l.Mira, -0.2f);
+        }, 0.25f);
+        IrAOficina();
+    }
+
+    async void IrDirecto(string k)
+    {
+        if (k == "servidor" && Guia == "router") k = "router";
+        if (!Oficina.Lugares.TryGetValue(k, out var l)) return;
+        CambiarModo(Modo.Oficina);
+        await Hud.Fundido(() => Yo.Teletransportar(l.Pos, l.Mira, k == "pc" ? -0.35f : -0.05f));
+    }
+
+    // ---------- cada cuadro ----------
+
+    public override void _Process(double delta)
+    {
+        _tReloj -= delta;
+        if (_tReloj <= 0) { _tReloj = 1; Oficina.ActualizarReloj(); }
+        Hud.Fps(Juego.I.Graficos.MostrarFps);
+        PintarFlecha();
+    }
+
+    void PintarFlecha()
+    {
+        if (Ahora != Modo.Oficina || Hud.EntrarVisible) { Hud.Flecha(false); return; }
+        var c = Juego.I.Pendiente;
+        var k = Guia ?? (c is null ? null : Juego.I.E.Est(c.Id).Ticket ? "pc" : "carla");
+        if (k is null || !Oficina.Lugares.TryGetValue(k, out var l)) { Hud.Flecha(false); return; }
+        var p = Yo.GlobalPosition;
+        float dx = l.Mira.X - p.X, dz = l.Mira.Y - p.Z, d = Mathf.Sqrt(dx * dx + dz * dz);
+        if (k != "zona" && d < 1.8f) { Hud.Flecha(false); return; }
+        var ang = Mathf.Atan2(-dx, -dz) - Yo.Giro;
+        var nombres = new Dictionary<string, string> { ["carla"] = "Carla", ["diego"] = "Diego", ["pc"] = "Mi computadora", ["servidor"] = "Servidor", ["router"] = "Router", ["zona"] = "Zona segura", ["salida"] = "Salida" };
+        Hud.Flecha(true, -ang, $"{nombres.GetValueOrDefault(k, k)} · {d:0} m");
+    }
+}
