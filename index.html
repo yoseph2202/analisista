@@ -243,7 +243,6 @@ body.en-pc>header{display:none}
 .asis-cab b{font-family:"Space Grotesk";font-size:20px;display:block}
 .asis-cab small{color:var(--soft);font-size:13px}
 .asis-av svg{width:52px;height:52px;display:block}
-.feed{display:grid;gap:10px;max-height:calc(100vh - 380px);min-height:220px;overflow-y:auto;padding:4px 4px 4px 0;scroll-behavior:smooth}
 .burbuja{background:var(--chip);border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:15.5px;line-height:1.5;max-width:95%}
 .burbuja.leccion{border-left:4px solid #1b7a9a}
 .burbuja.pista{border-left:4px solid var(--warn)}
@@ -343,7 +342,7 @@ body.en-pc>header{display:none}
         <button class="herr" id="btnEjecutar" disabled><span class="tri"></span>Ejecutar</button>
         <button class="herr destacado" id="btnRevisar" disabled>✓ Revisar respuesta</button>
         <span class="sep"></span>
-        <button class="herr" id="btnDatos" disabled>Ver los datos</button>
+        <button class="herr" id="btnDatos">Ver los datos</button>
         <button class="herr" id="btnReset">Reiniciar código</button>
         <label class="repaso oculto" id="repasoBox">Repasar <select id="repaso"></select></label>
       </div>
@@ -369,7 +368,7 @@ body.en-pc>header{display:none}
 
     <section class="ventana flotante oculto" id="vDatos" data-app="datos" style="left:30%;top:14%;width:min(760px,64vw)">
       <div class="v-titulo"><span class="v-ico ico-datos"></span><span id="datosTitulo">Visor de datos</span><div class="v-ctrl"><button data-cerrar-v aria-label="Cerrar">✕</button></div></div>
-      <div class="datos-cuerpo" id="datosCont"><p class="vacio">Esperando a que Python termine de cargar…</p></div>
+      <div class="datos-cuerpo" id="datosCont"></div>
     </section>
 
     <section class="ventana flotante oculto" id="vGlosario" data-app="glosario" style="left:40%;top:10%;width:min(520px,50vw)">
@@ -730,7 +729,7 @@ async function iniciarPython() {
     for (const [nombre, txt] of Object.entries(ARCHIVOS)) py.FS.writeFile(nombre, txt);
     py.runPython(RUNNER);
     $('estadoPy').classList.add('listo'); $('estadoTxt').textContent = 'Python listo'; $('trayPy').classList.add('listo'); $('estadoPyPc').textContent = 'Python listo';
-    ['btnEjecutar','btnRevisar','btnDatos'].forEach(b => $(b).disabled = false);
+    ['btnEjecutar','btnRevisar'].forEach(b => $(b).disabled = false);
   } catch (e) {
     $('estadoTxt').textContent = 'No se pudo cargar Python. Revisa tu conexión a internet y recarga la página.'; $('estadoPyPc').textContent = 'Sin Python: revisa tu internet';
     console.error(e);
@@ -843,12 +842,27 @@ $('btnSiguiente').addEventListener('click', () => { cerrar('dlgExito'); irAOfici
 $('btnEjecutar').addEventListener('click', () => ejecutar(false));
 $('btnRevisar').addEventListener('click', () => ejecutar(true));
 let datosCargados = null;
+function leerCSV(txt) {
+  const filas = []; let fila = [], campo = '', comillas = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (comillas) { if (ch === '"') { if (txt[i+1] === '"') { campo += '"'; i++; } else comillas = false; } else campo += ch; }
+    else if (ch === '"') comillas = true;
+    else if (ch === ',') { fila.push(campo); campo = ''; }
+    else if (ch === '\n') { fila.push(campo); filas.push(fila); fila = []; campo = ''; }
+    else if (ch !== '\r') campo += ch;
+  }
+  if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+  return filas;
+}
 function cargarDatos() {
   const c = casoAct();
-  if (!py) { $('datosCont').innerHTML = '<p class="vacio">Python todavía está cargando. Intenta en unos segundos.</p>'; return; }
   if (datosCargados === c.id) return;
-  const r = correr(`import pandas as pd\n_d = pd.read_csv('${c.archivo}')\nprint('Columnas: ' + ', '.join(_d.columns) + f'   ·   {len(_d)} filas en total')\n_d.head(20)`);
-  $('datosCont').innerHTML = '<p class="vacio" style="margin-bottom:8px">Primeras 20 filas. Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.</p>' + r.salidas.map(x => x.tipo === 'tabla' ? `<div class="out-tabla">${x.html}</div>` : `<pre class="out-texto">${esc(x.texto)}</pre>`).join('');
+  const filas = leerCSV(ARCHIVOS[c.archivo]), cab = filas[0], cuerpo = filas.slice(1, 21), total = filas.length - 1;
+  $('datosCont').innerHTML = `<p class="vacio" style="margin-bottom:8px">Primeras ${cuerpo.length} de ${total} filas · ${cab.length} columnas. Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.</p>`
+    + `<div class="out-tabla"><table class="tabla"><thead><tr><th></th>${cab.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>`
+    + cuerpo.map((f, i) => `<tr><th>${i}</th>${cab.map((_, k) => `<td>${f[k] ? esc(f[k]) : '<span style="color:var(--soft)">vacío</span>'}</td>`).join('')}</tr>`).join('')
+    + '</tbody></table></div>';
   datosCargados = c.id;
 }
 $('btnDatos').addEventListener('click', () => abrirVentana('datos'));
