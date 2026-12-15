@@ -9,7 +9,14 @@ Tipos de mensaje: "hola" (devuelve versiones), "ejecutar", "adios" (termina).
 El código del jugador corre en una carpeta temporal que tiene una copia de los CSV.
 El límite de tiempo lo pone el juego: si se pasa, mata este proceso y abre otro.
 
-Esto NO es un sandbox: el código corre con los permisos del usuario. Ver docs/arquitectura.md.
+Protecciones contra accidentes (no contra alguien que quiera saltárselas):
+  - Los CSV originales y la carpeta del worker no se pueden abrir, borrar ni renombrar desde el código
+    del jugador (gancho de auditoría de Python): se trabaja sobre copias.
+  - Las carpetas temporales viven dentro de ANALISISTA_TMP y se borran al terminar cada ejecución;
+    las que deja un proceso matado las borra el juego al arrancar o al reiniciar Python.
+  - Si el juego se cierra (incluso si se cuelga), el worker se termina solo (ANALISISTA_PADRE).
+
+Esto NO es un sandbox de seguridad: el código corre con los permisos del usuario. Ver docs/arquitectura.md.
 """
 import ast
 import base64
@@ -19,6 +26,8 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
+import time
 import traceback
 
 PROTOCOLO = 1
@@ -135,9 +144,108 @@ def _vaciar(buf, salidas):
         buf.cortado = False
 
 
+# ---------- protecciones ----------
+
+_protegidas = set()     # carpetas reales (normalizadas) que el código del jugador no puede tocar
+_jugando = False        # True solo mientras corre el código del jugador
+
+
+def _norm(p):
+    try:
+        return os.path.normcase(os.path.realpath(os.fsdecode(p)))
+    except (TypeError, ValueError, OSError):
+        return ""
+
+
+def proteger(ruta):
+    """Protege una carpeta (con todo lo que tiene) o un archivo."""
+    if ruta and os.path.exists(ruta):
+        _protegidas.add(_norm(ruta))
+
+
+def _dentro(p):
+    r = _norm(p)
+    return any(r == c or r.startswith(c + os.sep) for c in _protegidas)
+
+
+_EVENTOS = {"open": 0, "os.remove": 0, "os.rmdir": 0, "os.rename": 0, "os.replace": 0, "os.chmod": 0,
+            "os.truncate": 0, "shutil.rmtree": 0, "shutil.move": 0, "shutil.copyfile": 1, "os.listdir": 0,
+            "os.scandir": 0, "os.mkdir": 0, "os.symlink": 1, "os.link": 1}
+
+
+def _auditor(evento, args):
+    if not _jugando or evento not in _EVENTOS or not args:
+        return
+    i = _EVENTOS[evento]
+    destinos = [args[0]] + ([args[1]] if evento in ("os.rename", "os.replace", "shutil.move", "shutil.copyfile") and len(args) > 1 else [])
+    if i < len(args):
+        destinos.append(args[i])
+    for d in destinos:
+        if isinstance(d, (str, bytes, os.PathLike)) and _dentro(d):
+            raise PermissionError("Esa carpeta es del juego y está protegida. Trabaja con los archivos de tu "
+                                  "carpeta actual, por ejemplo pd.read_csv('" + "nombre.csv')")
+
+
+sys.addaudithook(_auditor)
+
+
+def _vigilar_padre():
+    """Termina el worker si el juego desaparece (por ejemplo, si se cerró de golpe)."""
+    try:
+        pid = int(os.environ.get("ANALISISTA_PADRE", "0"))
+    except ValueError:
+        return
+    if pid <= 0:
+        return
+
+    def vivo():
+        if os.name == "nt":
+            import ctypes
+            k = ctypes.windll.kernel32
+            h = k.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+            if not h:
+                return False
+            r = k.WaitForSingleObject(h, 0)
+            k.CloseHandle(h)
+            return r == 0x102  # WAIT_TIMEOUT: sigue vivo
+        try:
+            os.kill(pid, 0)
+            return True
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+
+    def bucle():
+        while True:
+            time.sleep(1.0)
+            if not vivo():
+                _limpiar_base()
+                os._exit(0)
+
+    threading.Thread(target=bucle, daemon=True).start()
+
+
+def _base_temporal():
+    b = os.environ.get("ANALISISTA_TMP")
+    if b:
+        os.makedirs(b, exist_ok=True)
+        return b
+    return None
+
+
+_BASE = None
+
+
+def _limpiar_base():
+    if _BASE and os.environ.get("ANALISISTA_TMP"):
+        shutil.rmtree(_BASE, ignore_errors=True)
+
+
 def _carpeta_trabajo(datos):
-    d = tempfile.mkdtemp(prefix="analisista-")
+    d = tempfile.mkdtemp(prefix="trabajo-", dir=_BASE)
     if datos and os.path.isdir(datos):
+        proteger(datos)
         for n in os.listdir(datos):
             if n.lower().endswith(".csv"):
                 shutil.copy(os.path.join(datos, n), d)
@@ -166,6 +274,8 @@ def ejecutar(codigo, datos):
     buf = _Salida()
     viejo = sys.stdout, sys.stderr
     sys.stdout = sys.stderr = buf
+    global _jugando
+    _jugando = True
     try:
         for nodo in arbol.body:
             if isinstance(nodo, ast.Expr):
@@ -186,6 +296,7 @@ def ejecutar(codigo, datos):
         error = {"tipo": type(e).__name__, "linea": n, "mensaje": str(e),
                  "texto": lineas[n - 1].strip() if n and n <= len(lineas) else ""}
     finally:
+        _jugando = False
         sys.stdout, sys.stderr = viejo
         os.chdir(cwd)
     if pd is None and "pd" in ns:
@@ -212,6 +323,19 @@ def responder(msg):
 
 
 def main():
+    global _BASE
+    _BASE = _base_temporal()
+    proteger(os.path.abspath(__file__))
+    for extra in os.environ.get("ANALISISTA_PROTEGER", "").split(os.pathsep):
+        proteger(extra)
+    _vigilar_padre()
+    try:
+        _bucle()
+    finally:
+        _limpiar_base()
+
+
+def _bucle():
     for linea in sys.stdin:
         linea = linea.strip()
         if not linea:

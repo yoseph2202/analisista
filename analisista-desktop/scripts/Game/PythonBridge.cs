@@ -34,6 +34,12 @@ public partial class PythonBridge : Node
     public string Versiones { get; private set; } = "";
     public string Detalle { get; private set; } = "";
     public string? Ejecutable { get; private set; }
+    /// <summary>True si se está usando el Python que viene con el juego (no uno instalado en el equipo).</summary>
+    public bool EsIncluido { get; private set; }
+    /// <summary>Con --solo-python-incluido (o ANALISISTA_SOLO_PYTHON_INCLUIDO=1) no se busca Python en el equipo.</summary>
+    public static bool SoloIncluido =>
+        OS.GetCmdlineUserArgs().Contains("--solo-python-incluido") || OS.GetCmdlineArgs().Contains("--solo-python-incluido")
+        || System.Environment.GetEnvironmentVariable("ANALISISTA_SOLO_PYTHON_INCLUIDO") == "1";
     public double LimiteSegundos { get; set; } = 15;
 
     [Signal] public delegate void EstadoCambioEventHandler();
@@ -52,6 +58,8 @@ public partial class PythonBridge : Node
     void PrepararArchivos()
     {
         _carpeta = ProjectSettings.GlobalizePath("user://runtime");
+        // temporales que dejó un Python matado en una partida anterior
+        BorrarCarpeta(Path.Combine(_carpeta, "tmp"));
         Directory.CreateDirectory(Path.Combine(_carpeta, "datos"));
         File.WriteAllText(Path.Combine(_carpeta, "worker.py"), Juego.LeerTexto("res://python_worker/worker.py"), new UTF8Encoding(false));
         foreach (var (nombre, txt) in Juego.I.Csv)
@@ -61,20 +69,20 @@ public partial class PythonBridge : Node
     public string CarpetaDatos => Path.Combine(_carpeta, "datos");
 
     /// <summary>Busca un Python con pandas: primero el que viene con el juego, luego el del sistema.</summary>
-    static IEnumerable<(string exe, string[] args)> Candidatos()
+    static IEnumerable<(string exe, string[] args, bool incluido)> Candidatos()
     {
-        var env = System.Environment.GetEnvironmentVariable("ANALISISTA_PYTHON");
-        if (!string.IsNullOrWhiteSpace(env)) yield return (env, Array.Empty<string>());
         var dirExe = Path.GetDirectoryName(OS.GetExecutablePath()) ?? ".";
         var dirProyecto = ProjectSettings.GlobalizePath("res://");
-        foreach (var raiz in new[] { Path.Combine(dirExe, "python"), Path.Combine(dirProyecto, "python_runtime") })
-        {
-            yield return (Path.Combine(raiz, "python.exe"), Array.Empty<string>());
-            yield return (Path.Combine(raiz, "bin", "python3"), Array.Empty<string>());
-        }
-        if (OS.GetName() == "Windows") yield return ("py", new[] { "-3" });
-        yield return ("python3", Array.Empty<string>());
-        yield return ("python", Array.Empty<string>());
+        // 1) el Python que viene con el juego (carpeta python junto al .exe)
+        foreach (var raiz in new[] { Path.Combine(dirExe, "python"), Path.Combine(dirProyecto, "build", "python_runtime", "python") })
+            yield return (Path.Combine(raiz, OS.GetName() == "Windows" ? "python.exe" : Path.Combine("bin", "python3")), Array.Empty<string>(), true);
+        if (SoloIncluido) yield break;
+        // 2) para desarrollar: uno elegido a mano o el del equipo
+        var env = System.Environment.GetEnvironmentVariable("ANALISISTA_PYTHON");
+        if (!string.IsNullOrWhiteSpace(env)) yield return (env, Array.Empty<string>(), false);
+        if (OS.GetName() == "Windows") yield return ("py", new[] { "-3" }, false);
+        yield return ("python3", Array.Empty<string>(), false);
+        yield return ("python", Array.Empty<string>(), false);
     }
 
     /// <summary>Arranca Python en segundo plano. Se puede llamar muchas veces.</summary>
@@ -88,7 +96,7 @@ public partial class PythonBridge : Node
     async Task IniciarAsync()
     {
         CambiarEstado(EstadoPy.Iniciando, "Preparando Python…");
-        foreach (var (exe, args) in Candidatos())
+        foreach (var (exe, args, incluido) in Candidatos())
         {
             if (Path.IsPathRooted(exe) && !File.Exists(exe)) continue;
             if (!Lanzar(exe, args)) continue;
@@ -96,14 +104,16 @@ public partial class PythonBridge : Node
             if (hola is { } h && h.TryGetProperty("pandas", out var pv))
             {
                 Ejecutable = exe;
-                Versiones = $"Python {h.GetProperty("python").GetString()} · pandas {pv.GetString()}";
+                EsIncluido = incluido;
+                Versiones = $"Python {h.GetProperty("python").GetString()} · pandas {pv.GetString()}" + (incluido ? "" : " (del equipo)");
                 CambiarEstado(EstadoPy.Listo, Versiones);
                 return;
             }
             Matar();
         }
-        CambiarEstado(EstadoPy.NoDisponible,
-            "No encontré Python con pandas. La versión instalable del juego lo trae incluido; para desarrollar, instala Python 3 con pandas y matplotlib.");
+        CambiarEstado(EstadoPy.NoDisponible, SoloIncluido
+            ? "No encontré el Python que viene con el juego (carpeta python junto a Analisista.exe). Vuelve a descomprimir o instalar el juego."
+            : "No encontré Python con pandas. La versión instalable del juego lo trae incluido; para desarrollar, instala Python 3 con pandas y matplotlib.");
     }
 
     bool Lanzar(string exe, string[] extra)
@@ -123,6 +133,14 @@ public partial class PythonBridge : Node
             psi.Environment["PYTHONIOENCODING"] = "utf-8";
             psi.Environment["PYTHONUTF8"] = "1";
             psi.Environment["MPLBACKEND"] = "Agg";
+            // cada proceso tiene su carpeta temporal; si se mata, el juego la borra
+            _tmp = Path.Combine(_carpeta, "tmp", $"w{++_numProceso}");
+            psi.Environment["ANALISISTA_TMP"] = _tmp;
+            psi.Environment["ANALISISTA_PADRE"] = OS.GetProcessId().ToString();
+            psi.Environment["ANALISISTA_PROTEGER"] = CarpetaDatos;
+            psi.Environment["MPLCONFIGDIR"] = Path.Combine(_carpeta, "mpl");
+            psi.Environment.Remove("PYTHONHOME");
+            psi.Environment.Remove("PYTHONPATH");
             var p = new System.Diagnostics.Process { StartInfo = psi, EnableRaisingEvents = true };
             if (!p.Start()) return false;
             p.StandardInput.AutoFlush = true;
@@ -250,10 +268,32 @@ public partial class PythonBridge : Node
 
     bool _cancelado;
 
+    int _numProceso;
+    string? _tmp;
+
     void Matar()
     {
-        try { _p?.Kill(true); } catch (Exception) { }
+        var p = _p;
+        var tmp = _tmp;
         _p = null;
+        if (p is null) return;
+        try { p.Kill(true); } catch (Exception) { }
+        // en Windows los archivos se liberan cuando el proceso termina del todo
+        Task.Run(async () =>
+        {
+            try { p.WaitForExit(5000); } catch (Exception) { }
+            for (var i = 0; i < 5 && tmp is not null && Directory.Exists(tmp); i++)
+            {
+                BorrarCarpeta(tmp);
+                await Task.Delay(400);
+            }
+            p.Dispose();
+        });
+    }
+
+    static void BorrarCarpeta(string d)
+    {
+        try { if (Directory.Exists(d)) Directory.Delete(d, true); } catch (Exception) { /* se intenta otra vez luego */ }
     }
 
     void CambiarEstado(EstadoPy e, string detalle)
@@ -265,7 +305,9 @@ public partial class PythonBridge : Node
 
     public override void _ExitTree()
     {
-        try { _p?.StandardInput.WriteLine("{\"v\":1,\"id\":0,\"tipo\":\"adios\"}"); } catch (Exception) { }
+        var p = _p;
+        try { p?.StandardInput.WriteLine("{\"v\":1,\"id\":0,\"tipo\":\"adios\"}"); p?.WaitForExit(1500); } catch (Exception) { }
         Matar();
+        BorrarCarpeta(Path.Combine(_carpeta, "tmp"));
     }
 }

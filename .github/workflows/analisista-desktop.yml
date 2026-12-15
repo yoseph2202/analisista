@@ -1,0 +1,193 @@
+# Pruebas y paquete de Windows de la versión de escritorio (carpeta analisista-desktop/).
+#  - linux:          pruebas de C#, del worker de Python y recorrido completo dentro del juego (headless)
+#  - build-windows:  arma el paquete portable (Godot exporta desde Linux; Python incluido con huellas)
+#  - test-windows:   en Windows real: verifica el Python incluido, corre las pruebas del worker con ese
+#                    Python y juega el recorrido completo con el .exe exportado, sin Python del sistema
+name: Analisista escritorio
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["analisista-desktop/**", ".github/workflows/analisista-desktop.yml"]
+  pull_request:
+    paths: ["analisista-desktop/**", ".github/workflows/analisista-desktop.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: analisista-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_EDITOR_ZIP: Godot_v4.8-stable_mono_linux_x86_64.zip
+  GODOT_EDITOR_SHA512: 1f1c74707951bb597000bdeaabf5b2ce3df30db558abb5c6a8acd626893bd2cce17b53bca544e1f5ef7431e24670195220e77c236cf4c6eb84e07b0dd337ca6c
+  GODOT_TEMPLATES: Godot_v4.8-stable_mono_export_templates.tpz
+  GODOT_TEMPLATES_SHA512: 50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Dependencias de Python (solo para desarrollo/pruebas en Linux)
+        run: python -m pip install -r python_worker/requirements.txt pytest
+      - name: Pruebas de la lógica (C#)
+        run: dotnet test tests/Analisista.Tests
+      - name: Pruebas del worker de Python
+        run: python -m pytest -q python_worker/tests
+      - name: Godot (caché)
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-editor-${{ env.GODOT_EDITOR_SHA512 }}
+      - name: Descargar Godot 4.8 .NET
+        working-directory: .
+        run: |
+          if [ ! -x ~/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64 ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -sSL -o editor.zip "$GODOT_URL/$GODOT_EDITOR_ZIP"
+            echo "$GODOT_EDITOR_SHA512  editor.zip" | sha512sum -c
+            unzip -q editor.zip && rm editor.zip
+          fi
+          echo "GODOT=$HOME/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Importar y compilar
+        run: |
+          dotnet build Analisista.csproj
+          "$GODOT" --headless --path . --import || true
+      - name: Recorrido completo dentro del juego (headless)
+        run: timeout 600 "$GODOT" --headless --path . -- --prueba
+
+  build-windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Godot y plantillas de exportación (caché)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/4.8.stable.mono
+          key: godot-export-${{ env.GODOT_EDITOR_SHA512 }}-${{ env.GODOT_TEMPLATES_SHA512 }}
+      - name: Descargas de Python incluido (caché, se verifican con el lock)
+        uses: actions/cache@v4
+        with:
+          path: analisista-desktop/build/cache
+          key: python-runtime-${{ hashFiles('analisista-desktop/python_worker/runtime-windows.lock.json') }}
+      - name: Descargar Godot 4.8 .NET y plantillas
+        working-directory: .
+        run: |
+          if [ ! -x ~/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64 ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -sSL -o editor.zip "$GODOT_URL/$GODOT_EDITOR_ZIP"
+            echo "$GODOT_EDITOR_SHA512  editor.zip" | sha512sum -c
+            unzip -q editor.zip && rm editor.zip
+          fi
+          T=~/.local/share/godot/export_templates/4.8.stable.mono
+          if [ ! -f "$T/windows_release_x86_64.exe" ]; then
+            mkdir -p ~/.local/share/godot/export_templates && cd ~/.local/share/godot/export_templates
+            curl -sSL -o t.tpz "$GODOT_URL/$GODOT_TEMPLATES"
+            echo "$GODOT_TEMPLATES_SHA512  t.tpz" | sha512sum -c
+            unzip -q t.tpz && rm t.tpz && rm -rf 4.8.stable.mono && mv templates 4.8.stable.mono
+            cd 4.8.stable.mono && rm -f android* ios.zip macos.zip *arm* *x86_32* linux_*
+          fi
+          echo "GODOT=$HOME/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Armar paquete portable
+        run: python tools/build_windows.py --godot "$GODOT" --sin-zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Analisista-win64
+          path: analisista-desktop/build/Analisista-win64
+          retention-days: 14
+          compression-level: 6
+
+  test-windows:
+    needs: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Analisista-win64
+          path: analisista-desktop/build/Analisista-win64
+      - name: Verificar huellas del Python incluido (con el propio Python incluido)
+        run: |
+          & build\Analisista-win64\python\python.exe -I tools\verify_python_runtime.py build\Analisista-win64\python
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Versiones del Python incluido
+        run: |
+          & build\Analisista-win64\python\python.exe -I -c "import sys, pandas, numpy, matplotlib; print(sys.version); print(sys.executable); print('pandas', pandas.__version__, 'numpy', numpy.__version__, 'matplotlib', matplotlib.__version__)"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      # pytest corre con el Python del runner, pero cada worker que lanza es el Python incluido
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Pruebas del worker con el Python incluido (5 misiones, gráficos, protecciones)
+        run: |
+          python -m pip install pytest
+          $env:ANALISISTA_TEST_PYTHON = (Resolve-Path build\Analisista-win64\python\python.exe).Path
+          python -m pytest -q python_worker/tests
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Recorrido completo con el .exe y SOLO el Python incluido
+        run: |
+          $p = Start-Process -FilePath build\Analisista-win64\Analisista.console.exe -ArgumentList '--headless','--','--prueba','--solo-python-incluido' -NoNewWindow -PassThru -RedirectStandardOutput salida.txt -RedirectStandardError errores.txt
+          if (-not $p.WaitForExit(900000)) { $p.Kill(); Get-Content salida.txt; throw "tiempo agotado" }
+          Get-Content salida.txt
+          Get-Content errores.txt
+          if ($p.ExitCode -ne 0) { throw "la prueba falló (código $($p.ExitCode))" }
+          if (-not (Select-String -Path salida.txt -Pattern 'PRUEBA OK' -Quiet)) { throw "no terminó con PRUEBA OK" }
+      - name: Sin procesos de Python huérfanos ni temporales
+        run: |
+          Start-Sleep -Seconds 3
+          $huerfanos = Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*Analisista-win64*' }
+          if ($huerfanos) { $huerfanos | Format-Table Id, Path; throw "quedaron procesos de Python del juego" }
+          $tmp = Join-Path $env:APPDATA 'Analisista\runtime\tmp'
+          if ((Test-Path $tmp) -and (Get-ChildItem $tmp -Recurse -File)) { Get-ChildItem $tmp -Recurse; throw "quedaron temporales" }
+          "OK: sin procesos ni temporales"
+      - name: Intento con gráficos reales (D3D12/WARP; puede no estar disponible en el runner)
+        continue-on-error: true
+        run: |
+          $p = Start-Process -FilePath build\Analisista-win64\Analisista.console.exe -ArgumentList '--rendering-driver','d3d12','--resolution','1280x720','--','--prueba','--solo-python-incluido',"--capturas=$PWD\capturas" -NoNewWindow -PassThru -RedirectStandardOutput graf.txt -RedirectStandardError graf-err.txt
+          if (-not $p.WaitForExit(1200000)) { $p.Kill() }
+          Get-Content graf.txt -Tail 60
+          Get-Content graf-err.txt -Tail 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-registros-y-capturas
+          path: |
+            analisista-desktop/salida.txt
+            analisista-desktop/errores.txt
+            analisista-desktop/graf.txt
+            analisista-desktop/graf-err.txt
+            analisista-desktop/capturas
+          if-no-files-found: ignore

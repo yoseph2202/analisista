@@ -1,5 +1,6 @@
 """Pruebas del proceso de Python. Correr con:  python -m pytest python_worker/tests -q"""
 import json
+import os
 import subprocess
 import sys
 import time
@@ -11,12 +12,15 @@ RAIZ = Path(__file__).resolve().parents[2]
 WORKER = RAIZ / "python_worker" / "worker.py"
 DATOS = RAIZ / "data" / "csv"
 CASOS = json.loads((RAIZ / "data" / "cases.json").read_text(encoding="utf-8"))
+# Para probar el Python incluido en el juego: ANALISISTA_TEST_PYTHON=ruta/a/python.exe
+PYTHON = os.environ.get("ANALISISTA_TEST_PYTHON") or sys.executable
 
 
 class Worker:
-    def __init__(self):
-        self.p = subprocess.Popen([sys.executable, "-I", str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE, text=True, encoding="utf-8", bufsize=1)
+    def __init__(self, env=None):
+        entorno = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", **(env or {})}
+        self.p = subprocess.Popen([PYTHON, "-I", "-u", str(WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL, text=True, encoding="utf-8", bufsize=1, env=entorno)
         self.n = 0
 
     def pedir(self, tipo, **kw):
@@ -128,3 +132,51 @@ def test_cierre_inesperado_se_detecta():
     assert x.p.stdout.readline() == ""   # EOF: el juego lo detecta y reinicia
     x.p.wait()
     assert x.p.returncode == 3
+
+
+# ---------- protecciones (Fase 2) ----------
+
+def test_no_se_pueden_tocar_los_csv_originales(w):
+    datos = str(DATOS)
+    r = w.ejecutar(f"import os\nopen(r'{os.path.join(datos, 'caso1_ventas_bodega.csv')}', 'w').write('x')")
+    assert r["error"]["tipo"] == "PermissionError"
+    assert "protegida" in r["error"]["mensaje"]
+    r = w.ejecutar(f"import os\nos.remove(r'{os.path.join(datos, 'caso1_ventas_bodega.csv')}')")
+    assert r["error"]["tipo"] == "PermissionError"
+    r = w.ejecutar(f"import pandas as pd\npd.read_csv(r'{os.path.join(datos, 'caso1_ventas_bodega.csv')}')")
+    assert r["error"]["tipo"] == "PermissionError"
+    # la copia de trabajo sí se puede usar, y hasta sobrescribir
+    r = w.ejecutar("import pandas as pd\ndf = pd.read_csv('caso1_ventas_bodega.csv')\ndf.head(1).to_csv('caso1_ventas_bodega.csv')\nrespuesta_1 = len(pd.read_csv('caso1_ventas_bodega.csv'))")
+    assert r["error"] is None and r["vars"]["respuesta_1"] == 1
+    # y el original sigue intacto
+    r = w.ejecutar("import pandas as pd\nrespuesta_1 = len(pd.read_csv('caso1_ventas_bodega.csv'))")
+    assert r["vars"]["respuesta_1"] == 200
+
+
+def test_temporales_dentro_de_la_base_y_se_borran(tmp_path):
+    base = tmp_path / "tmpbase"
+    w = Worker(env={"ANALISISTA_TMP": str(base)})
+    try:
+        r = w.ejecutar("import os\nrespuesta_1 = os.getcwd()")
+        assert str(base) in r["vars"]["respuesta_1"]
+        assert base.exists() and list(base.iterdir()) == []   # la carpeta de la ejecución ya se borró
+        w.pedir("adios")
+        w.p.wait(timeout=10)
+    finally:
+        w.cerrar()
+    assert not base.exists()   # al despedirse borra su carpeta temporal
+
+
+def test_el_worker_muere_si_el_juego_desaparece(tmp_path):
+    padre = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    w = Worker(env={"ANALISISTA_PADRE": str(padre.pid)})
+    try:
+        w.p.stdin.write(json.dumps({"v": 1, "id": 1, "tipo": "ejecutar", "codigo": "while True: pass", "datos": str(DATOS)}) + "\n")
+        w.p.stdin.flush()
+        padre.kill()
+        padre.wait()
+        w.p.wait(timeout=10)
+        assert w.p.returncode == 0
+    finally:
+        if w.p.poll() is None:
+            w.p.kill()

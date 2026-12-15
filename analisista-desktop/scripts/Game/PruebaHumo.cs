@@ -148,6 +148,23 @@ public partial class PruebaHumo : Node
             Comprobar(Juego.I.E.Est(1).Hecho && Juego.I.E.Est(1).Puntos == 110, $"El caso 1 se aprueba a la primera: 100 + 10 de bonus (puntos: {Juego.I.E.Est(1).Puntos}; intentos: {Juego.I.E.Est(1).Intentos})");
             await Cuadros(40);
             await Captura("07_caso_resuelto");
+            if (PythonBridge.SoloIncluido)
+                Comprobar(Juego.I.Python.EsIncluido, $"Se usa el Python que viene con el juego ({Juego.I.Python.Ejecutable})");
+            // las 5 misiones con su solución (sin tocar la partida): respuestas correctas y gráficos
+            foreach (var c in Juego.I.Casos)
+            {
+                var r = await Juego.I.Python.Ejecutar(c.Solucion);
+                var items = c.Respuestas.Select(kv => Core.Puntaje.Compara(c, kv.Key, r.Vars.TryGetValue(kv.Key, out var v) ? v : null, kv.Value)).ToList();
+                var imagenes = r.Salidas.Count(x => x.GetProperty("tipo").GetString() == "imagen");
+                var tieneGrafico = c.Solucion.Contains("plot");
+                Comprobar(r.Estado == ResultadoPython.Fin.Listo && r.Error is null && items.All(x => x.Ok) && (!tieneGrafico || imagenes > 0),
+                    $"Misión {c.Id} ({c.Titulo}) se resuelve con Python" + (tieneGrafico ? $" y muestra su gráfico ({imagenes})" : "")
+                    + (r.Error is { } er ? $" · error: {er.Tipo} {er.Mensaje}" : "") + (r.Estado != ResultadoPython.Fin.Listo ? " · " + r.Mensaje : ""));
+            }
+            var g = await Juego.I.Python.Ejecutar("import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv('caso1_ventas_bodega.csv')\ndf.groupby('categoria')['total'].sum().plot(kind='bar')\nplt.title('Ventas')");
+            Comprobar(g.Salidas.Any(x => x.GetProperty("tipo").GetString() == "imagen"), "Un gráfico de matplotlib llega como imagen");
+            var prot = await Juego.I.Python.Ejecutar($"open(r'{System.IO.Path.Combine(Juego.I.Python.CarpetaDatos, "caso1_ventas_bodega.csv")}', 'w')");
+            Comprobar(prot.Error?.Tipo == "PermissionError", "El código no puede tocar los CSV originales del juego");
             // bucle infinito: el juego sigue dibujando mientras Python está trabado
             Juego.I.Python.LimiteSegundos = 3;
             // cuadros por segundo normales de esta máquina (con GPU por software son muy pocos)
