@@ -8,7 +8,8 @@ async function cargadorGLTF() {
   const conThree = id => document.getElementById(id).textContent.replaceAll("from 'three'", `from '${threeURL}'`);
   const bguURL = blobJS(conThree('bguSrc'));
   const {GLTFLoader} = await import(blobJS(conThree('gltfSrc').replace("from '../utils/BufferGeometryUtils.js'", `from '${bguURL}'`)));
-  return new GLTFLoader();
+  const SkeletonUtils = await import(blobJS(conThree('skelSrc')));
+  return {loader: new GLTFLoader(), SkeletonUtils};
 }
 const J = window.JUEGO;
 const $ = id => document.getElementById(id);
@@ -806,6 +807,7 @@ function bucle(t) {
     let meta = 0;
     if (d < 4 && !p.sentado) { const a = Math.atan2(-(yo.x - wp.x), -(yo.z - wp.z)) - p.g.rotation.y; meta = Math.max(-1, Math.min(1, Math.atan2(Math.sin(a), Math.cos(a)))); }
     p.cabeza.rotation.y += (meta - p.cabeza.rotation.y) * Math.min(1, dt * 4);
+    if (p.huesoCabeza) { const h = p.huesoCabeza; h.hueso.quaternion.copy(h.base).multiply(_q1.setFromAxisAngle(h.eje, p.cabeza.rotation.y * 0.8)); }
     if (p.sentado) p.brazos.forEach((b, i) => b.rotation.x = -0.9 + Math.sin(t / 110 + i * 2 + p.fase) * 0.03);
     if (temblor) p.g.position.x += (Math.random() - 0.5) * temblor * 0.004;
   }
@@ -821,7 +823,7 @@ function bucle(t) {
 async function cargarModelos() {
   const datos = JSON.parse(document.getElementById('modelosSrc').textContent || '{}');
   if (!Object.keys(datos).length) return;
-  const loader = await cargadorGLTF(), cache = {};
+  const {loader, SkeletonUtils} = await cargadorGLTF(), cache = {};
   const modelo = async n => {
     if (!datos[n]) return null;
     cache[n] ||= new Promise((ok, mal) => {
@@ -829,7 +831,7 @@ async function cargarModelos() {
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       loader.parse(u8.buffer, '', g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); ok(g.scene); }, mal);
     });
-    return (await cache[n]).clone();
+    return SkeletonUtils.clone(await cache[n]);
   };
   // pone el modelo apoyado en el piso (o en y), centrado en x,z, con giro y escala opcional según su alto
   async function colocar(n, x, y, z, rot = 0, alto = 0, padre = escena) {
@@ -857,6 +859,123 @@ async function cargarModelos() {
     await colocar('stationery_supplies', -5.1, 0.755, -5.35, 2.8);
     await colocar('stationery_supplies', 5.6, 0.755, -4.75, 3.4);
   } catch (e) { console.warn('No se pudieron cargar algunos modelos 3D:', e); }
+  try { await vestirPersonas(modelo); window.PERSONAS_LISTAS = true; } catch (e) { console.warn('No se pudieron cargar las personas 3D:', e); }
+}
+
+// ---------- personas realistas (Quaternius, Universal Base Characters, CC0) ----------
+// El cuerpo base viene sin ropa: la ropa se pinta según qué hueso mueve cada parte del cuerpo
+// (torso y brazos = camisa, caderas y piernas = pantalón, pies = zapatos).
+const ROPA = {
+  camisa: ['spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r'],
+  pantalon: ['pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r'],
+  zapatos: ['foot_l', 'foot_r', 'ball_l', 'ball_r', 'ball_leaf_l', 'ball_leaf_r']
+};
+const PERSONAS = {
+  carla: {cuerpo: 'persona_mujer', tono: [1.45, 1.3, 1.22], pelo: 'Hair_Long', colorPelo: '#4a3328', camisa: '#8c2f4f', pantalon: '#24262d', zapatos: '#141414', alto: 1.64},
+  diego: {cuerpo: 'persona_hombre', tono: [1.12, 1.0, 0.94], pelo: 'Hair_SimpleParted', barba: true, colorPelo: '#2a211c', camisa: '#5d8fb0', pantalon: '#4b4a44', zapatos: '#2b1d14', alto: 1.74},
+  rosa: {cuerpo: 'persona_mujer', tono: [1.3, 1.16, 1.08], pelo: 'Hair_Buns', colorPelo: '#3a2416', camisa: '#e6e0d2', pantalon: '#3b3f4a', zapatos: '#1a1a1a', alto: 1.58},
+  luis: {cuerpo: 'persona_hombre', tono: [0.78, 0.7, 0.66], pelo: 'Hair_Buzzed', colorPelo: '#1a1410', camisa: '#465a3a', pantalon: '#2a2d35', zapatos: '#151515', alto: 1.7, mangaCorta: true},
+  ana: {cuerpo: 'persona_mujer', tono: [1.55, 1.4, 1.32], pelo: 'Hair_Long', colorPelo: '#7a5232', camisa: '#6a4c8c', pantalon: '#2b2f3a', zapatos: '#2a1a12', alto: 1.6}
+};
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+// gira un hueso para que apunte (hacia su hijo) en la dirección dada, en coordenadas de la persona
+function apuntar(raiz, hueso, hijo, dir) {
+  raiz.updateMatrixWorld(true);
+  const a = hueso.getWorldPosition(_v1), b = hijo.getWorldPosition(_v2);
+  const actual = b.sub(a).normalize();
+  const meta = new THREE.Vector3(...dir).normalize().applyQuaternion(raiz.getWorldQuaternion(_q2));
+  const giro = new THREE.Quaternion().setFromUnitVectors(actual, meta);
+  const mundo = hueso.getWorldQuaternion(new THREE.Quaternion()).premultiply(giro);
+  const padre = hueso.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+  hueso.quaternion.copy(padre.multiply(mundo));
+}
+function posar(raiz, H, sentado) {
+  // la persona mira hacia +z dentro de "raiz"; x+ es su izquierda
+  const P = (a, b, d) => H[a] && H[b] && apuntar(raiz, H[a], H[b], d);
+  for (const [l, s] of [['l', 1], ['r', -1]]) {
+    if (sentado) {
+      P('upperarm_' + l, 'lowerarm_' + l, [s * 0.18, -0.85, 0.35]);
+      P('lowerarm_' + l, 'hand_' + l, [-s * 0.15, -0.05, 1]);
+      P('thigh_' + l, 'calf_' + l, [s * 0.12, -0.05, 1]);
+      P('calf_' + l, 'foot_' + l, [s * 0.04, -1, 0.12]);
+      P('foot_' + l, 'ball_' + l, [0, -0.2, 1]);
+    } else {
+      P('upperarm_' + l, 'lowerarm_' + l, [s * 0.16, -1, 0.02]);
+      P('lowerarm_' + l, 'hand_' + l, [s * 0.05, -1, 0.18]);
+      P('hand_' + l, 'middle_01_' + l, [s * 0.05, -1, 0.1]);
+    }
+  }
+}
+async function vestirPersonas(modelo) {
+  for (const [clave, cfg] of Object.entries(PERSONAS)) {
+    const p = personas[clave]; if (!p) continue;
+    const m = await modelo(cfg.cuerpo); if (!m) continue;
+    const pelo = await modelo('pelo_' + cfg.pelo), barba = cfg.barba ? await modelo('pelo_Hair_Beard') : null;
+    const raiz = new THREE.Group(); raiz.rotation.y = Math.PI; raiz.add(m);   // el modelo mira a +z; la persona del juego mira a -z
+    const H = {}; m.traverse(o => { if (o.isBone) H[o.name] = o; });
+    // altura y piso
+    let caja3 = new THREE.Box3().setFromObject(m);
+    const esc = cfg.alto / (caja3.max.y - caja3.min.y); m.scale.multiplyScalar(esc);
+    caja3 = new THREE.Box3().setFromObject(m); m.position.y -= caja3.min.y;
+    // peinado pegado a la cabeza
+    const cabeza = H.Head || H.head;
+    for (const x of [pelo, barba]) if (x) {
+      m.add(x); x.scale.setScalar(1); raiz.updateMatrixWorld(true);
+      x.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(cfg.colorPelo); o.castShadow = true; } });
+      if (cabeza) cabeza.attach(x);
+    }
+    // piel y ropa
+    m.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      if (/Eyebrows/i.test(o.name)) { o.material = o.material.clone(); o.material.color.set(cfg.colorPelo); return; }
+      if (!/Superhero|SuperHero/i.test(o.name + (o.material && o.material.name))) return;
+      const mat = o.material = o.material.clone();
+      mat.color.setRGB(...cfg.tono);   // multiplica la textura de piel: más de 1 aclara, menos de 1 oscurece
+      mat.normalScale?.set(0.6, 0.6);
+      const nombres = o.skeleton.bones.map(b => b.name), si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+      const grupoDe = {}; for (const [g, lista] of Object.entries(ROPA)) for (const n of lista) grupoDe[n] = g;
+      if (cfg.mangaCorta) { grupoDe.lowerarm_l = grupoDe.lowerarm_r = undefined; }
+      const ropa = new Float32Array(si.count * 3);
+      for (let i = 0; i < si.count; i++) for (let k = 0; k < 4; k++) {
+        const g = grupoDe[nombres[si.getComponent(i, k)]], w = sw.getComponent(i, k);
+        if (g === 'camisa') ropa[i * 3] += w; else if (g === 'pantalon') ropa[i * 3 + 1] += w; else if (g === 'zapatos') ropa[i * 3 + 2] += w;
+      }
+      // bordes más nítidos, como una prenda real
+      for (let i = 0; i < ropa.length; i++) ropa[i] = THREE.MathUtils.smoothstep(ropa[i], 0.35, 0.65);
+      o.geometry = o.geometry.clone(); o.geometry.setAttribute('ropa', new THREE.BufferAttribute(ropa, 3));
+      const u = {uCamisa: {value: new THREE.Color(cfg.camisa)}, uPantalon: {value: new THREE.Color(cfg.pantalon)}, uZapatos: {value: new THREE.Color(cfg.zapatos)}};
+      mat.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = 'attribute vec3 ropa;\nvarying vec3 vRopa;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRopa = ropa;');
+        sh.fragmentShader = 'uniform vec3 uCamisa, uPantalon, uZapatos;\nvarying vec3 vRopa;\n' + sh.fragmentShader
+          .replace('#include <map_fragment>', `#include <map_fragment>
+            float tela = clamp(vRopa.x + vRopa.y + vRopa.z, 0.0, 1.0);
+            vec3 colTela = (uCamisa * vRopa.x + uPantalon * vRopa.y + uZapatos * vRopa.z) / max(tela, 0.001);
+            diffuseColor.rgb = mix(diffuseColor.rgb, colTela * (0.94 + 0.06 * sin(vRopa.x * 40.0)), tela);`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+            normal = normalize(mix(normal, nonPerturbedNormal, clamp(vRopa.x + vRopa.y + vRopa.z, 0.0, 1.0) * 0.9));`)
+          .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+            roughnessFactor = mix(roughnessFactor, mix(0.85, 0.45, vRopa.z), clamp(vRopa.x + vRopa.y + vRopa.z, 0.0, 1.0));`);
+      };
+      mat.customProgramCacheKey = () => 'ropa';
+    });
+    // tono para las cejas y ojos: se quedan como vienen
+    posar(raiz, H, p.sentado);
+    raiz.updateMatrixWorld(true);
+    if (p.sentado && H.pelvis) {     // sentar la cadera sobre la silla
+      const y = H.pelvis.getWorldPosition(_v1).y; raiz.position.y += 0.56 - y;
+      raiz.position.z -= 0.06;
+    }
+    // reemplaza la figura simple
+    p.cuerpo.children.forEach(c => c.visible = false);
+    p.cuerpo.add(raiz);
+    if (cabeza) {
+      raiz.updateMatrixWorld(true);
+      const arriba = new THREE.Vector3(0, 1, 0).applyQuaternion(cabeza.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(p.g.getWorldQuaternion(new THREE.Quaternion())));
+      p.huesoCabeza = {hueso: cabeza, base: cabeza.quaternion.clone(), eje: arriba.normalize(), ang: 0};
+    }
+  }
 }
 
 // ---------- API para el script principal ----------
