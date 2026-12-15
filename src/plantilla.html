@@ -111,6 +111,19 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
 @keyframes caer{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.confeti{display:none}button:hover:not(:disabled){transform:none}.barra i{transition:none}}
 .oculto{display:none!important}
+.asistente{display:grid;gap:14px}
+.asis-cab{display:flex;gap:12px;align-items:center}
+.asis-cab b{font-family:"Space Grotesk";font-size:20px;display:block}
+.asis-cab small{color:var(--soft);font-size:13px}
+.asis-av svg{width:52px;height:52px;display:block}
+.feed{display:grid;gap:10px;max-height:min(520px,55vh);overflow-y:auto;padding:4px 4px 4px 0;scroll-behavior:smooth}
+.burbuja{background:var(--chip);border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:15.5px;line-height:1.5;max-width:95%}
+.burbuja.leccion{border-left:4px solid #1b7a9a}
+.burbuja.pista{border-left:4px solid var(--warn)}
+.burbuja.ok{border-left:4px solid var(--ok)}
+.burbuja.ojo{border-left:4px solid var(--accent)}
+@media(prefers-reduced-motion:no-preference){.burbuja.nueva{animation:aparece .35s ease-out}}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}}
 #vistaOficina{max-width:1100px;margin:0 auto;padding:18px 24px;display:grid;gap:14px}
 .objetivo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .objetivo b{font-family:"Space Grotesk";font-size:18px}
@@ -174,31 +187,25 @@ dl.glosario dd{margin:2px 0 0;color:var(--soft)}
   </aside>
 
   <section class="col">
-    <article class="panel mensaje yo-mensaje">
-      <div class="avatar-yo" id="narrAvatar"></div>
-      <div><div class="de" id="narrDe">Yo</div><p id="narracion"></p></div>
-    </article>
     <article class="panel mensaje">
       <div class="avatar" id="avCarla">C</div>
       <div>
-        <div class="de">Carla, jefa de analítica → para <span class="nombreYo"></span> · Ticket <span id="tNum"></span></div>
+        <div class="de">Misión de Carla · Ticket <span id="tNum"></span></div>
         <h2 id="tTitulo"></h2>
         <div style="margin-bottom:10px"><span class="etiqueta" id="tCliente"></span><span class="etiqueta" id="tDatos"></span></div>
         <p class="ticket" id="tTexto"></p>
         <p class="out-nota" id="tFuente"></p>
       </div>
     </article>
-    <article class="panel mensaje leccion">
-      <div class="avatar diego" id="avDiego">D</div>
-      <div>
-        <div class="de">Diego, analista senior → para <span class="nombreYo"></span> · Lo que necesitas saber</div>
-        <ol id="leccion"></ol>
+    <article class="panel asistente">
+      <div class="asis-cab"><div class="asis-av" id="asisAv"></div><div><b>Dato</b><small>Tu asistente en la computadora</small></div></div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+      <div class="botones">
+        <button class="primario" id="btnExplica">Explícame</button>
+        <button class="suave" id="btnQueHago">¿Qué hago ahora?</button>
+        <button class="suave" id="btnPista">Pedir pista</button>
       </div>
-    </article>
-    <article class="panel">
-      <div class="trabajo-cab"><h2>¿Me trabé?</h2><button class="suave" id="btnPista">Pedir pista</button></div>
       <p class="out-nota" id="pistaInfo"></p>
-      <div class="pistas" id="pistas"></div>
     </article>
   </section>
 
@@ -335,8 +342,6 @@ function pintarMarcador() {
   $('cargo').textContent = CARGOS[i][0];
   const j = E.jugador || {nombre:'Tú', avatar:0};
   $('yo').innerHTML = `${avatarSVG(j.avatar)}<div><b>${esc(j.nombre)}</b><small>${esc(CARGOS[i][0])}</small></div>`;
-  $('narrAvatar').innerHTML = avatarSVG(j.avatar);
-  $('narrDe').textContent = `Yo, ${j.nombre} · ${CARGOS[i][0]}`;
   document.querySelectorAll('.nombreYo').forEach(n => n.textContent = j.nombre);
   $('puntos').textContent = sig ? `${p} puntos · ${sig[1]-p} para ${sig[0]}` : `${p} puntos`;
   $('barra').style.width = sig ? Math.min(100, (p-CARGOS[i][1])/(sig[1]-CARGOS[i][1])*100) + '%' : '100%';
@@ -360,26 +365,62 @@ function abrirCaso(id) {
   $('tCliente').textContent = 'Cliente: ' + c.cliente;
   $('tDatos').textContent = c.tipo_datos === 'real' ? 'Datos reales' : 'Datos de práctica';
   $('tTexto').textContent = c.ticket;
-  $('narracion').textContent = c.narracion || '';
   $('tFuente').textContent = c.fuente ? 'Fuente: ' + c.fuente : '';
-  $('leccion').innerHTML = c.leccion.map(l => `<li>${conCodigo(l)}</li>`).join('');
   $('codigo').value = s.codigo ?? c.codigo_inicial;
   $('aviso').innerHTML = ''; $('salida').innerHTML = '';
-  marcarError(null); pintarPistas(); pintarLista(); pintarMarcador();
+  marcarError(null); pintarPistas(); pintarLista(); pintarMarcador(); pintarAsistente();
 }
+const DATO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" aria-hidden="true"><line x1="26" y1="4" x2="26" y2="12" stroke="#06222e" stroke-width="3"/><circle cx="26" cy="5" r="4" fill="#ff2e7e"/><rect x="6" y="12" width="40" height="34" rx="12" fill="#1b7a9a"/><rect x="11" y="18" width="30" height="20" rx="8" fill="#e3f3f8"/><circle cx="20" cy="28" r="3.5" fill="#06222e"/><circle cx="32" cy="28" r="3.5" fill="#06222e"/><path d="M21 34q5 3 10 0" stroke="#06222e" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="2" y="24" width="5" height="10" rx="2.5" fill="#06222e"/><rect x="45" y="24" width="5" height="10" rx="2.5" fill="#06222e"/></svg>`;
+function burbuja(html, tipo, nueva) {
+  const d = document.createElement('div'); d.className = 'burbuja ' + (tipo || '') + (nueva ? ' nueva' : ''); d.innerHTML = html;
+  $('feed').appendChild(d); $('feed').scrollTop = $('feed').scrollHeight;
+}
+function lineaVacia() { const i = ta.value.split('\n').findIndex(l => l.includes('___')); return i < 0 ? null : i + 1; }
+function siguientePaso() {
+  const c = casoAct(), s = est(c.id);
+  if (s.hecho) return 'Ya cumpliste esta misión. Vuelve a la oficina: Carla seguro tiene algo nuevo para ti.';
+  if ((s.paso || 0) < c.leccion.length) return 'Primero te recomiendo escuchar mis explicaciones: pulsa <b>' + ((s.paso || 0) ? 'Siguiente explicación' : 'Explícame') + '</b>. Son cortitas, lo prometo.';
+  const l = lineaVacia();
+  if (l) return `Ahora completa el espacio <code>___</code> de la <b>línea ${l}</b>. El comentario de arriba (la línea con <code>#</code>) te dice qué va ahí. Después pulsa <b>Ejecutar</b>.`;
+  return 'Tu código ya no tiene espacios vacíos. Pulsa <b>Ejecutar</b> para ver el resultado y luego <b>Revisar respuesta</b>.';
+}
+function pintarAsistente() {
+  const c = casoAct(), s = est(c.id), n = E.jugador ? E.jugador.nombre : '', v = s.paso || 0, tot = c.leccion.length;
+  $('feed').innerHTML = '';
+  burbuja(`¡Hola, ${esc(n)}! Soy Dato, tu asistente. Te voy a decir todo lo que necesitas saber para esta misión.`);
+  if (!v) burbuja(`Son ${tot} cosas, y te las explico una por una comparándolas con Excel. Pulsa <b>Explícame</b> cuando quieras.`);
+  c.leccion.slice(0, v).forEach((l, i) => burbuja(`<b>${i+1} de ${tot}.</b> ${conCodigo(l)}`, 'leccion'));
+  c.pistas.slice(0, s.pistas).forEach((p, i) => burbuja(`<b>Pista ${i+1}.</b> ${conCodigo(p)}`, 'pista'));
+  if (v >= tot) burbuja(siguientePaso(), 'ojo');
+  pintarBotonesAsis();
+}
+function pintarBotonesAsis() {
+  const c = casoAct(), v = est(c.id).paso || 0, tot = c.leccion.length;
+  $('btnExplica').textContent = !v ? 'Explícame' : v < tot ? `Siguiente explicación (${v + 1} de ${tot})` : 'Repasar desde el inicio';
+  $('btnExplica').className = v < tot ? 'primario' : 'suave';
+}
+$('btnExplica').addEventListener('click', () => {
+  const c = casoAct(), s = est(c.id), tot = c.leccion.length;
+  if ((s.paso || 0) >= tot) { s.paso = 0; guardar(); pintarAsistente(); return; }
+  s.paso = (s.paso || 0) + 1; guardar();
+  burbuja(`<b>${s.paso} de ${tot}.</b> ${conCodigo(c.leccion[s.paso - 1])}`, 'leccion', true);
+  if (s.paso >= tot) burbuja('¡Eso es todo lo que necesitas! ' + siguientePaso(), 'ojo', true);
+  pintarBotonesAsis();
+});
+$('btnQueHago').addEventListener('click', () => burbuja(siguientePaso(), 'ojo', true));
 function pintarPistas() {
   const c = casoAct(), s = est(c.id);
-  $('pistas').innerHTML = c.pistas.slice(0, s.pistas).map((p,i) => `<div class="pista"><b>Pista ${i+1}</b>${conCodigo(p)}</div>`).join('');
   const n = s.pistas;
   $('btnPista').disabled = n >= c.pistas.length;
   $('btnPista').textContent = n >= c.pistas.length ? 'No hay más pistas' : n === 2 ? 'Pedir la última pista' : 'Pedir pista';
-  $('pistaInfo').textContent = s.hecho ? '' : n < 2 ? `Las dos primeras pistas son gratis. Te quedan ${2-n} gratis.` : n === 2 ? 'La última pista casi te da la solución: si la pides, este caso vale 70 puntos en lugar de 100.' : 'Usaste las tres pistas: este caso vale 70 puntos. ¡Igual vale la pena terminarlo!';
+  $('pistaInfo').textContent = s.hecho ? '' : n < 2 ? (n === 0 ? 'Las dos primeras pistas son gratis.' : 'Te queda 1 pista gratis.') : n === 2 ? 'La última pista casi te da la solución: si la pides, este caso vale 70 puntos en lugar de 100.' : 'Usaste las tres pistas: este caso vale 70 puntos. ¡Igual vale la pena terminarlo!';
 }
 let confirmarPista = false;
 $('btnPista').addEventListener('click', () => {
   const s = est(E.actual);
   if (s.pistas === 2 && !s.hecho && !confirmarPista) { confirmarPista = true; $('btnPista').textContent = 'Sí, quiero la última pista'; return; }
   confirmarPista = false; s.pistas++; guardar(); pintarPistas();
+  burbuja(`<b>Pista ${s.pistas}.</b> ${conCodigo(casoAct().pistas[s.pistas - 1])}`, 'pista', true);
 });
 
 // ---------- editor ----------
@@ -535,8 +576,8 @@ function ejecutar(revisar) {
     try { r = correr(ta.value); } catch (e) { $('aviso').innerHTML = traducir({tipo:'Error', mensaje:String(e)}); return; }
     pintarSalida(r);
     marcarError(r.error ? r.error.linea : null);
-    if (r.error) { $('aviso').innerHTML = traducir(r.error); return; }
-    if (!revisar) { $('aviso').innerHTML = '<div class="aviso casi"><h3>Tu código funcionó</h3><div>Mira el resultado abajo. Cuando tengas tus respuestas, pulsa <b>Revisar respuesta</b>.</div></div>'; return; }
+    if (r.error) { $('aviso').innerHTML = traducir(r.error); burbuja((r.error.texto || '').includes('___') || /'___'/.test(r.error.mensaje || '') ? `Te falta completar el <code>___</code> de la <b>línea ${r.error.linea}</b>. Las líneas de arriba sí funcionaron.` : `Python encontró un problema${r.error.linea ? ` en la <b>línea ${r.error.linea}</b>` : ''}. Te lo explico en el recuadro amarillo debajo del editor. ¡Tranquilidad, se arregla!`, 'ojo', true); return; }
+    if (!revisar) { $('aviso').innerHTML = '<div class="aviso casi"><h3>Tu código funcionó</h3><div>Mira el resultado abajo. Cuando tengas tus respuestas, pulsa <b>Revisar respuesta</b>.</div></div>'; if (!est(c.id).hecho) burbuja('¡Funcionó! Mira el resultado debajo del editor. Si ya tienes tus respuestas, pulsa <b>Revisar respuesta</b>.', 'ok', true); return; }
     revisarRespuesta(c, r.vars);
   }, 30);
 }
@@ -565,9 +606,11 @@ function revisarRespuesta(c, vars) {
   if (!res.every(x => x[1].ok)) {
     const bien = res.filter(x => x[1].ok).length;
     $('aviso').innerHTML = `<div class="aviso casi"><h3>${bien ? '¡Vas bien! Te falta poco' : 'Todavía no, pero vas por buen camino'}</h3><ul>${res.map(([k,x]) => `<li>${x.ok ? `<code>${k}</code> está correcta.` : x.msg}</li>`).join('')}</ul><p class="out-nota">Equivocarse no resta puntos. Si te trabas, pide una pista.</p></div>`;
+    burbuja('Todavía no es la respuesta, pero vas bien y no pierdes puntos. Revisa lo que te marqué debajo del editor. Si quieres, pulsa <b>Pedir pista</b>.', 'ojo', true);
     return;
   }
   // ¡correcto!
+  burbuja('¡Misión cumplida! Excelente trabajo. Cuando quieras, vuelve a la oficina para contarle a Carla.', 'ok', true);
   const antes = cargoDe(total());
   const filas = [['Caso resuelto', s.pistas >= 3 ? 70 : 100]];
   if (s.pistas >= 3) filas[0][0] = 'Caso resuelto (con la última pista)';
@@ -743,7 +786,7 @@ function interactuar(k) {
       return decir([
         ['carla', c.id === 1 ? `¡Hola, ${n}! Qué bueno tenerte en el equipo. Te tengo tu primer ticket.` : `${n}, llegó un ticket nuevo. Se llama "${c.titulo}".`],
         ['carla', c.ticket],
-        ['carla', 'Diego te puede explicar lo que necesitas. Cuando quieras empezar, siéntate en tu computadora.']
+        ['carla', 'En tu computadora, Dato, el asistente, te va a explicar todo lo que necesitas. ¡Ve cuando quieras!']
       ], () => { s.ticket = true; E.actual = c.id; guardar(); });
     }
     return decir([['carla', `¿Cómo vas con "${c.titulo}"? Sin apuro: equivocarse es parte de aprender.`]]);
@@ -751,7 +794,7 @@ function interactuar(k) {
   if (k === 'diego') {
     if (!c) return decir([['diego', '¡Lo hiciste muy bien! Cuando lleguen casos nuevos, aquí estaré para explicarte.']]);
     if (!s.ticket) return decir([['diego', `¡Hola, ${n}! Creo que Carla te está buscando. Habla con ella primero y luego vienes.`]]);
-    return decir([['diego', `Te explico lo que vas a necesitar para "${c.titulo}".`], ...c.leccion.map(l => ['diego', l]), ['diego', 'Todo esto te lo dejé anotado en tu computadora. ¡Tú puedes!']], () => { s.leccion = true; guardar(); });
+    return decir([['diego', `¿Ya tienes "${c.titulo}"? En tu computadora te espera Dato, el asistente. Te va a explicar paso a paso todo lo que necesitas.`], ['diego', 'Y si te trabas, no pasa nada: a todos nos pasó al principio.']]);
   }
   if (k === 'pc') {
     if (c && !s.ticket) return decir([['yo', 'Mejor hablo primero con Carla para saber qué tengo que hacer.']]);
@@ -767,7 +810,6 @@ function actualizarObjetivo() {
   const c = pendiente(), s = c ? est(c.id) : null;
   $('objetivo').textContent = !c ? 'Terminé el primer bloque. Puedo repasar casos en mi computadora.'
     : !s.ticket ? 'Hablar con Carla para recibir mi próximo ticket'
-    : !s.leccion ? `Pasar donde Diego para que me explique, o ir a mi computadora`
     : `Sentarme en mi computadora y resolver "${c.titulo}"`;
 }
 function irAOficina() {
@@ -844,7 +886,6 @@ function dibujar(t) {
     else dibujarPersona(px, py, caras[k], NPC[k].camisa, NPC[k].nombre, 0);
   }
   if (c && !s.ticket) aviso(NPC.carla.x*TS + TS/2, NPC.carla.y*TS - 28, t);
-  else if (c && !s.leccion) aviso(NPC.diego.x*TS + TS/2, NPC.diego.y*TS - 28, t);
 }
 function mover() {
   if (charlando()) return;
@@ -879,7 +920,7 @@ cv.width = COLS*TS*dpr; cv.height = FILAS*TS*dpr; g.scale(dpr, dpr);
 if (!desbloqueado(E.actual)) E.actual = 1;
 abrirCaso(E.actual);
 cargarCaras();
-$('avCarla').innerHTML = avatarSVG(NPC.carla.cara); $('avDiego').innerHTML = avatarSVG(NPC.diego.cara);
+$('avCarla').innerHTML = avatarSVG(NPC.carla.cara); $('asisAv').innerHTML = DATO_SVG;
 irAOficina();
 requestAnimationFrame(bucle);
 if (!E.jugador) abrirPersonaje();
