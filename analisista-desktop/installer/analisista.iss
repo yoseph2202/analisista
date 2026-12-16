@@ -1,3 +1,7 @@
+; VERSIÓN ANTERIOR (0.5). Desde la Fase 6 Analisista se instala y actualiza SOLO con Velopack (launcher).
+; Este archivo se conserva para la prueba automática de migración (GitHub Actions instala la 0.5 y
+; comprueba que el instalador nuevo la quita sin perder el progreso). No publicar instaladores de Inno.
+;
 ; Instalador de ANALISISTA para Windows (Inno Setup 6, gratuito).
 ; Empaqueta la carpeta portable build\Analisista-win64 (juego + .NET + Python incluido).
 ;

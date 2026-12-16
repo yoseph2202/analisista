@@ -4,17 +4,16 @@ Juego nativo en 3D para Windows. Es la migración del prototipo `analisista-3d.h
 (que sigue intacto en la raíz del repositorio). Esta carpeta es un proyecto de Godot
 independiente.
 
-Estado: Fases 0 a 5 hechas (oficina, Python incluido, animaciones y sonido, incidentes, instalador). Ver [docs/registro-migracion.md](docs/registro-migracion.md).
+Estado: Fases 0 a 6 hechas (oficina, Python incluido, animaciones y sonido, incidentes, instalador, launcher con actualizaciones automáticas). Ver [docs/registro-migracion.md](docs/registro-migracion.md).
 
 ## Instalar en Windows
 
-1. Descarga `Analisista-Setup-<versión>.exe` (acción de GitHub "Analisista escritorio" → artefacto
-   `Analisista-Setup`).
-2. Ábrelo y sigue el asistente (no pide administrador). Crea accesos en Inicio y, si quieres, en el escritorio.
-3. Al desinstalar o actualizar, tu progreso se conserva.
+1. Abre `Analisista-estable-Setup.exe` (sin administrador). Crea accesos en el escritorio y en Inicio.
+   Si tenías la versión 0.5, se quita sola y tu progreso se conserva.
+2. Desde ahí, abre siempre **Analisista**: el launcher busca actualizaciones y las instala con un clic.
 
-Compilarlo a mano (en Windows, con Inno Setup 6): `python tools\build_windows.py --sin-zip` y luego
-`iscc /DVersion=0.5.0 installer\analisista.iss` → `build\instalador\`.
+Detalle, seguridad, publicación de versiones y pruebas: [docs/fase6-launcher.md](docs/fase6-launcher.md).
+Armarlo a mano: `python tools/build_windows.py --sin-zip` y `python tools/build_velopack.py --version X.Y.Z`.
 
 ## Jugar en Windows (paquete portable, sin instalar nada)
 

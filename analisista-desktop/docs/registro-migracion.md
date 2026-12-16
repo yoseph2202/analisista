@@ -65,6 +65,12 @@
 - Texto de interacción en vertical, superposiciones del HUD, interfaz no adaptable, reflejos blancos y carteles
   poco legibles: corregidos de forma integral. Detalle y pruebas: `docs/interfaz.md`.
 
+## Fase 6 · Launcher y actualizaciones automáticas — hecha (2026-12-16)
+- Launcher en C# (Avalonia) + Velopack con GitHub Releases: un botón para actualizar y jugar, novedades,
+  tamaño, %, velocidad y tiempo restante, deltas, canales estable/experimental, sin conexión, volver atrás,
+  firma ECDSA de la lista + SHA-256 de cada paquete, migración desde Inno Setup. Detalle: `docs/fase6-launcher.md`.
+- Inno Setup queda retirado (solo para la prueba de migración). Publicar: `analisista-publicar.yml`, a mano.
+
 ## Pendiente
 - Probar en un PC con Windows y GPU real (ver `docs/limitaciones-gpu.md`): rendimiento, sombras y sonido.
 - Firmar el instalador (requiere un certificado de pago; no se contrató). Sin firma, Windows SmartScreen

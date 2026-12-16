@@ -10,5 +10,6 @@
     <!-- Las pruebas y el worker de Python no son parte del juego -->
     <Compile Remove="tests/**" />
     <Compile Remove="python_worker/**" />
+    <Compile Remove="launcher/**" />
   </ItemGroup>
 </Project>
