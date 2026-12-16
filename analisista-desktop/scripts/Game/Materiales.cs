@@ -49,7 +49,7 @@ public static class Materiales
             }
             case "pared":
             {
-                var m = Base("#ece9e3", 0.88f);
+                var m = Base("#dedad2", 0.9f);
                 m.NormalEnabled = true;
                 m.NormalTexture = Ruido(0.08f, true, 1.2f);
                 m.NormalScale = 0.25f;
@@ -73,20 +73,20 @@ public static class Materiales
             }
             case "madera":
             {
-                var m = Base("#ffffff", 0.55f);
+                var m = Base("#e8e3dc", 0.62f);
                 m.AlbedoTexture = TexturaMadera();
                 m.Uv1Triplanar = true;
                 m.Uv1Scale = new Vector3(0.7f, 0.7f, 0.7f);
-                m.ClearcoatEnabled = true; m.Clearcoat = 0.25f; m.ClearcoatRoughness = 0.35f;
+                m.ClearcoatEnabled = true; m.Clearcoat = 0.12f; m.ClearcoatRoughness = 0.55f;   // barniz satinado, sin brillo de espejo
                 return m;
             }
             case "metal": return Base("#8d949a", 0.38f, 0.85f);
             case "metal_oscuro": return Base("#3b4045", 0.42f, 0.7f);
             case "aluminio": return Base("#c9ced2", 0.3f, 0.9f);
             case "plastico": return Base("#2a2e33", 0.45f);
-            case "plastico_claro": return Base("#e8e8e4", 0.4f);
+            case "plastico_claro": return Base("#cdcdc8", 0.55f);
             case "negro": return Base("#121416", 0.35f);
-            case "blanco": return Base("#f2f2ef", 0.55f);
+            case "blanco": return Base("#d9d8d2", 0.7f);   // un blanco real refleja ~80 %, no 100 %
             case "rojo": return Base("#c8201d", 0.4f, 0.1f);
             case "tela": return Base("#2f3b46", 0.95f);
             case "tela_sofa": return Base("#3c4a57", 0.95f);
@@ -107,12 +107,13 @@ public static class Materiales
             case "vidrio":
                 return new StandardMaterial3D
                 {
-                    AlbedoColor = new Color(0.82f, 0.9f, 0.93f, 0.12f), Roughness = 0.04f, Metallic = 0.1f,
+                    // vidrio real: refleja poco (≈4 %) y un poco difuso; antes era casi un espejo y duplicaba las lámparas
+                    AlbedoColor = new Color(0.78f, 0.87f, 0.9f, 0.1f), Roughness = 0.12f, Metallic = 0f,
                     Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-                    MetallicSpecular = 0.9f,
+                    MetallicSpecular = 0.3f,
                 };
             case "panel_luz":
-                return new StandardMaterial3D { AlbedoColor = Hex("#ffffff"), EmissionEnabled = true, Emission = Hex("#fff6e8"), EmissionEnergyMultiplier = 2.2f };
+                return new StandardMaterial3D { AlbedoColor = Hex("#ffffff"), EmissionEnabled = true, Emission = Hex("#fff3e2"), EmissionEnergyMultiplier = 1.35f, Roughness = 0.9f };
             case "maceta": return Base("#d6d2c8", 0.6f);
             case "verde_seguridad": return Base("#0a8f3c", 0.6f);
             case "puerta": return Base("#6e5a47", 0.55f);
@@ -161,7 +162,7 @@ public static class Materiales
         for (var y = 0; y < n; y++)
             for (var x = 0; x < n; x++)
             {
-                var v = 0.93f + (float)rnd.NextDouble() * 0.04f;
+                var v = 0.84f + (float)rnd.NextDouble() * 0.04f;
                 if (x < 3 || y < 3) v = 0.78f;
                 img.SetPixel(x, y, new Color(v, v, v * 0.98f));
             }

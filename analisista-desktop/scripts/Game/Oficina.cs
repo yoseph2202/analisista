@@ -117,8 +117,10 @@ public partial class Oficina : Node3D
     {
         var l = new Label3D
         {
-            Text = txt, Position = pos, Rotation = new Vector3(0, rotY, 0), PixelSize = tam / 64f, FontSize = 64, Modulate = color,
-            OutlineSize = 0, Shaded = false, DoubleSided = false, TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps,
+            // fuente a 128 px (antes 64): letras nítidas también de cerca y en 1440p
+            Text = txt, Position = pos, Rotation = new Vector3(0, rotY, 0), PixelSize = tam / 128f, FontSize = 128, Modulate = color,
+            OutlineSize = 0, Shaded = false, DoubleSided = false, TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
+            AlphaCut = Label3D.AlphaCutMode.OpaquePrepass, LineSpacing = 6,
             Font = GD.Load<FontFile>("res://assets/fonts/Inter-Bold.ttf"),
         };
         if (ancho > 0) { l.Width = ancho; l.AutowrapMode = TextServer.AutowrapMode.WordSmart; }
@@ -131,8 +133,15 @@ public partial class Oficina : Node3D
     {
         var g = new Node3D { Position = pos, Rotation = new Vector3(0, rotY, 0) };
         AddChild(g);
-        Caja(g, new Vector3(w, h, 0.01f), Vector3.Zero, Materiales.Color3(fondo, 0.6f), 0, false);
-        Texto(g, texto, new Vector3(0, 0, 0.007f), tamTexto, Materiales.Hex(colorTexto));
+        // borde blanco (como la señalización de seguridad real) y fondo mate: se lee aun con luz rasante
+        Caja(g, new Vector3(w, h, 0.01f), Vector3.Zero, Materiales.Color3("#f2f1ec", 0.85f), 0, false);
+        Caja(g, new Vector3(w - 0.03f, h - 0.03f, 0.012f), Vector3.Zero, Materiales.Color3(fondo, 0.85f), 0, false);
+        var t = Texto(g, texto, new Vector3(0, 0, 0.008f), tamTexto, Materiales.Hex(colorTexto));
+        t.HorizontalAlignment = HorizontalAlignment.Center;
+        // el texto nunca se sale del cartel: si no entra, se achica
+        var medida = t.Font.GetMultilineStringSize(texto, HorizontalAlignment.Center, -1, t.FontSize) * t.PixelSize;
+        var k = Mathf.Min(1f, Mathf.Min((w - 0.06f) / Mathf.Max(medida.X, 0.001f), (h - 0.05f) / Mathf.Max(medida.Y, 0.001f)));
+        t.PixelSize *= k;
         return g;
     }
 
@@ -199,8 +208,9 @@ public partial class Oficina : Node3D
             BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = cielo },
             AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 0.55f, AmbientLightEnergy = 0.9f,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-            TonemapMode = Godot.Environment.ToneMapper.Agx, TonemapExposure = 1.05f, TonemapWhite = 6f,
-            GlowEnabled = true, GlowIntensity = 0.35f, GlowBloom = 0.03f, GlowHdrThreshold = 1.2f,
+            TonemapMode = Godot.Environment.ToneMapper.Agx, TonemapExposure = 0.94f, TonemapWhite = 8f,
+            // brillo solo en lo realmente intenso (LEDs, pantallas): sin halos lechosos alrededor de los paneles
+            GlowEnabled = true, GlowIntensity = 0.16f, GlowBloom = 0f, GlowHdrThreshold = 2.2f, GlowHdrScale = 1.5f,
             SsaoEnabled = true, SsilEnabled = true,
             AdjustmentEnabled = true, AdjustmentSaturation = 1.05f, AdjustmentContrast = 1.03f,
         };
@@ -210,7 +220,7 @@ public partial class Oficina : Node3D
         AddChild(new ReflectionProbe
         {
             Position = new Vector3(0, ALTO / 2, 0), Size = new Vector3(AN * 2, ALTO, FO * 2), BoxProjection = true, Interior = true,
-            UpdateMode = ReflectionProbe.UpdateModeEnum.Once, AmbientMode = ReflectionProbe.AmbientModeEnum.Disabled, Intensity = 0.6f,
+            UpdateMode = ReflectionProbe.UpdateModeEnum.Once, AmbientMode = ReflectionProbe.AmbientModeEnum.Disabled, Intensity = 0.3f,
         });
     }
 
@@ -297,7 +307,7 @@ public partial class Oficina : Node3D
         Caja(this, new Vector3(0.02f, 0.1f, FO * 2), new Vector3(AN - 0.07f, 0.05f, 0), Materiales.Get("plastico"), 0, false);
         // Logo de Andes Data en la pared este
         Texto(this, "ANDES DATA", new Vector3(AN - 0.065f, 2.05f, -5.2f), 0.32f, Materiales.Hex("#e3f3f8"), -Mathf.Pi / 2);
-        Texto(this, "Consultora de análisis de datos", new Vector3(AN - 0.065f, 1.8f, -5.2f), 0.1f, Materiales.Hex("#ff2e7e"), -Mathf.Pi / 2);
+        Texto(this, "Consultora de análisis de datos", new Vector3(AN - 0.065f, 1.76f, -5.2f), 0.13f, Materiales.Hex("#ff8ab5"), -Mathf.Pi / 2);
 
         // Vista de Lima por la ventana
         var vista = new MeshInstance3D
@@ -344,7 +354,7 @@ public partial class Oficina : Node3D
         var pan = new MeshInstance3D
         {
             Mesh = new QuadMesh { Size = new Vector2(0.565f, 0.325f) }, Position = new Vector3(0, 0.425f, 0.016f),
-            MaterialOverride = new StandardMaterial3D { AlbedoTexture = tex, EmissionEnabled = true, EmissionTexture = tex, Emission = Colors.White, EmissionEnergyMultiplier = 0.9f, Roughness = 0.2f },
+            MaterialOverride = new StandardMaterial3D { AlbedoTexture = tex, EmissionEnabled = true, EmissionTexture = tex, Emission = Colors.White, EmissionEnergyMultiplier = 0.55f, Roughness = 0.35f, AlbedoColor = new Color(0.55f, 0.55f, 0.55f) },
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         mon.AddChild(pan);
@@ -383,7 +393,7 @@ public partial class Oficina : Node3D
             Caja(this, new Vector3(0.55f, ALTO, 0.55f), new Vector3(c.X, ALTO / 2, c.Y), Materiales.Get("pared"));
             Solido(this, new Vector3(0.6f, ALTO, 0.6f), new Vector3(c.X, ALTO / 2, c.Y));
             foreach (var (dx, dz, r) in new[] { (0f, 0.281f, 0f), (0f, -0.281f, Mathf.Pi), (0.281f, 0f, Mathf.Pi / 2), (-0.281f, 0f, -Mathf.Pi / 2) })
-                Cartel(new Vector3(c.X + dx, 1.75f, c.Y + dz), r, 0.4f, 0.4f, "#0a8f3c", "ZONA SEGURA\nEN CASO DE SISMO\n[SZ]", 0.045f);
+                Cartel(new Vector3(c.X + dx, 1.75f, c.Y + dz), r, 0.4f, 0.4f, "#0a8f3c", "ZONA\nSEGURA\nen caso de sismo", 0.058f);
         }
     }
 
@@ -397,7 +407,7 @@ public partial class Oficina : Node3D
         Caja(this, new Vector3(0.06f, 0.06f, FO - z1), new Vector3(x1, ALTO - 0.05f, (z1 + FO) / 2), Materiales.Get("aluminio"));
         Caja(this, new Vector3(0.06f, 2.1f, 0.06f), new Vector3(x1, 1.05f, z1 + 1.2f), Materiales.Get("aluminio"));
         Caja(this, new Vector3(0.9f, 2.08f, 0.03f), new Vector3(x1 + 0.42f, 1.04f, z1 + 0.3f), Materiales.Get("vidrio"), -1.2f, false);
-        Cartel(new Vector3(x1 - 0.04f, 2.3f, z1 + 0.6f), -Mathf.Pi / 2, 0.5f, 0.16f, "#1c1e20", "CUARTO DE SERVIDORES", 0.035f, "#e9e6df");
+        Cartel(new Vector3(x1 - 0.04f, 2.3f, z1 + 0.6f), -Mathf.Pi / 2, 0.78f, 0.22f, "#1c1e20", "CUARTO DE SERVIDORES", 0.052f, "#f2f1ec");
         // rack con servidores y luces
         var rack = Grupo(8.3f, 5.4f, -Mathf.Pi / 2);
         Caja(rack, new Vector3(0.62f, 2.0f, 0.9f), new Vector3(0, 1.0f, 0), Materiales.Get("rack"));
@@ -516,7 +526,7 @@ public partial class Oficina : Node3D
         var salida = Cartel(new Vector3(-1, 2.38f, FO - 0.075f), Mathf.Pi, 0.6f, 0.22f, "#0a8f3c", "SALIDA  ➜", 0.09f);
         salida.GetChild<MeshInstance3D>(0).MaterialOverride = Materiales.Emisivo("#0a8f3c", 1.2f);
         foreach (var (x, z, r) in new[] { (-AN + 0.07f, -3f, Mathf.Pi / 2), (AN - 0.07f, -3f, -Mathf.Pi / 2), (-AN + 0.07f, 1.6f, Mathf.Pi / 2) })
-            Cartel(new Vector3(x, 2.2f, z), r, 0.5f, 0.18f, "#0a8f3c", "RUTA DE EVACUACIÓN", 0.04f);
+            Cartel(new Vector3(x, 2.2f, z), r, 0.5f, 0.18f, "#0a8f3c", "RUTA DE EVACUACIÓN", 0.05f);
         Caja(this, new Vector3(1.2f, 2.18f, 0.06f), new Vector3(-1, 1.09f, FO), Materiales.Get("puerta"));
         Caja(this, new Vector3(0.25f, 0.03f, 0.06f), new Vector3(-0.6f, 1.05f, FO - 0.06f), Materiales.Get("metal"));
         var ext = Grupo(0.2f, FO - 0.18f);

@@ -31,7 +31,6 @@ public partial class DialogoUI : CanvasLayer
 
     public override void _Ready()
     {
-        Callable.From(() => Tema.ArreglarEnvoltura(this)).CallDeferred();
         Layer = 8;
         var raiz = new Control { Theme = Tema.Base(), MouseFilter = Control.MouseFilterEnum.Ignore };
         raiz.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -39,7 +38,14 @@ public partial class DialogoUI : CanvasLayer
         _caja = new PanelContainer { Visible = false };
         _caja.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(Tema.Panel, 0.97f), 18, Tema.Linea, 1, 20));
         _caja.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
-        _caja.OffsetLeft = -460; _caja.OffsetRight = 460; _caja.OffsetTop = -250; _caja.OffsetBottom = -24;
+        _caja.OffsetTop = -250; _caja.OffsetBottom = -24;
+        void Acomodar()
+        {
+            var ancho = Mathf.Min(920, GetViewport().GetVisibleRect().Size.X - 40);
+            _caja.OffsetLeft = -ancho / 2; _caja.OffsetRight = ancho / 2;
+        }
+        GetViewport().SizeChanged += Acomodar;
+        Acomodar();
         raiz.AddChild(_caja);
         var h = new HBoxContainer();
         h.AddThemeConstantOverride("separation", 18);

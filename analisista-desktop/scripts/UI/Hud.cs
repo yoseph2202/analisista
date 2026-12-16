@@ -25,18 +25,32 @@ public partial class Hud : CanvasLayer
 
     public override void _Ready()
     {
-        Callable.From(() => Tema.ArreglarEnvoltura(this)).CallDeferred();
         Layer = 5;
         var raiz = new Control { Theme = Tema.Base(), MouseFilter = Control.MouseFilterEnum.Ignore };
         raiz.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(raiz);
 
-        // tarjeta del jugador (arriba a la izquierda)
-        var yo = new PanelContainer { Position = new Vector2(20, 18), MouseFilter = Control.MouseFilterEnum.Ignore };
+        // Todo el HUD vive dentro de márgenes seguros y se reorganiza cuando cambia el tamaño de la
+        // ventana o la escala de la interfaz (ver Acomodar). Los textos de una línea no hacen salto de
+        // línea; los largos van en columnas de ancho fijo, así nunca se aplastan.
+        _capa = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _capa.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        foreach (var lado in new[] { "left", "right", "top", "bottom" }) _capa.AddThemeConstantOverride("margin_" + lado, Margen);
+        raiz.AddChild(_capa);
+        var area = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _capa.AddChild(area);
+
+        // columna izquierda: tarjeta del jugador y, debajo, las notificaciones
+        _izq = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _izq.AddThemeConstantOverride("separation", 12);
+        _izq.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopLeft);
+        area.AddChild(_izq);
+        var yo = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Tarjeta" };
         yo.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(Tema.Tinta, 0.82f), 14, null, 0, 14));
-        var yoV = new VBoxContainer { CustomMinimumSize = new Vector2(250, 0) };
+        var yoV = new VBoxContainer();
         yoV.AddThemeConstantOverride("separation", 3);
         _nombre = Tema.Etiqueta("", 19, Tema.Bold, Tema.CodigoTinta);
+        _nombre.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _cargo = Tema.Etiqueta("", 14, Tema.SemiBold, Tema.Acento);
         _barra = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(0, 8), MaxValue = 1 };
         _barra.AddThemeStyleboxOverride("background", Tema.Caja(new Color(1, 1, 1, 0.18f), 4, null, 0, 0));
@@ -44,43 +58,73 @@ public partial class Hud : CanvasLayer
         _puntos = Tema.Etiqueta("", 13, null, new Color(Tema.CodigoTinta, 0.85f));
         yoV.AddChild(_nombre); yoV.AddChild(_cargo); yoV.AddChild(_barra); yoV.AddChild(_puntos);
         yo.AddChild(yoV);
-        raiz.AddChild(yo);
+        _izq.AddChild(yo);
 
-        // objetivo (arriba al centro)
-        var obj = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        obj.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(Tema.Panel, 0.92f), 14, null, 0, 16));
-        obj.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
-        obj.GrowHorizontal = Control.GrowDirection.Both;
-        obj.Position = new Vector2(0, 18);
+        _toast = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Notificacion" };
+        _toast.AddThemeStyleboxOverride("panel", Tema.Caja(Tema.Panel, 12, Tema.Linea, 1, 16));
+        var tv = new VBoxContainer();
+        _toastTit = Tema.Parrafo("", 16, Tema.SemiBold);
+        _toastSub = Tema.Parrafo("", 14, null, Tema.Suave);
+        tv.AddChild(_toastTit); tv.AddChild(_toastSub);
+        _toast.AddChild(tv);
+        _izq.AddChild(_toast);
+
+        // columna central de arriba: objetivo y, debajo, el aviso del incidente (nunca se tapan)
+        _centro = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _centro.AddThemeConstantOverride("separation", 10);
+        _centro.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _centro.GrowHorizontal = Control.GrowDirection.Both;
+        area.AddChild(_centro);
+        var obj = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Objetivo" };
+        obj.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(Tema.Panel, 0.94f), 14, null, 0, 16));
         var objV = new VBoxContainer();
-        objV.AddChild(Tema.Etiqueta("Lo que tengo que hacer ahora", 12, Tema.SemiBold, Tema.Suave));
-        _objetivo = Tema.Etiqueta("", 18, Tema.SemiBold);
-        _objetivo.CustomMinimumSize = new Vector2(380, 0);
+        var objTit = Tema.Etiqueta("Lo que tengo que hacer ahora", 12, Tema.SemiBold, Tema.Suave);
+        objTit.HorizontalAlignment = HorizontalAlignment.Center;
+        objV.AddChild(objTit);
+        _objetivo = Tema.Parrafo("", 18, Tema.SemiBold);
         _objetivo.HorizontalAlignment = HorizontalAlignment.Center;
         objV.AddChild(_objetivo);
         obj.AddChild(objV);
-        raiz.AddChild(obj);
-        obj.Resized += () => obj.OffsetLeft = -obj.Size.X / 2;
+        _centro.AddChild(obj);
 
-        // mira y lo que estoy apuntando
-        _mira = new ColorRect { Color = new Color(1, 1, 1, 0.85f), Size = new Vector2(6, 6), MouseFilter = Control.MouseFilterEnum.Ignore };
-        _mira.SetAnchorsPreset(Control.LayoutPreset.Center);
+        _aviso = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Aviso" };
+        var av = new VBoxContainer();
+        _avisoTit = Tema.Parrafo("", 19, Tema.Bold, Colors.White);
+        _avisoTxt = Tema.Parrafo("", 15, null, Colors.White);
+        av.AddChild(_avisoTit); av.AddChild(_avisoTxt);
+        _aviso.AddChild(av);
+        _centro.AddChild(_aviso);
+
+        // mira en el centro exacto
+        _mira = new ColorRect { Color = new Color(1, 1, 1, 0.85f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _mira.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
         _mira.OffsetLeft = -3; _mira.OffsetTop = -3; _mira.OffsetRight = 3; _mira.OffsetBottom = 3;
         raiz.AddChild(_mira);
-        _usoCaja = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _usoCaja.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(Tema.Tinta, 0.85f), 10, null, 0, 12));
-        _usoCaja.SetAnchorsPreset(Control.LayoutPreset.Center);
+
+        // lo que estoy apuntando: [E] Hablar con Carla, debajo de la mira y centrado
+        _usoCaja = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Interaccion" };
+        _usoCaja.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(Tema.Tinta, 0.86f), 12, null, 0, 10));
+        _usoCaja.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
         _usoCaja.GrowHorizontal = Control.GrowDirection.Both;
-        _usoCaja.OffsetTop = 34;
+        _usoCaja.GrowVertical = Control.GrowDirection.End;
+        _usoCaja.OffsetTop = 40; _usoCaja.OffsetBottom = 40;
+        var usoFila = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        usoFila.AddThemeConstantOverride("separation", 12);
+        _tecla = TeclaVisual("E");
+        usoFila.AddChild(_tecla);
         _uso = Tema.Etiqueta("", 17, Tema.SemiBold, Tema.CodigoTinta);
-        _usoCaja.AddChild(_uso);
-        _usoCaja.Resized += () => { _usoCaja.OffsetLeft = -_usoCaja.Size.X / 2; _usoCaja.OffsetRight = _usoCaja.Size.X / 2; };
+        _uso.VerticalAlignment = VerticalAlignment.Center;
+        _uso.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        usoFila.AddChild(_uso);
+        _usoCaja.AddChild(usoFila);
         raiz.AddChild(_usoCaja);
 
         // flecha guía (abajo al centro)
-        _flecha = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        _flecha.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
-        _flecha.OffsetTop = -150; _flecha.OffsetLeft = -120; _flecha.OffsetRight = 120;
+        _flecha = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false, Name = "Flecha" };
+        _flecha.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        _flecha.GrowHorizontal = Control.GrowDirection.Both;
+        _flecha.GrowVertical = Control.GrowDirection.Begin;
+        _flecha.OffsetBottom = -Margen - 8; _flecha.OffsetTop = -Margen - 8;
         _flechaIcono = new Flecha { CustomMinimumSize = new Vector2(54, 54), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, PivotOffset = new Vector2(27, 27) };
         _flechaTxt = Tema.Etiqueta("", 15, Tema.SemiBold, Colors.White);
         _flechaTxt.HorizontalAlignment = HorizontalAlignment.Center;
@@ -94,56 +138,75 @@ public partial class Hud : CanvasLayer
         raiz.AddChild(_entrar);
 
         _fps = Tema.Etiqueta("", 13, Tema.Mono, Colors.White);
-        _fps.SetAnchorsPreset(Control.LayoutPreset.TopRight);
-        _fps.OffsetLeft = -140; _fps.OffsetTop = 8;
+        _fps.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        _fps.GrowHorizontal = Control.GrowDirection.Begin;
+        _fps.OffsetRight = -8; _fps.OffsetTop = 6;
         _fps.AddThemeColorOverride("font_outline_color", Colors.Black);
         _fps.AddThemeConstantOverride("outline_size", 4);
         raiz.AddChild(_fps);
-
-        // aviso flotante (por ejemplo, "Nuevo correo de Carla")
-        _toast = new PanelContainer { Visible = false };
-        _toast.AddThemeStyleboxOverride("panel", Tema.Caja(Tema.Panel, 12, Tema.Linea, 1, 16));
-        _toast.SetAnchorsPreset(Control.LayoutPreset.TopRight);
-        _toast.OffsetLeft = -380; _toast.OffsetTop = 18; _toast.OffsetRight = -20;
-        var tv = new VBoxContainer();
-        _toastTit = Tema.Etiqueta("", 16, Tema.SemiBold);
-        _toastSub = Tema.Etiqueta("", 14, null, Tema.Suave);
-        tv.AddChild(_toastTit); tv.AddChild(_toastSub);
-        _toast.AddChild(tv);
-        raiz.AddChild(_toast);
-
-        // aviso de incidente (debajo del objetivo): se queda hasta que se resuelve
-        _aviso = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _aviso.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
-        _aviso.GrowHorizontal = Control.GrowDirection.Both;
-        _aviso.OffsetTop = 122;
-        var av = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
-        _avisoTit = Tema.Etiqueta("", 19, Tema.Bold, Colors.White);
-        _avisoTxt = Tema.Etiqueta("", 15, null, Colors.White);
-        _avisoTxt.CustomMinimumSize = new Vector2(560, 0);
-        av.AddChild(_avisoTit); av.AddChild(_avisoTxt);
-        _aviso.AddChild(av);
-        _aviso.Resized += () => { _aviso.OffsetLeft = -_aviso.Size.X / 2; _aviso.OffsetRight = _aviso.Size.X / 2; };
-        raiz.AddChild(_aviso);
 
         _fundido = new ColorRect { Color = new Color(Tema.Tinta, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
         _fundido.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         raiz.AddChild(_fundido);
         _fundidoTexto = new CenterContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         _fundidoTexto.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        var fv = new VBoxContainer { CustomMinimumSize = new Vector2(720, 0) };
+        var fv = new VBoxContainer { CustomMinimumSize = new Vector2(_anchoFundido, 0) };
+        _fundidoCol = fv;
         fv.AddThemeConstantOverride("separation", 14);
-        _fundidoTit = Tema.Etiqueta("", 34, Tema.Bold, Colors.White);
+        _fundidoTit = Tema.Parrafo("", 34, Tema.Bold, Colors.White);
         _fundidoTit.HorizontalAlignment = HorizontalAlignment.Center;
-        _fundidoTxt = Tema.Etiqueta("", 18, null, new Color(1, 1, 1, 0.9f));
+        _fundidoTxt = Tema.Parrafo("", 18, null, new Color(1, 1, 1, 0.9f));
         _fundidoTxt.HorizontalAlignment = HorizontalAlignment.Center;
-        _fundidoTxt.CustomMinimumSize = new Vector2(720, 0);
         fv.AddChild(_fundidoTit); fv.AddChild(_fundidoTxt);
         _fundidoTexto.AddChild(fv);
         raiz.AddChild(_fundidoTexto);
 
         Juego.I.MarcadorCambio += PintarMarcador;
         PintarMarcador();
+        GetViewport().SizeChanged += Acomodar;
+        Acomodar();
+    }
+
+    const int Margen = 18;
+    MarginContainer _capa = null!;
+    VBoxContainer _izq = null!, _centro = null!, _fundidoCol = null!, _entrarCol = null!;
+    PanelContainer _tecla = null!;
+    float _anchoFundido = 720;
+    public const float AnchoTarjeta = 290;
+
+    /// <summary>Tecla dibujada como una tecla real ("E"), separada del texto de la acción.</summary>
+    public static PanelContainer TeclaVisual(string tecla)
+    {
+        var p = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        var st = Tema.Caja(Tema.CodigoTinta, 7, Colors.White, 0, 0);
+        st.ContentMarginLeft = st.ContentMarginRight = 10; st.ContentMarginTop = 3; st.ContentMarginBottom = 5;
+        st.BorderWidthBottom = 3; st.BorderColor = new Color(0.55f, 0.66f, 0.72f);
+        p.AddThemeStyleboxOverride("panel", st);
+        var l = Tema.Etiqueta(tecla, 16, Tema.Bold, Tema.Tinta);
+        l.HorizontalAlignment = HorizontalAlignment.Center;
+        l.CustomMinimumSize = new Vector2(16, 0);
+        p.AddChild(l);
+        return p;
+    }
+
+    /// <summary>
+    /// Reparte el espacio según el tamaño visible (que ya incluye la escala de la interfaz):
+    /// columna izquierda fija, columna central tan ancha como quepa sin tocarla, textos largos con
+    /// ancho de columna. Se llama al abrir y cada vez que cambia la ventana o la escala.
+    /// </summary>
+    public void Acomodar()
+    {
+        var vista = GetViewport().GetVisibleRect().Size;
+        _izq.CustomMinimumSize = new Vector2(AnchoTarjeta, 0);
+        _izq.Size = new Vector2(AnchoTarjeta, 0);
+        // la columna central queda centrada y no puede invadir la columna izquierda (ni su reflejo a la derecha)
+        var libre = vista.X - 2 * (Margen + AnchoTarjeta + 16);
+        var ancho = Mathf.Clamp(libre, 300, 640);
+        _centro.CustomMinimumSize = new Vector2(ancho, 0);
+        _centro.OffsetLeft = -ancho / 2; _centro.OffsetRight = ancho / 2;
+        _anchoFundido = Mathf.Min(720, vista.X - 2 * Margen - 40);
+        if (_fundidoCol is not null) _fundidoCol.CustomMinimumSize = new Vector2(_anchoFundido, 0);
+        if (_entrarCol is not null) _entrarCol.CustomMinimumSize = new Vector2(Mathf.Min(600, vista.X - 2 * Margen - 60), 0);
     }
 
     Control CrearEntrar()
@@ -156,6 +219,7 @@ public partial class Hud : CanvasLayer
         var p = new PanelContainer();
         p.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(Tema.Panel, 0.96f), 18, null, 0, 26));
         var v = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
+        _entrarCol = v;
         v.AddThemeConstantOverride("separation", 12);
         var boton = Tema.Primario("Entrar a la oficina");
         boton.CustomMinimumSize = new Vector2(0, 54);
@@ -201,7 +265,8 @@ public partial class Hud : CanvasLayer
     public void Apuntando(string clave)
     {
         _usoCaja.Visible = clave != "";
-        _uso.Text = clave != "" && Conversaciones.Acciones.TryGetValue(clave, out var a) ? $"E  ·  {a}" : "";
+        _uso.Text = clave != "" && Conversaciones.Acciones.TryGetValue(clave, out var a) ? a : "";
+        _usoCaja.Visible = _uso.Text != "";
         _mira.Color = clave != "" ? Tema.Acento : new Color(1, 1, 1, 0.85f);
     }
 

@@ -19,7 +19,6 @@ public partial class MenuPausa : CanvasLayer
 
     public override void _Ready()
     {
-        Callable.From(() => Tema.ArreglarEnvoltura(this)).CallDeferred();
         Layer = 15;
         Visible = false;
         ProcessMode = ProcessModeEnum.Always;
@@ -35,8 +34,14 @@ public partial class MenuPausa : CanvasLayer
         var p = new PanelContainer();
         p.AddThemeStyleboxOverride("panel", Tema.Caja(Tema.Panel, 22, null, 0, 28));
         centro.AddChild(p);
-        var pilas = new VBoxContainer { CustomMinimumSize = new Vector2(640, 0) };
-        p.AddChild(pilas);
+        // el contenido se desplaza si no cabe en pantallas bajas o con la interfaz grande
+        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        p.AddChild(_scroll);
+        _pilas = new VBoxContainer { CustomMinimumSize = new Vector2(640, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _scroll.AddChild(_pilas);
+        var pilas = _pilas;
+        pilas.MinimumSizeChanged += Acomodar;
+        GetViewport().SizeChanged += Acomodar;
         _principal = Principal();
         _opciones = Opciones();
         _glosario = Glosario();
@@ -92,7 +97,7 @@ public partial class MenuPausa : CanvasLayer
         bSalir.Pressed += () => { Juego.I.Guardar(); GetTree().Quit(); };
         foreach (var b in new[] { bOpc, bPer, bGlo, bImp, bSalir }) opciones.AddChild(b);
         v.AddChild(opciones);
-        _estadoImport = Tema.Etiqueta("Tu progreso se guarda solo, cada vez que avanzas.", 14, null, Tema.Suave);
+        _estadoImport = Tema.Parrafo("Tu progreso se guarda solo, cada vez que avanzas.", 14, null, Tema.Suave);
         v.AddChild(_estadoImport);
         return v;
     }
@@ -123,6 +128,7 @@ public partial class MenuPausa : CanvasLayer
         fps.ItemSelected += i => { g.MaxFps = Graficos.OpcionesFps[i]; Cambio(); };
         Fila("Límite de cuadros", fps);
 
+        Fila("Tamaño de la interfaz", Deslizador(0.8, 1.5, 0.05, g.EscalaUi, x => { g.EscalaUi = (float)x; Cambio(); }, x => $"{x * 100:0} %"));
         Fila("Escala de resolución", Deslizador(0.5, 1, 0.05, g.EscalaRender, x => { g.EscalaRender = (float)x; Cambio(); }, x => $"{x * 100:0} %"));
         Fila("Campo de visión", Deslizador(60, 95, 1, g.Fov, x => { g.Fov = (float)x; Cambio(); }, x => $"{x:0}°"));
         Fila("Sensibilidad del ratón", Deslizador(0.3, 2.5, 0.05, g.Sensibilidad, x => { g.Sensibilidad = (float)x; Cambio(); }, x => $"{x:0.00}"));
@@ -133,7 +139,7 @@ public partial class MenuPausa : CanvasLayer
         Fila("Balanceo al caminar", Casilla(g.Balanceo, b => { g.Balanceo = b; Cambio(); }));
         Fila("Menos movimiento", Casilla(g.MenosMovimiento, b => { g.MenosMovimiento = b; Cambio(); }));
         Fila("Mostrar FPS", Casilla(g.MostrarFps, b => { g.MostrarFps = b; Cambio(); }));
-        v.AddChild(Tema.Etiqueta("Si tu computadora tiene dos tarjetas gráficas, en Windows ve a Configuración › Sistema › Pantalla › Gráficos y elige «Alto rendimiento» para Analisista.", 13, null, Tema.Suave));
+        v.AddChild(Tema.Parrafo("Si tu computadora tiene dos tarjetas gráficas, en Windows ve a Configuración › Sistema › Pantalla › Gráficos y elige «Alto rendimiento» para Analisista.", 13, null, Tema.Suave));
         var volver = Tema.Primario("Volver");
         volver.Pressed += () => Ver(_principal);
         v.AddChild(volver);
@@ -175,11 +181,24 @@ public partial class MenuPausa : CanvasLayer
         return v;
     }
 
+    ScrollContainer _scroll = null!;
+    VBoxContainer _pilas = null!;
+
+    void Acomodar() => Callable.From(() =>
+    {
+        var vista = GetViewport().GetVisibleRect().Size;
+        var ancho = Mathf.Min(640, vista.X - 120);
+        _pilas.CustomMinimumSize = new Vector2(ancho, 0);
+        var alto = Mathf.Min(_pilas.GetCombinedMinimumSize().Y, vista.Y - 110);
+        _scroll.CustomMinimumSize = new Vector2(ancho + 14, alto);
+    }).CallDeferred();
+
     void Ver(Control c)
     {
         _principal.Visible = c == _principal;
         _opciones.Visible = c == _opciones;
         _glosario.Visible = c == _glosario;
+        Acomodar();
     }
 
     public void Abrir()
@@ -189,4 +208,7 @@ public partial class MenuPausa : CanvasLayer
     }
 
     public void Cerrar() => Visible = false;
+    /// <summary>Para pruebas de interfaz.</summary>
+    public void VerOpciones() { Visible = true; Ver(_opciones); }
+    public void VerGlosario() { Visible = true; Ver(_glosario); }
 }

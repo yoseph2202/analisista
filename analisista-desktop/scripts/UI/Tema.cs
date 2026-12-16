@@ -121,12 +121,32 @@ public static class Tema
         return b;
     }
 
+    /// <summary>
+    /// Texto de una línea (títulos, nombres, botones de estado). No hace salto de línea, así que su ancho
+    /// mínimo es el del texto: nunca se aplasta a "una letra por línea" aunque su contenedor no le dé ancho.
+    /// Para textos largos usa <see cref="Parrafo"/>.
+    /// </summary>
     public static Label Etiqueta(string texto, int tam = 17, FontFile? fuente = null, Color? color = null)
     {
-        var l = new Label { Text = texto, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        var l = new Label { Text = texto, AutowrapMode = TextServer.AutowrapMode.Off };
         l.AddThemeFontSizeOverride("font_size", tam);
         if (fuente is not null) l.AddThemeFontOverride("font", fuente);
         if (color is { } c) l.AddThemeColorOverride("font_color", c);
+        return l;
+    }
+
+    /// <summary>
+    /// Texto que puede ocupar varias líneas. Hace salto de línea por palabras y se estira a todo el ancho
+    /// de su contenedor. Una etiqueta con salto de línea no pide ancho mínimo, así que el contenedor debe
+    /// tener ancho propio (columna de ancho fijo, panel con ancho mínimo o fila que la estire);
+    /// si se da <paramref name="anchoMinimo"/>, ella misma lo garantiza.
+    /// </summary>
+    public static Label Parrafo(string texto, int tam = 17, FontFile? fuente = null, Color? color = null, float anchoMinimo = 0)
+    {
+        var l = Etiqueta(texto, tam, fuente, color);
+        l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        if (anchoMinimo > 0) l.CustomMinimumSize = new Vector2(anchoMinimo, 0);
         return l;
     }
 
@@ -136,35 +156,5 @@ public static class Tema
         r.AddThemeFontSizeOverride("normal_font_size", tam);
         r.AddThemeFontSizeOverride("bold_font_size", tam);
         return r;
-    }
-
-    /// <summary>
-    /// Una etiqueta que hace salto de línea no pide ancho mínimo: dentro de una fila (HBox) que no la
-    /// estira se encoge a una letra por línea. Aquí se corrige en todo el árbol: si nadie le da ancho,
-    /// se apaga el salto de línea (los textos de una fila son cortos).
-    /// </summary>
-    public static void ArreglarEnvoltura(Node raiz)
-    {
-        foreach (var n in raiz.GetChildren())
-        {
-            if (n is Label l && l.AutowrapMode != TextServer.AutowrapMode.Off && l.CustomMinimumSize.X <= 0 && SinAncho(l))
-                l.AutowrapMode = TextServer.AutowrapMode.Off;
-            ArreglarEnvoltura(n);
-        }
-    }
-
-    static bool SinAncho(Control c)
-    {
-        Node? n = c;
-        while (n is Control x && x.GetParent() is Control padre)
-        {
-            if (x.CustomMinimumSize.X > 0) return false;
-            if (padre is CenterContainer) return true;
-            if (padre is HBoxContainer && (x.SizeFlagsHorizontal & Control.SizeFlags.Expand) == 0) return true;
-            if (padre is HBoxContainer || padre is ScrollContainer || padre is Window) return false;
-            if (padre is not (VBoxContainer or MarginContainer or PanelContainer)) return false;
-            n = padre;
-        }
-        return false;
     }
 }

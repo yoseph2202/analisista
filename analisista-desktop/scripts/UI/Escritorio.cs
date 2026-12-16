@@ -68,7 +68,6 @@ public partial class Escritorio : CanvasLayer
 
     public override void _Ready()
     {
-        Callable.From(() => Tema.ArreglarEnvoltura(this)).CallDeferred();
         Layer = 10;
         Visible = false;
         _raiz = new Control { Theme = Tema.Base() };
@@ -150,8 +149,18 @@ public partial class Escritorio : CanvasLayer
     {
         var s = _area.Size;
         var izq = Mathf.Clamp(s.X * 0.36f, 340, 560);
+        _anchoChat = izq;
+        AjustarBurbujas();
         Fijar(_v["chat"], new Rect2(0, 0, izq, s.Y));
         Fijar(_v["editor"], new Rect2(izq + 14, 0, s.X - izq - 14, s.Y));
+        // las ventanas flotantes (correo, datos, glosario) siempre caben dentro del escritorio
+        foreach (var (k, w) in _v)
+        {
+            if (k is "chat" or "editor" || w.Maximizada) continue;
+            var tam = new Vector2(Mathf.Min(w.Size.X, s.X - 20), Mathf.Min(w.Size.Y, s.Y - 20));
+            w.Size = tam;
+            w.Position = new Vector2(Mathf.Clamp(w.Position.X, 10, Mathf.Max(10, s.X - tam.X - 10)), Mathf.Clamp(w.Position.Y, 10, Mathf.Max(10, s.Y - tam.Y - 10)));
+        }
     }
 
     static void Fijar(Ventana w, Rect2 r)
@@ -161,11 +170,37 @@ public partial class Escritorio : CanvasLayer
         w.Size = r.Size;
     }
 
+    /// <summary>Para pruebas de interfaz.</summary>
+    public void AbrirApp(string app) => Abrir(app);
+
+    static string MasAncho(Control c, int prof)
+    {
+        Control? max = null;
+        foreach (var h in c.GetChildren().OfType<Control>().Where(x => x.Visible))
+            if (max is null || h.GetCombinedMinimumSize().X > max.GetCombinedMinimumSize().X) max = h;
+        var yo = $"{c.GetType().Name}({c.GetCombinedMinimumSize().X:0})";
+        return max is null || prof > 12 ? yo : yo + " > " + MasAncho(max, prof + 1);
+    }
+
+    /// <summary>Para pruebas: problemas de acomodo de las ventanas (se tapan las fijas o alguna se sale).</summary>
+    public IEnumerable<string> ProblemasDeVentanas()
+    {
+        var area = new Rect2(Vector2.Zero, _area.Size);
+        foreach (var (k, w) in _v)
+            if (w.Visible && !area.Grow(1).Encloses(w.GetRect())) yield return $"la ventana {k} se sale del escritorio ({w.GetRect()} en {area.Size})";
+        if (_v["chat"].Visible && _v["editor"].Visible && !_v["chat"].Maximizada && !_v["editor"].Maximizada && _v["chat"].GetRect().Intersects(_v["editor"].GetRect()))
+        {
+            var culpable = MasAncho(_v["chat"], 0);
+            yield return $"el chat ({_v["chat"].Size.X:0}px) tapa al editor; lo ensancha {culpable}";
+        }
+    }
+
     void Abrir(string app)
     {
         var w = _v[app];
         w.Visible = true;
         _area.MoveChild(w, -1);
+        Acomodar();
         if (app == "datos") CargarDatos();
         if (app == "correo") _tareas["correo"].Text = "Correo";
         PintarTareas();
@@ -191,8 +226,9 @@ public partial class Escritorio : CanvasLayer
         cv.AddChild(Tema.Etiqueta("● En línea · tu asistente", 13, null, Tema.Ok));
         cab.AddChild(cv);
         v.AddChild(Margen(cab, 12, 10));
-        var pasos = new HBoxContainer();
-        pasos.AddThemeConstantOverride("separation", 6);
+        var pasos = new HFlowContainer();   // si la ventana es angosta, los pasos bajan a otra línea
+        pasos.AddThemeConstantOverride("h_separation", 6);
+        pasos.AddThemeConstantOverride("v_separation", 6);
         string[] nombres = { "Entender la misión", "Completar el código", "Revisar" };
         for (var i = 0; i < 3; i++)
         {
@@ -227,7 +263,7 @@ public partial class Escritorio : CanvasLayer
         enviar.Pressed += Enviar;
         entrada.AddChild(_chatIn); entrada.AddChild(enviar);
         v.AddChild(Margen(entrada, 12, 2));
-        _pistaInfo = Tema.Etiqueta("", 13, null, Tema.Suave);
+        _pistaInfo = Tema.Parrafo("", 13, null, Tema.Suave);
         v.AddChild(Margen(_pistaInfo, 12, 6));
     }
 
@@ -261,13 +297,27 @@ public partial class Escritorio : CanvasLayer
         if (!yo && tipo != "") { caja.BorderWidthLeft = 5; }
         p.AddThemeStyleboxOverride("panel", caja);
         var r = Tema.Rico(ConCodigoBonito(bb), 15);
-        r.CustomMinimumSize = new Vector2(_feedScroll.Size.X > 200 ? Mathf.Min(420, _feedScroll.Size.X - 70) : 400, 0);
+        r.CustomMinimumSize = new Vector2(AnchoBurbuja(), 0);
+        _burbujas.Add(r);
         if (yo) r.AddThemeColorOverride("default_color", Colors.White);
         p.AddChild(r);
         if (!yo) fila.AddChild(new DatoRobot { CustomMinimumSize = new Vector2(28, 28), SizeFlagsVertical = Control.SizeFlags.ShrinkEnd });
         fila.AddChild(p);
         _feed.AddChild(fila);
         BajarChat();
+    }
+
+    // Las burbujas tienen el ancho del chat (hasta 420): nunca lo ensanchan, así el chat no tapa al editor.
+    readonly List<RichTextLabel> _burbujas = new();
+    // se calcula con el ancho que el acomodo le asigna al chat, no con su tamaño actual (que las propias burbujas sostienen)
+    float _anchoChat = 440;
+    float AnchoBurbuja() => Mathf.Clamp(_anchoChat - 110, 160, 420);
+
+    void AjustarBurbujas()
+    {
+        _burbujas.RemoveAll(b => !IsInstanceValid(b));
+        var a = AnchoBurbuja();
+        foreach (var b in _burbujas) b.CustomMinimumSize = new Vector2(a, 0);
     }
 
     async void BajarChat()
@@ -497,7 +547,7 @@ public partial class Escritorio : CanvasLayer
         _aviso = new PanelContainer { Visible = false };
         _avisoTxt = Tema.Rico("", 15);
         _aviso.AddChild(_avisoTxt);
-        _salidaVacia = Tema.Etiqueta("Aquí aparecerá el resultado de tu código. Pulsa Ejecutar para probarlo.", 15, null, Tema.Suave);
+        _salidaVacia = Tema.Parrafo("Aquí aparecerá el resultado de tu código. Pulsa Ejecutar para probarlo.", 15, null, Tema.Suave);
         _salida = new VBoxContainer();
         _salida.AddThemeConstantOverride("separation", 10);
         cv.AddChild(_aviso); cv.AddChild(_salidaVacia); cv.AddChild(_salida);
@@ -657,7 +707,7 @@ public partial class Escritorio : CanvasLayer
     static Control FilaPuntos(string a, string b, bool total)
     {
         var h = new HBoxContainer();
-        var l = Tema.Etiqueta(a, total ? 19 : 16, total ? Tema.Bold : null);
+        var l = Tema.Parrafo(a, total ? 19 : 16, total ? Tema.Bold : null);
         l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         h.AddChild(l);
         h.AddChild(Tema.Etiqueta(b, total ? 19 : 16, Tema.Bold));
@@ -705,7 +755,7 @@ public partial class Escritorio : CanvasLayer
         var indice = s.GetProperty("indice").EnumerateArray().Select(x => x.GetString() ?? "").ToList();
         var filas = s.GetProperty("filas").EnumerateArray().ToList();
         v.AddChild(TablaArbol(cols, indice, filas.Select(f => f.EnumerateArray().Select(Celda).ToList()).ToList(), Math.Min(380, 34 + filas.Count * 26)));
-        v.AddChild(Tema.Etiqueta(s.GetProperty("nota").GetString() ?? "", 13, null, Tema.Suave));
+        v.AddChild(Tema.Parrafo(s.GetProperty("nota").GetString() ?? "", 13, null, Tema.Suave));
         return v;
     }
 
@@ -771,7 +821,7 @@ public partial class Escritorio : CanvasLayer
         dv.AddChild(_tNum);
         de.AddChild(dv);
         v.AddChild(de);
-        _tTitulo = Tema.Etiqueta("", 26, Tema.Bold);
+        _tTitulo = Tema.Parrafo("", 26, Tema.Bold);
         v.AddChild(_tTitulo);
         var etiquetas = new HBoxContainer();
         _tCliente = Etiq(); _tDatos = Etiq();
@@ -779,7 +829,7 @@ public partial class Escritorio : CanvasLayer
         v.AddChild(etiquetas);
         _tTexto = Tema.Rico("", 17);
         v.AddChild(_tTexto);
-        _tFuente = Tema.Etiqueta("", 13, null, Tema.Suave);
+        _tFuente = Tema.Parrafo("", 13, null, Tema.Suave);
         v.AddChild(_tFuente);
         var adj = new HBoxContainer();
         adj.AddChild(Tema.Etiqueta("Archivo adjunto:", 14, null, Tema.Suave));
@@ -823,7 +873,7 @@ public partial class Escritorio : CanvasLayer
         var filas = LeerCsv(Juego.I.Csv[C.Archivo]);
         var cab = filas[0];
         var cuerpo = filas.Skip(1).Take(20).ToList();
-        _datosCont.AddChild(Tema.Etiqueta($"Primeras {cuerpo.Count} de {filas.Count - 1} filas · {cab.Count} columnas. Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.", 14, null, Tema.Suave));
+        _datosCont.AddChild(Tema.Parrafo($"Primeras {cuerpo.Count} de {filas.Count - 1} filas · {cab.Count} columnas. Fíjate en el nombre exacto de cada columna: lo vas a necesitar en tu código.", 14, null, Tema.Suave));
         var t = TablaArbol(cab, Enumerable.Range(0, cuerpo.Count).Select(i => i.ToString()).ToList(),
             cuerpo.Select(f => cab.Select((_, k) => k < f.Count && f[k] != "" ? f[k] : "vacío").ToList()).ToList(), 400);
         t.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
@@ -991,11 +1041,11 @@ public partial class Escritorio : CanvasLayer
         var v = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
         v.AddThemeConstantOverride("separation", 12);
         v.AddChild(Tema.Etiqueta("¡Lo logré!", 38, Tema.Bold));
-        _exitoMsg = Tema.Etiqueta("", 18);
+        _exitoMsg = Tema.Parrafo("", 18);
         v.AddChild(_exitoMsg);
         _exitoFilas = new VBoxContainer();
         v.AddChild(_exitoFilas);
-        _exitoAsc = Tema.Etiqueta("", 18, Tema.SemiBold, Tema.Ok);
+        _exitoAsc = Tema.Parrafo("", 18, Tema.SemiBold, Tema.Ok);
         v.AddChild(_exitoAsc);
         var volver = Tema.Primario("Volver a la oficina");
         volver.CustomMinimumSize = new Vector2(0, 50);
@@ -1036,7 +1086,7 @@ public partial class Escritorio : CanvasLayer
         _toast.OffsetLeft = -380; _toast.OffsetTop = -150; _toast.OffsetRight = -16; _toast.OffsetBottom = -62;
         var tv = new VBoxContainer();
         _toastTit = Tema.Etiqueta("", 16, Tema.SemiBold);
-        _toastSub = Tema.Etiqueta("", 14, null, Tema.Suave);
+        _toastSub = Tema.Parrafo("", 14, null, Tema.Suave);
         tv.AddChild(_toastTit); tv.AddChild(_toastSub);
         _toast.AddChild(tv);
         _toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { _toast.Visible = false; if (_toastTit.Text.Contains("correo")) Abrir("correo"); } };

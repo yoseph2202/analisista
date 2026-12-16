@@ -95,6 +95,7 @@ public partial class Main : Node3D
         else IrAOficina(primeraVez: true);
 
         if (OS.GetCmdlineUserArgs().Contains("--prueba")) AddChild(new PruebaHumo());
+        if (OS.GetCmdlineUserArgs().Contains("--prueba-ui")) AddChild(new PruebaUi { M = this });
     }
 
     public void AplicarAjustes()

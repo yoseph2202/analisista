@@ -71,6 +71,18 @@ jobs:
           "$GODOT" --headless --path . --import || true
       - name: Recorrido completo dentro del juego (headless)
         run: timeout 600 "$GODOT" --headless --path . -- --prueba
+      - name: Interfaz en 720p, 1080p y 1440p, al 100 % y 150 % (ventana real con Vulkan por software)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers > /dev/null
+          xvfb-run -a -s "-screen 0 2560x1440x24" timeout 900 "$GODOT" --path . --rendering-driver vulkan -- --prueba-ui --capturas=capturas-ui | tee ui.txt
+          grep -q "PRUEBA UI OK" ui.txt
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: capturas-interfaz
+          path: analisista-desktop/capturas-ui
+          if-no-files-found: ignore
+          retention-days: 14
 
   build-windows:
     runs-on: ubuntu-24.04
@@ -165,6 +177,12 @@ jobs:
           Get-Content errores.txt
           if ($p.ExitCode -ne 0) { throw "la prueba falló (código $($p.ExitCode))" }
           if (-not (Select-String -Path salida.txt -Pattern 'PRUEBA OK' -Quiet)) { throw "no terminó con PRUEBA OK" }
+      - name: Interfaz con las fuentes y el texto de Windows (100 % y 150 %)
+        run: |
+          $p = Start-Process -FilePath build\Analisista-win64\Analisista.console.exe -ArgumentList '--headless','--','--prueba-ui' -NoNewWindow -PassThru -RedirectStandardOutput ui.txt -RedirectStandardError ui-err.txt
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "tiempo agotado" }
+          Get-Content ui.txt -Tail 30
+          if (-not (Select-String -Path ui.txt -Pattern 'PRUEBA UI OK' -Quiet)) { throw "la prueba de interfaz falló" }
       - name: Sin procesos de Python huérfanos ni temporales
         run: |
           Start-Sleep -Seconds 3

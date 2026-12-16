@@ -19,7 +19,6 @@ public partial class Bienvenida : CanvasLayer
 
     public override void _Ready()
     {
-        Callable.From(() => Tema.ArreglarEnvoltura(this)).CallDeferred();
         Layer = 20;
         Visible = false;
         var raiz = new Control { Theme = Tema.Base() };

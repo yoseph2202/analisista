@@ -61,6 +61,10 @@
   instalado contra su manifiesto, abre el juego, lo desinstala y comprueba que el progreso sigue ahí.
   Artefacto: `Analisista-Setup` (con su `.sha256`).
 
+## Correcciones tras la prueba en Windows (2026-12-16)
+- Texto de interacción en vertical, superposiciones del HUD, interfaz no adaptable, reflejos blancos y carteles
+  poco legibles: corregidos de forma integral. Detalle y pruebas: `docs/interfaz.md`.
+
 ## Pendiente
 - Probar en un PC con Windows y GPU real (ver `docs/limitaciones-gpu.md`): rendimiento, sombras y sonido.
 - Firmar el instalador (requiere un certificado de pago; no se contrató). Sin firma, Windows SmartScreen

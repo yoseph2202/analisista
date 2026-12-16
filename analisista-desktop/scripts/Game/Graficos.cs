@@ -21,6 +21,8 @@ public sealed class Graficos
     public bool MenosMovimiento = false;  // reduce sacudidas y transiciones
     public float Volumen = 0.8f;
     public bool MostrarFps = false;
+    /// <summary>Tamaño de la interfaz (0,8 a 1,5). Se suma a la escala automática por tamaño de ventana.</summary>
+    public float EscalaUi = 1f;
 
     const string Ruta = "user://ajustes.cfg";
 
@@ -40,6 +42,7 @@ public sealed class Graficos
         MenosMovimiento = (bool)c.GetValue("accesibilidad", "menos_movimiento", MenosMovimiento);
         Volumen = (float)c.GetValue("sonido", "volumen", Volumen);
         MostrarFps = (bool)c.GetValue("graficos", "mostrar_fps", MostrarFps);
+        EscalaUi = Mathf.Clamp((float)c.GetValue("interfaz", "escala", EscalaUi), 0.8f, 1.5f);
     }
 
     public void Guardar()
@@ -57,6 +60,7 @@ public sealed class Graficos
         c.SetValue("controles", "balanceo", Balanceo);
         c.SetValue("accesibilidad", "menos_movimiento", MenosMovimiento);
         c.SetValue("sonido", "volumen", Volumen);
+        c.SetValue("interfaz", "escala", EscalaUi);
         c.Save(Ruta);
     }
 
@@ -71,6 +75,7 @@ public sealed class Graficos
             if (DisplayServer.WindowGetMode() != modo && !(modo == DisplayServer.WindowMode.Windowed && DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Maximized))
                 DisplayServer.WindowSetMode(modo);
         }
+        if (vp is Window w) w.ContentScaleFactor = Mathf.Clamp(EscalaUi, 0.8f, 1.5f);
         AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb(Mathf.Max(0.0001f, Volumen)));
 
         var n = Nivel;
