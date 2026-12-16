@@ -367,7 +367,11 @@ jobs:
           $exe = Join-Path $env:INST 'current\Analisista.exe'
           $v2 = (Get-Content build\prueba\v2.txt).Trim()
           $env:ANALISISTA_DATOS = Join-Path $env:RUNNER_TEMP 'datos-limpios'   # sin la versión descartada
-          Get-ChildItem (Join-Path $env:INST 'packages') -Filter "*$v2*" -ErrorAction SilentlyContinue | Remove-Item -Force   # que tenga que descargar
+          # Velopack reutiliza un paquete ya descargado si su SHA-256 coincide con la lista firmada:
+          # se borran las copias locales de la versión 2 para obligar a descargar el paquete alterado.
+          $locales = Get-ChildItem $env:LOCALAPPDATA, $env:TEMP -Recurse -Filter "*$v2*.nupkg" -ErrorAction SilentlyContinue
+          $locales | ForEach-Object { "local: $($_.FullName)" }
+          $locales | Remove-Item -Force
           function Caso($nombre, [scriptblock]$romper) {
             $d = Join-Path $env:RUNNER_TEMP $nombre
             Copy-Item build\prueba\feed $d -Recurse -Force
