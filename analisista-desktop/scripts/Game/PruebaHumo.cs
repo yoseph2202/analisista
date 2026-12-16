@@ -264,6 +264,8 @@ public partial class PruebaHumo : Node
         inc.EmpezarApagon();
         await Esperar(() => m.Dialogo.Abierto, m, 200);
         await Cuadros(30);
+        m.Yo.Teletransportar(new Vector3(-1.5f, 0, 2.6f), new Vector2(0.3f, -1), -0.05f);
+        await Captura("10_corte_de_luz");
         Comprobar(m.Oficina.LucesTecho[0].LightEnergy < techo0 * 0.3f && m.Oficina.LucesEmergencia.Any(l => l.LightEnergy > 0), "Corte de luz: se apagan las luces y prenden las de emergencia");
         await Esperar(() => e.Inc.GetValueOrDefault("luz") == 2, m);
         await Cuadros(60);
@@ -278,6 +280,7 @@ public partial class PruebaHumo : Node
         m.Yo.Agachado = true;
         await Cuadros(20);
         Comprobar(m.Yo.Temblor > 0, "Sismo: la cámara tiembla");
+        await Captura("11_sismo");
         Comprobar(inc.Usar("pc"), "Sismo: primero la seguridad (no se puede usar la PC)");
         await Esperar(() => inc.FaseSismo == 2, m);
         Comprobar(inc.FaseSismo == 2 && m.Guia == "salida", "Sismo: termina y pide evacuar");
@@ -318,6 +321,8 @@ public partial class PruebaHumo : Node
         ru.SalirYa();
         await Esperar(() => ru.Caminando, m, 100);
         await Cuadros(20);
+        m.Yo.Teletransportar(new Vector3(1.5f, 0, 5.6f), new Vector2(0.5f, -0.9f), -0.05f);
+        await Captura("12_diego_camina");
         Comprobar(ru.Caminando && d.EstadoAnimacion == "caminar", $"Diego camina con la animación de caminar ({d.EstadoAnimacion})");
         await Esperar(() => ru.EnCafe, m, 3000);
         var cafe = Oficina.Lugares["cafe"].Mira;

@@ -24,3 +24,9 @@ Por eso **no está medido** y queda pendiente de probar en la computadora de Yos
 Lo que sí está comprobado sin GPU: lógica, colisiones, recorrido completo del juego, las 5 misiones con el
 Python incluido en un Windows real, que los pies no patinan al caminar (medido en la Galería), guardado,
 y que no quedan procesos ni temporales.
+
+## Resultado en Windows sin GPU (GitHub Actions, 2026-12-16)
+- El .exe arrancó con **Direct3D 12** sobre "Microsoft Basic Render Driver" (WARP, por software) y sacó
+  capturas reales de Windows hasta la misión 1 resuelta en los 20 minutos que se le dan. Es muy lento
+  (sin GPU), así que no sirve para medir FPS, pero confirma que el renderizador D3D12 funciona.
+- Las capturas quedan en el artefacto `windows-registros-y-capturas` de cada corrida.

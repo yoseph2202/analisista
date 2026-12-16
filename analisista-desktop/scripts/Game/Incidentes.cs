@@ -37,6 +37,7 @@ public partial class Incidentes : Node
     public int FaseSismo { get; private set; }
     double _inicioSismo;
     float _protegido;
+    int _cuadrosSismo;
     bool _protegidoFinal;
 
     public static bool SinInternet { get; private set; }
@@ -277,7 +278,7 @@ public partial class Incidentes : Node
     {
         if (Est("sismo") != 0) return;
         Inc["sismo"] = 1; Juego.I.Guardar();
-        FaseSismo = 1; _protegido = 0; _inicioSismo = Ahora;
+        FaseSismo = 1; _protegido = 0; _cuadrosSismo = 0; _inicioSismo = Ahora;
         M.Sonido.Sirena(true);
         M.Sonido.Efecto("retumbe", -4);
         _parpadeo = 2;
@@ -303,13 +304,16 @@ public partial class Incidentes : Node
         var t = (float)(Ahora - _inicioSismo);        // reloj real: dura lo mismo aunque la PC vaya lenta
         var dur = DuracionSismo;
         var k = dur / 16f;
-        M.Yo.Temblor = t < 2 * k ? t / (2 * k) * 0.7f : t < 12 * k ? 0.7f + Mathf.Sin(t * 1.7f) * 0.25f : Mathf.Max(0, 0.7f * (dur - t) / (4 * k));
+        var tt = Rapido && _cuadrosSismo < 90 ? Mathf.Min(t, dur * 0.5f) : t;   // prueba en equipos lentos
+        M.Yo.Temblor = tt < 2 * k ? tt / (2 * k) * 0.7f : tt < 12 * k ? 0.7f + Mathf.Sin(tt * 1.7f) * 0.25f : Mathf.Max(0, 0.7f * (dur - tt) / (4 * k));
         var yo = M.Yo.GlobalPosition;
         var cercaZona = Oficina.Columnas.Any(c => new Vector2(c.X - yo.X, c.Y - yo.Z).Length() < 1.4f);
         var f1 = Oficina.Fila1Z;
         var cercaMesa = new Vector2(yo.X, yo.Z - f1).Length() < 1.6f || new Vector2(yo.X + 1.45f, yo.Z - f1).Length() < 1.2f || new Vector2(yo.X - 1.45f, yo.Z - f1).Length() < 1.2f;
         if ((cercaZona || cercaMesa) && M.Yo.Agachado) _protegido += (float)GetProcessDeltaTime();
-        if (t > dur)
+        _cuadrosSismo++;
+        // en modo prueba también exige unos cuadros, por si el equipo dibuja a 1 cuadro por segundo
+        if (t > dur && (!Rapido || _cuadrosSismo >= 90))
         {
             FaseSismo = 2; M.Yo.Temblor = 0; M.Sonido.Sirena(true);
             _protegidoFinal = _protegido > (Rapido ? 0.5f : 2f);
