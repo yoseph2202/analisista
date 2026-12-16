@@ -49,6 +49,8 @@ public partial class Incidentes : Node
         _ambiente = o.Ambiente.Environment.AmbientLightEnergy;
         _exposicion = o.Ambiente.Environment.TonemapExposure;
         _panel = ((StandardMaterial3D)Materiales.Get("panel_luz")).EmissionEnergyMultiplier;
+        // si el juego se cerró en medio del corte de luz o del sismo, se repiten desde el principio
+        foreach (var k in new[] { "luz", "sismo" }) if (Est(k) == 1) Inc[k] = 0;
     }
 
     float Espera(float seg) => Rapido ? Mathf.Min(seg, 0.3f) : seg;
@@ -115,6 +117,7 @@ public partial class Incidentes : Node
         if (Est("internet") == 1) InternetCaido(true);
         if (Est("servidor") == 1) ServidorCaido(true);
         if (c.Id == 2 && Est("internet") == 0) CuandoLibre(EmpezarInternet, 2.5f);
+        if (c.Id == 3 && Est("luz") == 0 && Juego.I.E.Est(c.Id).Ticket) CuandoLibre(EmpezarApagon, 3.5f);
         if (c.Id == 4 && Est("servidor") == 0) CuandoLibre(EmpezarServidor, 2.5f);
         if (c.Id == 5 && Est("sismo") == 0 && !Juego.I.E.Est(c.Id).Ticket)
             CuandoLibre(EmpezarSismo, Juego.I.Graficos.MenosMovimiento ? 2f : 7f);

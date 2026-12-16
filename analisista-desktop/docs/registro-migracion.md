@@ -27,7 +27,7 @@
   worker con el Python incluido y juega el recorrido completo con el .exe usando solo ese Python.
 - Límites sin GPU: `docs/limitaciones-gpu.md`.
 
-## Fase 3 · Personajes, animación, sonido y luces — en curso
+## Fase 3 · Personajes, animación, sonido y luces — hecha (2026-12-15)
 - Ropa y zapatos corregidos (zapatos como geometría, ropa alisada y separada del cuerpo, cuello, puños y
   cinturón). Comparación: `docs/capturas/comparacion_ropa_zapatos.png`.
 - Animaciones con `AnimationTree` (máquina de estados de pie / caminar / sentado, mezclas de hablar y teclear).
@@ -39,7 +39,29 @@
 - La *Universal Animation Library* de Quaternius (CC0) está en opengameart.org, que este entorno no puede
   abrir. Si se habilita, se puede sumar: usa el mismo esqueleto, así que tampoco necesitaría retargeting.
 
+## Fase 4 · Incidentes y vida en la oficina — hecha (2026-12-16)
+- `scripts/Game/Incidentes.cs` porta los incidentes de `src/oficina3d.js` con los mismos textos y puntos:
+  caso 2 internet caído (reiniciar el router, +15), caso 3 corte de luz al recibir el ticket (luces de
+  emergencia, UPS, grupo electrógeno, +10), caso 4 servidor de archivos caído (la PC espera; reiniciar en el
+  rack, +15), caso 5 sismo (agacharse con C junto a la columna "Zona segura" o bajo el escritorio, evacuar
+  por la SALIDA, punto de reunión; +25 si te protegiste, +10 si no). Nunca restan puntos.
+- Se guardan en la partida (`inc`, `bonos`): si cierras el juego en medio de uno, al volver sigue donde quedó.
+- Sonidos de cada incidente (sirena, pitidos del UPS, retumbe, generador, éxito), avisos en pantalla y la
+  bandeja del escritorio dice "Sin conexión" mientras no hay internet (Python sigue funcionando: es local).
+- Diego se levanta de vez en cuando, va a la cafetera y vuelve, a la velocidad que no hace patinar los pies.
+  Se detiene si le hablas o durante un sismo.
+- La prueba de humo recorre los cuatro incidentes y el paseo de Diego (incluida una revisión de que su
+  ruta no atraviesa muebles).
+
+## Fase 5 · Instalador de Windows — hecha (2026-12-16)
+- `installer/analisista.iss` (Inno Setup 6, gratuito): instala por usuario sin pedir administrador
+  (o para todos, si se elige), accesos en Inicio y escritorio, en español, desinstalador.
+- El progreso (`%APPDATA%\Analisista`) se conserva al actualizar y al desinstalar.
+- GitHub Actions (`instalador-windows`) compila el instalador, lo instala en silencio, verifica el Python
+  instalado contra su manifiesto, abre el juego, lo desinstala y comprueba que el progreso sigue ahí.
+  Artefacto: `Analisista-Setup` (con su `.sha256`).
+
 ## Pendiente
-- **Fase 4**: los 4 incidentes (internet, corte de luz, servidor caído, sismo con evacuación) con sus bonos;
-  NPC que caminan por la oficina.
-- **Fase 5**: exportación a .exe, instalador con Inno Setup, prueba en Windows.
+- Probar en un PC con Windows y GPU real (ver `docs/limitaciones-gpu.md`): rendimiento, sombras y sonido.
+- Firmar el instalador (requiere un certificado de pago; no se contrató). Sin firma, Windows SmartScreen
+  puede mostrar "Windows protegió su PC": se abre con "Más información" → "Ejecutar de todas formas".

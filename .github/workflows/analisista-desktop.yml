@@ -191,3 +191,69 @@ jobs:
             analisista-desktop/graf-err.txt
             analisista-desktop/capturas
           if-no-files-found: ignore
+
+  instalador-windows:
+    needs: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: Analisista-win64
+          path: analisista-desktop/build/Analisista-win64
+      - name: Inno Setup (gratuito; viene en la imagen del runner o se instala con choco)
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+          if (-not $iscc) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Compilar el instalador
+        run: |
+          $v = (Select-String -Path project.godot -Pattern 'config/version="([^"]+)"').Matches[0].Groups[1].Value
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & $env:ISCC /Q "/DVersion=$v" installer\analisista.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem build\instalador
+          (Get-FileHash "build\instalador\Analisista-Setup-$v.exe" -Algorithm SHA256).Hash.ToLower() + "  Analisista-Setup-$v.exe" | Out-File "build\instalador\Analisista-Setup-$v.exe.sha256" -Encoding ascii
+      - name: Instalar en silencio (sin administrador), comprobar y desinstalar conservando el progreso
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'Analisista-instalado'
+          $p = Start-Process "build\instalador\Analisista-Setup-$env:VERSION.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',"/DIR=$dir",'/LOG=instalar.log' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content instalar.log -Tail 40; throw "la instalación falló ($($p.ExitCode))" }
+          foreach ($f in 'Analisista.exe','Analisista.pck','python\python.exe','LEEME.txt','unins000.exe') { if (-not (Test-Path (Join-Path $dir $f))) { throw "falta $f" } }
+          & (Join-Path $dir 'python\python.exe') -I tools\verify_python_runtime.py (Join-Path $dir 'python')
+          if ($LASTEXITCODE -ne 0) { throw "el Python instalado no coincide con el manifiesto" }
+          # el juego instalado arranca y ejecuta Python incluido (prueba corta: --solo-python-incluido falla si usa otro)
+          $partida = Join-Path $env:APPDATA 'Analisista'
+          New-Item -ItemType Directory -Force $partida | Out-Null
+          'progreso-de-prueba' | Out-File (Join-Path $partida 'marca-prueba.txt')
+          $j = Start-Process (Join-Path $dir 'Analisista.console.exe') -ArgumentList '--headless','--quit-after','600','--','--solo-python-incluido' -NoNewWindow -PassThru -RedirectStandardOutput juego.txt -RedirectStandardError juego-err.txt
+          if (-not $j.WaitForExit(240000)) { $j.Kill(); throw "el juego instalado no respondió" }
+          Get-Content juego.txt -Tail 20
+          $u = Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          Start-Sleep -Seconds 5
+          if (Test-Path (Join-Path $dir 'Analisista.exe')) { throw "la desinstalación dejó el juego" }
+          if (-not (Test-Path (Join-Path $partida 'marca-prueba.txt'))) { throw "la desinstalación borró el progreso" }
+          "OK: instala, verifica, desinstala y conserva el progreso"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Analisista-Setup
+          path: |
+            analisista-desktop/build/instalador/*.exe
+            analisista-desktop/build/instalador/*.sha256
+          retention-days: 14
+          compression-level: 0
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: instalador-registros
+          path: |
+            analisista-desktop/instalar.log
+            analisista-desktop/juego.txt
+            analisista-desktop/juego-err.txt
+          if-no-files-found: ignore
