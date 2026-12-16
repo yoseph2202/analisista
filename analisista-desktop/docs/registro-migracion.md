@@ -17,11 +17,29 @@
 - Linux, sin tarjeta gráfica: modo `--headless` y Vulkan por software (lavapipe) para capturas.
 - **No probado en Windows ni con GPU real.** El rendimiento real y la exportación a .exe están sin medir.
 
+## Fase 2 · Python incluido en Windows — hecha (2026-12-15)
+- CPython 3.13.11 + pandas 2.3.3, numpy 2.5.5, matplotlib 3.11.2 para Windows x64, con versiones y huellas
+  fijadas (`python_worker/runtime-windows.lock.json`) y verificación de cada archivo. Ver `docs/python-incluido.md`.
+- Worker endurecido: datos originales protegidos, temporales por proceso con limpieza, cierre si el juego
+  desaparece, UTF-8 forzado (error real encontrado en Windows y corregido).
+- Paquete portable `Analisista-win64` (exe + .NET + Python, ~170 MB comprimido) con `tools/build_windows.py`.
+- GitHub Actions: pruebas en Linux; arma el paquete; en Windows real verifica huellas, corre las pruebas del
+  worker con el Python incluido y juega el recorrido completo con el .exe usando solo ese Python.
+- Límites sin GPU: `docs/limitaciones-gpu.md`.
+
+## Fase 3 · Personajes, animación, sonido y luces — en curso
+- Ropa y zapatos corregidos (zapatos como geometría, ropa alisada y separada del cuerpo, cuello, puños y
+  cinturón). Comparación: `docs/capturas/comparacion_ropa_zapatos.png`.
+- Animaciones con `AnimationTree` (máquina de estados de pie / caminar / sentado, mezclas de hablar y teclear).
+  Los clips se generan para el esqueleto de cada persona con cinemática inversa: no hay retargeting ni
+  deformaciones. Caminar medido: deslizamiento medio del pie en apoyo 0,04 m/s avanzando a 0,99 m/s.
+- La mirada hacia el jugador es un `SkeletonModifier3D` que se aplica encima de la animación.
+- Sonido ambiente sintetizado (aire acondicionado, ciudad, teclados, servidores, reloj, pasos).
+- Luces del techo como paneles LED hacia abajo, con sombras en calidad Alta/Ultra.
+- La *Universal Animation Library* de Quaternius (CC0) está en opengameart.org, que este entorno no puede
+  abrir. Si se habilita, se puede sumar: usa el mismo esqueleto, así que tampoco necesitaría retargeting.
+
 ## Pendiente
-- **Fase 2**: Python incluido (CPython embebido de Windows + pandas) para que funcione sin instalar nada;
-  ajustes finos del escritorio.
-- **Fase 3**: animaciones grabadas (caminar, sentarse, teclear, gestos). Necesita la
-  *Universal Animation Library* de Quaternius (CC0, itch.io); sonidos; mejoras de iluminación.
 - **Fase 4**: los 4 incidentes (internet, corte de luz, servidor caído, sismo con evacuación) con sus bonos;
   NPC que caminan por la oficina.
 - **Fase 5**: exportación a .exe, instalador con Inno Setup, prueba en Windows.

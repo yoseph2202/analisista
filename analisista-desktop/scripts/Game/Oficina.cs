@@ -36,10 +36,12 @@ public partial class Oficina : Node3D
 
     public DirectionalLight3D Sol { get; private set; } = null!;
     public WorldEnvironment Ambiente { get; private set; } = null!;
-    public readonly List<OmniLight3D> LucesTecho = new();
+    public readonly List<Light3D> LucesTecho = new();
     public readonly List<SpotLight3D> LucesEmergencia = new();
     public readonly List<MeshInstance3D> LedsRack = new();
     public readonly List<MeshInstance3D> LedsRouter = new();
+    public readonly List<MeshInstance3D> LedsEmergencia = new();
+    public MeshInstance3D? LedUps { get; private set; }
     public Label3D Pizarra { get; private set; } = null!;
     public Node3D AgujaHora { get; private set; } = null!;
     public Node3D AgujaMin { get; private set; } = null!;
@@ -225,9 +227,19 @@ public partial class Oficina : Node3D
             for (var z = -4.5f; z <= 4.51f; z += 3)
             {
                 Caja(this, new Vector3(0.6f, 0.03f, 1.2f), new Vector3(x, ALTO - 0.015f, z), panel, 0, false);
-                var l = new OmniLight3D { Position = new Vector3(x, ALTO - 0.35f, z), LightEnergy = 0.55f, OmniRange = 5.5f, OmniAttenuation = 1.3f, LightColor = Materiales.Hex("#fff6e8"), ShadowEnabled = false, LightSpecular = 0.4f };
+                // panel LED empotrado: alumbra hacia abajo en un cono ancho (con sombras en calidad Alta/Ultra)
+                var l = new SpotLight3D
+                {
+                    Position = new Vector3(x, ALTO - 0.04f, z), Rotation = new Vector3(-Mathf.Pi / 2, 0, 0),
+                    LightEnergy = 1.5f, SpotRange = 5.2f, SpotAngle = 72, SpotAngleAttenuation = 0.6f, SpotAttenuation = 1.1f,
+                    LightColor = Materiales.Hex("#fff4e4"), ShadowEnabled = false, ShadowBlur = 2.0f, ShadowBias = 0.04f, LightSpecular = 0.35f,
+                    LightSize = 0.5f,
+                };
                 AddChild(l);
                 LucesTecho.Add(l);
+                // un poco de luz que rebota en el techo y las paredes altas
+                var rebote = new OmniLight3D { Position = new Vector3(x, ALTO - 0.6f, z), LightEnergy = 0.18f, OmniRange = 4.5f, OmniAttenuation = 1.5f, LightColor = Materiales.Hex("#fff6e8"), ShadowEnabled = false, LightSpecular = 0 };
+                AddChild(rebote);
             }
         // Luces de emergencia: apagadas; se encienden en un corte de luz (Fase 4)
         foreach (var (pos, rot) in new[] { (new Vector3(-1, 2.55f, FO - 0.08f), Mathf.Pi), (new Vector3(-AN + 0.08f, 2.55f, -1), Mathf.Pi / 2), (new Vector3(AN - 0.08f, 2.55f, 0), -Mathf.Pi / 2) })
@@ -235,7 +247,7 @@ public partial class Oficina : Node3D
             var g = new Node3D { Position = pos, Rotation = new Vector3(0, rot, 0) };
             AddChild(g);
             Caja(g, new Vector3(0.34f, 0.12f, 0.1f), Vector3.Zero, Materiales.Get("blanco"));
-            Caja(g, new Vector3(0.02f, 0.01f, 0.01f), new Vector3(0.12f, 0.02f, 0.051f), Materiales.Get("led_verde"), 0, false);
+            LedsEmergencia.Add(Caja(g, new Vector3(0.02f, 0.01f, 0.01f), new Vector3(0.12f, 0.02f, 0.051f), Materiales.Get("led_verde"), 0, false));
             var s = new SpotLight3D { Position = new Vector3(0, -0.1f, 0.1f), LightEnergy = 0, SpotRange = 16, SpotAngle = 50, LightColor = Materiales.Hex("#fffbe6") };
             g.AddChild(s);
             s.LookAt(g.ToGlobal(new Vector3(0, -2.5f, 4)));
@@ -409,7 +421,7 @@ public partial class Oficina : Node3D
         // UPS y aire acondicionado
         var ups = Grupo(7.3f, 6.55f, Mathf.Pi);
         Caja(ups, new Vector3(0.25f, 0.45f, 0.55f), new Vector3(0, 0.225f, 0), Materiales.Get("negro"));
-        Caja(ups, new Vector3(0.08f, 0.04f, 0.01f), new Vector3(0, 0.38f, 0.276f), Materiales.Get("led_verde"), 0, false);
+        LedUps = Caja(ups, new Vector3(0.08f, 0.04f, 0.01f), new Vector3(0, 0.38f, 0.276f), Materiales.Get("led_verde"), 0, false);
         Solido(ups, new Vector3(0.3f, 0.5f, 0.6f), new Vector3(0, 0.25f, 0));
         Caja(this, new Vector3(0.9f, 0.3f, 0.22f), new Vector3(7.5f, 2.4f, FO - 0.2f), Materiales.Get("blanco"));
     }

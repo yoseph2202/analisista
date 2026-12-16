@@ -55,6 +55,10 @@ public partial class Main : Node3D
             Personas[clave] = p;
         }
 
+        Sonido = new Sonidos { Name = "Sonidos" };
+        AddChild(Sonido);
+        Sonido.Armar(Oficina, Personas, Yo);
+
         Hud = new Hud();
         AddChild(Hud);
         Dialogo = new DialogoUI { BuscarPersona = k => Personas.GetValueOrDefault(k) };
@@ -63,6 +67,8 @@ public partial class Main : Node3D
         AddChild(Pc);
         Pausa = new MenuPausa();
         AddChild(Pausa);
+        Inc = new Incidentes { M = this, Name = "Incidentes" };
+        AddChild(Inc);
         Bienvenida = new Bienvenida();
         AddChild(Bienvenida);
 
@@ -89,7 +95,13 @@ public partial class Main : Node3D
         if (OS.GetCmdlineUserArgs().Contains("--prueba")) AddChild(new PruebaHumo());
     }
 
-    public void AplicarAjustes() => Juego.I.Graficos.Aplicar(GetViewport(), Oficina.Ambiente.Environment, Oficina.Sol);
+    public void AplicarAjustes()
+    {
+        Juego.I.Graficos.Aplicar(GetViewport(), Oficina.Ambiente.Environment, Oficina.Sol);
+        // sombras de las luces del techo: solo en Alta y Ultra (son 15 luces)
+        var conSombras = Juego.I.Graficos.Nivel >= Graficos.Calidad.Alto;
+        foreach (var l in Oficina.LucesTecho) l.ShadowEnabled = conSombras;
+    }
 
     void AbrirPersonaje()
     {
@@ -101,8 +113,12 @@ public partial class Main : Node3D
 
     // ---------- modos y ratón ----------
 
+    public Sonidos Sonido { get; private set; } = null!;
+    public Incidentes Inc { get; private set; } = null!;
+
     void CambiarModo(Modo m)
     {
+        if ((m == Modo.Computadora) != (Ahora == Modo.Computadora)) Sonido.EnComputadora(m == Modo.Computadora);
         Ahora = m;
         Hud.MostrarEntrar(false);
         Pausa.Cerrar();
@@ -155,11 +171,12 @@ public partial class Main : Node3D
 
     void Entrar(bool primeraVez)
     {
-        if (primeraVez) { CambiarModo(Modo.Oficina); Hud.MostrarEntrar(true); Input.MouseMode = Input.MouseModeEnum.Visible; Yo.Activo = false; return; }
+        if (primeraVez) { CambiarModo(Modo.Oficina); Hud.MostrarEntrar(true); Input.MouseMode = Input.MouseModeEnum.Visible; Yo.Activo = false; Inc.AlEntrar(); return; }
         CambiarModo(Modo.Oficina);
+        Inc.AlEntrar();
     }
 
-    void ActualizarObjetivo() => Hud.Objetivo(Conversaciones.Objetivo(Juego.I.E, Juego.I.Casos, ObjetivoExtra));
+    public void ActualizarObjetivo() => Hud.Objetivo(Conversaciones.Objetivo(Juego.I.E, Juego.I.Casos, ObjetivoExtra));
 
     public void Decir(IEnumerable<Linea> lineas, string? conQuien, System.Action? fin)
     {
@@ -177,6 +194,7 @@ public partial class Main : Node3D
     void Usar(string clave)
     {
         if (Ahora != Modo.Oficina) return;
+        if (Inc.Usar(clave)) return;
         var conv = Conversaciones.Interactuar(clave, Juego.I.E, Juego.I.Casos);
         if (conv is null) return;
         if (conv.AlTerminar == Conversacion.Accion.AbrirComputadora && conv.Lineas.Count == 0) { SentarseEnPc(conv.CasoId); return; }
@@ -190,6 +208,7 @@ public partial class Main : Node3D
                 Juego.I.Guardar();
                 ActualizarObjetivo();
                 Hud.Notificar("Carla te asignó un caso", $"Misión {conv.CasoId}: {Juego.I.Casos.First(x => x.Id == conv.CasoId).Titulo}");
+                Inc.AlRecibirTicket(conv.CasoId);
             }
             if (clave == "pizarra") Oficina.PintarPizarra(Juego.I.Casos, Juego.I.E);
         });

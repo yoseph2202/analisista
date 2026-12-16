@@ -200,9 +200,93 @@ public partial class PruebaHumo : Node
         await Cuadros(30);
         await Captura("09_diego_ventanal");
 
-        // 7. guardado: el archivo existe y se puede leer
+        // 7. Fase 4: incidentes (en modo rápido)
+        await ProbarIncidentes(m);
+
+        // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
         var e2 = Core.Estado.DesdeJson(json);
         Comprobar(e2.Est(1).Hecho && e2.Jugador?.Nombre == "Yoseph", "La partida se guardó en disco y se vuelve a leer");
+    }
+
+    async Task CerrarDialogos(Main m, int maxCuadros = 600)
+    {
+        for (var i = 0; i < maxCuadros; i++)
+        {
+            if (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); }
+            await Cuadros(2);
+            if (!m.Dialogo.Abierto && m.Ahora == Main.Modo.Oficina) return;
+        }
+    }
+
+    async Task Esperar(System.Func<bool> cond, Main m, int maxCuadros = 900)
+    {
+        for (var i = 0; i < maxCuadros && !cond(); i++)
+        {
+            if (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); }
+            await Cuadros(2);
+        }
+    }
+
+    async Task ProbarIncidentes(Main m)
+    {
+        var inc = m.Inc;
+        var e = Juego.I.E;
+        inc.Rapido = true;
+        await CerrarDialogos(m);
+        var antes = e.Total();
+
+        // internet
+        inc.EmpezarInternet();
+        Comprobar(e.Inc.GetValueOrDefault("internet") == 1 && Incidentes.SinInternet, "Internet: se cae y queda marcado");
+        await CerrarDialogos(m);
+        Comprobar(m.Guia == "router" && m.Hud.AvisoVisible, "Internet: aviso y flecha hacia el router");
+        m.Yo.Teletransportar(Oficina.Lugares["router"].Pos, Oficina.Lugares["router"].Mira, 0);
+        Comprobar(inc.Usar("router"), "Internet: usar el router lo reinicia");
+        await Esperar(() => e.Inc.GetValueOrDefault("internet") == 2, m);
+        await CerrarDialogos(m);
+        Comprobar(e.Inc.GetValueOrDefault("internet") == 2 && !Incidentes.SinInternet && e.Bonos.GetValueOrDefault("internet") == 15, "Internet: vuelve y da +15");
+
+        // servidor
+        inc.EmpezarServidor();
+        await CerrarDialogos(m);
+        Comprobar(inc.Usar("pc"), "Servidor caído: la PC espera a que se arregle");
+        await CerrarDialogos(m);
+        Comprobar(inc.Usar("servidor"), "Servidor caído: se reinicia desde el rack");
+        await Esperar(() => e.Inc.GetValueOrDefault("servidor") == 2, m);
+        await CerrarDialogos(m);
+        Comprobar(e.Bonos.GetValueOrDefault("servidor") == 15 && !inc.Usar("pc"), "Servidor: vuelve, da +15 y la PC se puede usar");
+        await CerrarDialogos(m);
+
+        // corte de luz
+        var techo0 = m.Oficina.LucesTecho[0].LightEnergy;
+        inc.EmpezarApagon();
+        await Esperar(() => m.Dialogo.Abierto, m, 200);
+        await Cuadros(30);
+        Comprobar(m.Oficina.LucesTecho[0].LightEnergy < techo0 * 0.3f && m.Oficina.LucesEmergencia.Any(l => l.LightEnergy > 0), "Corte de luz: se apagan las luces y prenden las de emergencia");
+        await Esperar(() => e.Inc.GetValueOrDefault("luz") == 2, m);
+        await Cuadros(60);
+        Comprobar(e.Bonos.GetValueOrDefault("luz") == 10 && m.Oficina.LucesTecho[0].LightEnergy > techo0 * 0.8f, "Corte de luz: vuelve con el grupo electrógeno y da +10");
+
+        // sismo: me agacho junto a la columna con letrero de zona segura
+        await CerrarDialogos(m);
+        var col = Oficina.Columnas[0];
+        m.Yo.Teletransportar(new Vector3(col.X + 0.9f, 0, col.Y), new Vector2(-1, 0), 0);
+        inc.EmpezarSismo();
+        Comprobar(inc.FaseSismo == 1 && m.Guia == "zona", "Sismo: empieza y guía a la zona segura");
+        m.Yo.Agachado = true;
+        await Cuadros(20);
+        Comprobar(m.Yo.Temblor > 0, "Sismo: la cámara tiembla");
+        Comprobar(inc.Usar("pc"), "Sismo: primero la seguridad (no se puede usar la PC)");
+        await Esperar(() => inc.FaseSismo == 2, m);
+        Comprobar(inc.FaseSismo == 2 && m.Guia == "salida", "Sismo: termina y pide evacuar");
+        await CerrarDialogos(m);
+        var s = Oficina.Lugares["salida"];
+        m.Yo.Teletransportar(new Vector3(s.Mira.X, 0, s.Mira.Y - 0.5f), new Vector2(0, 1), 0);
+        await Esperar(() => e.Inc.GetValueOrDefault("sismo") == 2, m);
+        await CerrarDialogos(m);
+        Comprobar(e.Bonos.GetValueOrDefault("sismo") == 25, $"Sismo: protegerse y evacuar da +25 ({e.Bonos.GetValueOrDefault("sismo")})");
+        Comprobar(e.Total() == antes + 65, $"Incidentes: solo suman puntos ({antes} → {e.Total()})");
+        Comprobar(m.Yo.Temblor == 0 && m.Guia is null, "Incidentes: todo vuelve a la normalidad");
     }
 }

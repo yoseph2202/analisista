@@ -38,7 +38,7 @@ public partial class Escritorio : CanvasLayer
     PanelContainer _aviso = null!;
     RichTextLabel _avisoTxt = null!;
     VBoxContainer _salida = null!;
-    Label _salidaVacia = null!, _estadoLinea = null!, _estadoPy = null!, _trayPy = null!, _trayYo = null!, _reloj = null!, _titEditor = null!;
+    Label _salidaVacia = null!, _estadoLinea = null!, _estadoPy = null!, _trayPy = null!, _trayRed = null!, _trayYo = null!, _reloj = null!, _titEditor = null!;
     // correo y datos
     Label _tTitulo = null!, _tCliente = null!, _tDatos = null!, _tFuente = null!, _tNum = null!;
     RichTextLabel _tTexto = null!;
@@ -916,7 +916,8 @@ public partial class Escritorio : CanvasLayer
         _trayYo = Tema.Etiqueta("", 13, null, Tema.CodigoTinta);
         _trayPy = Tema.Etiqueta("", 13, null, Tema.CodigoTinta);
         _reloj = Tema.Etiqueta("", 14, Tema.SemiBold, Tema.CodigoTinta);
-        foreach (var l in new[] { Tema.Etiqueta("Conectado", 13, null, Tema.CodigoTinta), _trayYo, _trayPy, _reloj })
+        _trayRed = Tema.Etiqueta("Conectado", 13, null, Tema.CodigoTinta);
+        foreach (var l in new[] { _trayRed, _trayYo, _trayPy, _reloj })
         {
             l.AutowrapMode = TextServer.AutowrapMode.Off;
             l.VerticalAlignment = VerticalAlignment.Center;
@@ -949,6 +950,9 @@ public partial class Escritorio : CanvasLayer
     {
         var e = Juego.I.E;
         _trayYo.Text = $"{Juego.I.Cargo} · {e.Total()} pts";
+        // Fase 4: durante la caída de internet la bandeja lo dice (Python funciona igual: es local)
+        _trayRed.Text = Game.Incidentes.SinInternet ? "Sin conexión" : "Conectado";
+        _trayRed.AddThemeColorOverride("font_color", Game.Incidentes.SinInternet ? Color.FromHtml("#ffb454") : Tema.CodigoTinta);
     }
 
     void PintarPython()

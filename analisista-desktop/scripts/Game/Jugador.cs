@@ -19,6 +19,7 @@ public partial class Jugador : CharacterBody3D
     [Export] public float AlturaAgachado = 0.95f;
 
     [Signal] public delegate void UsarEventHandler(string clave);
+    [Signal] public delegate void PasoEventHandler();
     [Signal] public delegate void ApuntaCambioEventHandler(string clave);
 
     public Camera3D Camara { get; private set; } = null!;
@@ -87,7 +88,12 @@ public partial class Jugador : CharacterBody3D
         Velocity = v;
         MoveAndSlide();
         _moviendo = horiz.Length() > 0.3f;
-        if (_moviendo) _paso += dt * horiz.Length() * 3.1f;
+        if (_moviendo)
+        {
+            var antes = Mathf.FloorToInt(_paso / Mathf.Pi);
+            _paso += dt * horiz.Length() * 3.1f;
+            if (Mathf.FloorToInt(_paso / Mathf.Pi) != antes && IsOnFloor()) EmitSignal(SignalName.Paso);
+        }
 
         // agacharse: la cápsula se achica para no atravesar nada
         var cap = (CapsuleShape3D)_colision.Shape;

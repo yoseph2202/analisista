@@ -112,9 +112,35 @@ public partial class Hud : CanvasLayer
         _toast.AddChild(tv);
         raiz.AddChild(_toast);
 
+        // aviso de incidente (debajo del objetivo): se queda hasta que se resuelve
+        _aviso = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _aviso.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+        _aviso.GrowHorizontal = Control.GrowDirection.Both;
+        _aviso.OffsetTop = 122;
+        var av = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
+        _avisoTit = Tema.Etiqueta("", 19, Tema.Bold, Colors.White);
+        _avisoTxt = Tema.Etiqueta("", 15, null, Colors.White);
+        _avisoTxt.CustomMinimumSize = new Vector2(560, 0);
+        av.AddChild(_avisoTit); av.AddChild(_avisoTxt);
+        _aviso.AddChild(av);
+        _aviso.Resized += () => { _aviso.OffsetLeft = -_aviso.Size.X / 2; _aviso.OffsetRight = _aviso.Size.X / 2; };
+        raiz.AddChild(_aviso);
+
         _fundido = new ColorRect { Color = new Color(Tema.Tinta, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
         _fundido.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         raiz.AddChild(_fundido);
+        _fundidoTexto = new CenterContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _fundidoTexto.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        var fv = new VBoxContainer { CustomMinimumSize = new Vector2(720, 0) };
+        fv.AddThemeConstantOverride("separation", 14);
+        _fundidoTit = Tema.Etiqueta("", 34, Tema.Bold, Colors.White);
+        _fundidoTit.HorizontalAlignment = HorizontalAlignment.Center;
+        _fundidoTxt = Tema.Etiqueta("", 18, null, new Color(1, 1, 1, 0.9f));
+        _fundidoTxt.HorizontalAlignment = HorizontalAlignment.Center;
+        _fundidoTxt.CustomMinimumSize = new Vector2(720, 0);
+        fv.AddChild(_fundidoTit); fv.AddChild(_fundidoTxt);
+        _fundidoTexto.AddChild(fv);
+        raiz.AddChild(_fundidoTexto);
 
         Juego.I.MarcadorCambio += PintarMarcador;
         PintarMarcador();
@@ -213,6 +239,45 @@ public partial class Hud : CanvasLayer
         enMedio();
         var tw2 = CreateTween();
         tw2.TweenProperty(_fundido, "color:a", 0f, seg);
+        await ToSignal(tw2, Tween.SignalName.Finished);
+    }
+
+    PanelContainer _aviso = null!;
+    Label _avisoTit = null!, _avisoTxt = null!;
+    CenterContainer _fundidoTexto = null!;
+    Label _fundidoTit = null!, _fundidoTxt = null!;
+
+    /// <summary>Aviso de incidente. tipo: alerta (ámbar), trabajo (azul), ok (verde), sismo (rojo).</summary>
+    public void Aviso(string titulo, string texto, string tipo = "alerta")
+    {
+        var color = tipo switch
+        {
+            "ok" => Color.FromHtml("#1f8a4c"), "trabajo" => Color.FromHtml("#1b5e8c"), "sismo" => Color.FromHtml("#b3261e"), _ => Color.FromHtml("#a35d00"),
+        };
+        _aviso.AddThemeStyleboxOverride("panel", Tema.Caja(new Color(color, 0.95f), 14, null, 0, 16));
+        _avisoTit.Text = titulo;
+        _avisoTxt.Text = texto;
+        _aviso.Visible = true;
+    }
+
+    public void QuitarAviso() => _aviso.Visible = false;
+    public bool AvisoVisible => _aviso.Visible;
+    public string AvisoTitulo => _aviso.Visible ? _avisoTit.Text : "";
+
+    /// <summary>Pantalla oscura con un texto (por ejemplo, el punto de reunión después del sismo).</summary>
+    public async Task FundidoConTexto(string titulo, string texto, float segundos, Action enMedio)
+    {
+        var tw = CreateTween();
+        tw.TweenProperty(_fundido, "color:a", 1f, 0.5f);
+        await ToSignal(tw, Tween.SignalName.Finished);
+        _fundidoTit.Text = titulo;
+        _fundidoTxt.Text = texto;
+        _fundidoTexto.Visible = true;
+        enMedio();
+        await ToSignal(GetTree().CreateTimer(segundos), SceneTreeTimer.SignalName.Timeout);
+        _fundidoTexto.Visible = false;
+        var tw2 = CreateTween();
+        tw2.TweenProperty(_fundido, "color:a", 0f, 0.5f);
         await ToSignal(tw2, Tween.SignalName.Finished);
     }
 

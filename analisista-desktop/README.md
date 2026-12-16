@@ -4,8 +4,17 @@ Juego nativo en 3D para Windows. Es la migración del prototipo `analisista-3d.h
 (que sigue intacto en la raíz del repositorio). Esta carpeta es un proyecto de Godot
 independiente.
 
-Estado: **Fase 0 (auditoría y extracción) y Fase 1 (oficina nativa explorable)**.
-Ver [docs/registro-migracion.md](docs/registro-migracion.md) para lo hecho y lo pendiente.
+Estado: Fases 0 y 1 hechas; **Fase 2 (Python incluido y paquete portable de Windows)** y
+**Fase 3 (animaciones, sonido, luces)** en curso. Ver [docs/registro-migracion.md](docs/registro-migracion.md).
+
+## Jugar en Windows (paquete portable, sin instalar nada)
+
+1. Descarga `Analisista-win64.zip` (lo arma `tools/build_windows.py`, o la acción de GitHub
+   "Analisista escritorio" → artefacto `Analisista-win64`).
+2. Descomprímelo y haz doble clic en `Analisista.exe`.
+
+Trae su propio Python 3.13 con pandas, numpy y matplotlib, y su propio .NET. No necesita Godot, .NET SDK,
+Python ni internet. El progreso queda en `%APPDATA%\Analisista\partida.json`.
 
 ## Qué hay
 
@@ -26,8 +35,8 @@ Ver [docs/registro-migracion.md](docs/registro-migracion.md) para lo hecho y lo 
 
 1. **Godot 4.8 .NET** (la edición "mono"/.NET, no la normal): https://godotengine.org/download
 2. **.NET SDK 10** (Godot 4.8 exige .NET 10): https://dotnet.microsoft.com/download
-3. **Python 3.10 o más nuevo** con pandas y matplotlib (por ahora; en la Fase 2/5 el juego traerá su
-   propio Python y ya no hará falta):
+3. **Python 3.10 o más nuevo** con pandas y matplotlib, solo para desarrollar en el editor (el paquete de
+   Windows trae su propio Python, ver [docs/python-incluido.md](docs/python-incluido.md)):
    ```
    py -3 -m pip install -r python_worker/requirements.txt
    ```
@@ -68,11 +77,23 @@ Escribe `data/cases.json`, `data/csv/*.csv`, `assets/models/original-extracted/*
 `data/manifest-legacy.json` (huellas SHA-256, procedencia y licencias), y compara con `casos/` y
 `modelos/` del repositorio.
 
-## Exportar a .exe (aún sin probar en Windows)
+## Armar el paquete de Windows
 
-En Godot: *Proyecto → Exportar → Windows Desktop → Exportar proyecto*. Sale en
-`build/windows/Analisista.exe`. Requiere las plantillas de exportación de Godot 4.8 .NET.
-El instalador (Inno Setup) y el Python incluido llegan en la Fase 5.
+```
+python3 tools/build_windows.py          # Python incluido + exportación de Godot + zip
+```
+Requiere Godot 4.8 .NET con sus plantillas de exportación (4.8.stable.mono) y el .NET SDK 10. Funciona desde
+Linux o Windows. Resultado: `build/Analisista-win64/` y `build/Analisista-win64.zip`.
+GitHub Actions lo arma y lo prueba en un Windows real en cada cambio del PR.
+
+## Personajes, animación y sonido
+
+```
+# Estudio de personajes: capturas de frente, tres cuartos, pies, caras y un ciclo de caminar,
+# y medición de si los pies patinan (en --headless la medición es exacta).
+godot --path . res://scenes/Galeria.tscn -- --capturas=C:/temp/galeria
+python3 tools/generar_sonidos.py        # vuelve a sintetizar assets/audio/*.wav
+```
 
 ## Carpetas
 
