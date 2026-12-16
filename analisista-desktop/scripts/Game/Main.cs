@@ -69,6 +69,8 @@ public partial class Main : Node3D
         AddChild(Pausa);
         Inc = new Incidentes { M = this, Name = "Incidentes" };
         AddChild(Inc);
+        Rutina = new Rutinas { M = this, Quien = Personas["diego"], Name = "Rutinas" };
+        AddChild(Rutina);
         Bienvenida = new Bienvenida();
         AddChild(Bienvenida);
 
@@ -115,6 +117,7 @@ public partial class Main : Node3D
 
     public Sonidos Sonido { get; private set; } = null!;
     public Incidentes Inc { get; private set; } = null!;
+    public Rutinas Rutina { get; private set; } = null!;
 
     void CambiarModo(Modo m)
     {

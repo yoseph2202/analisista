@@ -45,6 +45,8 @@ public partial class Persona : Node3D
     Node3D _raiz = null!;          // espacio del modelo: la persona mira hacia +Z aquí
     Skeleton3D? _esq;
     float _giroBase;
+    /// <summary>Hacia dónde mira cuando no conversa (la cambia quien la hace caminar).</summary>
+    public float GiroBase { get => _giroBase; set => _giroBase = value; }
     float _fase;
     float _t;
     float _gesto;                  // 0..1, mezcla suave del gesto al hablar

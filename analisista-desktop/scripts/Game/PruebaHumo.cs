@@ -202,6 +202,7 @@ public partial class PruebaHumo : Node
 
         // 7. Fase 4: incidentes (en modo rápido)
         await ProbarIncidentes(m);
+        await ProbarRutina(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -288,5 +289,42 @@ public partial class PruebaHumo : Node
         Comprobar(e.Bonos.GetValueOrDefault("sismo") == 25, $"Sismo: protegerse y evacuar da +25 ({e.Bonos.GetValueOrDefault("sismo")})");
         Comprobar(e.Total() == antes + 65, $"Incidentes: solo suman puntos ({antes} → {e.Total()})");
         Comprobar(m.Yo.Temblor == 0 && m.Guia is null, "Incidentes: todo vuelve a la normalidad");
+    }
+
+    async Task ProbarRutina(Main m)
+    {
+        // la ruta no atraviesa muebles ni paredes (cápsula del ancho de una persona)
+        var espacio = m.Oficina.GetWorld3D().DirectSpaceState;
+        var forma = new CapsuleShape3D { Radius = 0.2f, Height = 1.2f };
+        var q = new PhysicsShapeQueryParameters3D { Shape = forma, CollideWithAreas = false };
+        var choques = new List<string>();
+        var r = Rutinas.RutaCafe;
+        for (var i = 0; i + 1 < r.Length; i++)
+            for (var t = 0f; t <= 1f; t += 0.05f)
+            {
+                var p = r[i].Lerp(r[i + 1], t);
+                q.Transform = new Transform3D(Basis.Identity, p + Vector3.Up * 0.95f);
+                foreach (var h in espacio.IntersectShape(q, 4))
+                    if (h["collider"].AsGodotObject() is StaticBody3D sb && sb.GetParent() is not Persona) choques.Add($"{sb.GetParent()?.Name}/{sb.Name} en ({p.X:0.0}, {p.Z:0.0})");
+            }
+        Comprobar(choques.Count == 0, "La ruta de Diego no choca con nada" + (choques.Count > 0 ? ": " + string.Join(", ", choques.Distinct().Take(5)) : ""));
+
+        var ru = m.Rutina;
+        var d = ru.Quien;
+        var casa = d.GlobalPosition;
+        ru.Rapido = true;
+        m.Yo.Teletransportar(new Vector3(0, 0, 5.4f), new Vector2(0, -1), 0);
+        await CerrarDialogos(m);
+        ru.SalirYa();
+        await Esperar(() => ru.Caminando, m, 100);
+        await Cuadros(20);
+        Comprobar(ru.Caminando && d.EstadoAnimacion == "caminar", $"Diego camina con la animación de caminar ({d.EstadoAnimacion})");
+        await Esperar(() => ru.EnCafe, m, 3000);
+        var cafe = Oficina.Lugares["cafe"].Mira;
+        Comprobar(ru.EnCafe && new Vector2(d.GlobalPosition.X - cafe.X, d.GlobalPosition.Z - cafe.Y).Length() < 1.6f, "Diego llega a la cafetera");
+        await Esperar(() => ru.Paseos == 1, m, 3000);
+        Comprobar(ru.Paseos == 1 && d.GlobalPosition.DistanceTo(casa) < 0.05f, "Diego vuelve a su sitio");
+        await Cuadros(60);
+        Comprobar(d.EstadoAnimacion == "de_pie", $"Diego queda de pie al volver ({d.EstadoAnimacion})");
     }
 }
