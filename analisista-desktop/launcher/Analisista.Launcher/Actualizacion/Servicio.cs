@@ -106,10 +106,13 @@ public sealed class ServicioVelopack : IServicioActualizacion
                 var inst = (ahora - previo) / (t - tPrevio);
                 velocidad = velocidad <= 0 ? inst : velocidad * 0.7 + inst * 0.3;   // suavizada
                 previo = ahora; tPrevio = t;
-                avance.Report(new Avance(ahora, total, velocidad));
+                // si un delta falla, Velopack baja el paquete completo: el total crece
+                if (ahora > total) total = Math.Max(ahora, acumulado + _info.TargetFullRelease.Size);
+                avance.Report(new Avance(Math.Min(ahora, total), total, velocidad));
             }
         };
         await _um.DownloadUpdatesAsync(_info, _ => { }, ct);
+        total = Math.Max(total, acumulado + ultimoArchivo);
         avance.Report(new Avance(total, total, velocidad));
     }
 

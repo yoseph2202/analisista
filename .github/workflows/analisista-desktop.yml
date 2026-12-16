@@ -381,12 +381,22 @@ jobs:
             $r = Get-Content "$nombre.json" -Raw | ConvertFrom-Json
             if ($r.ok -or $r.aplicando) { throw "$nombre : aceptó algo que debía rechazar" }
           }
-          Caso 'paquete-alterado' { param($d) $f = Get-ChildItem $d -Filter "*$v2*delta.nupkg" | Select-Object -First 1; $b = [IO.File]::ReadAllBytes($f.FullName); $b[$b.Length - 100] = $b[$b.Length - 100] -bxor 0xFF; [IO.File]::WriteAllBytes($f.FullName, $b) }
+          function Alterar($f) { $b = [IO.File]::ReadAllBytes($f); $b[$b.Length - 100] = $b[$b.Length - 100] -bxor 0xFF; [IO.File]::WriteAllBytes($f, $b) }
+          Caso 'paquetes-alterados' { param($d) Get-ChildItem $d -Filter "*$v2*.nupkg" | ForEach-Object { "alterado: $($_.Name)"; Alterar $_.FullName } }
           Caso 'sin-firma' { param($d) Remove-Item (Join-Path $d 'releases.estable.json.sig') }
           Caso 'lista-modificada' { param($d) $j = Join-Path $d 'releases.estable.json'; (Get-Content $j -Raw) + ' ' | Set-Content $j -NoNewline }
           Start-Sleep 10
           if (Test-Path (Join-Path $env:INST 'current\juego\novedad-prueba.txt')) { throw "se aplicó un paquete no confiable" }
           "OK: nada alterado ni sin firma llega a ejecutarse"
+          # Solo el delta alterado: se descarta y Velopack baja el paquete completo auténtico (verificado).
+          $d = Join-Path $env:RUNNER_TEMP 'delta-alterado'
+          Copy-Item build\prueba\feed $d -Recurse -Force
+          Get-ChildItem $d -Filter "*$v2*delta.nupkg" | ForEach-Object { Alterar $_.FullName }
+          Start-Process $exe -ArgumentList '--prueba-actualizacion',"--fuente=$d","--salida=$PWD\delta-alterado.json",'--descargar' -Wait | Out-Null
+          Get-Content delta-alterado.json | Write-Host
+          $r = Get-Content delta-alterado.json -Raw | ConvertFrom-Json
+          if (-not $r.ok) { throw "con el delta alterado debía usar el paquete completo auténtico" }
+          "OK: delta alterado descartado, se usó el paquete completo verificado"
       - name: El juego instalado arranca con el Python incluido
         run: |
           $j = Start-Process (Join-Path $env:INST 'current\juego\Analisista.console.exe') -ArgumentList '--headless','--quit-after','600','--','--solo-python-incluido' -NoNewWindow -PassThru -RedirectStandardOutput juego.txt -RedirectStandardError juego-err.txt

@@ -25,7 +25,8 @@ public static class Formato
         return $"{(int)x.TotalHours} h {x.Minutes:00} min";
     }
 
-    public static string Avance(Actualizacion.Avance a) =>
-        string.Format(Es, "{0:0} %  ·  {1} de {2}  ·  {3}  ·  quedan {4}",
+    public static string Avance(Actualizacion.Avance a) => a.Fraccion >= 1
+        ? string.Format(Es, "100 %  ·  {0}  ·  descarga completa", Tamano(a.Total))
+        : string.Format(Es, "{0:0} %  ·  {1} de {2}  ·  {3}  ·  quedan {4}",
             a.Fraccion * 100, Tamano(a.Bytes), Tamano(a.Total), Velocidad(a.BytesPorSegundo), Tiempo(a.Restante));
 }
