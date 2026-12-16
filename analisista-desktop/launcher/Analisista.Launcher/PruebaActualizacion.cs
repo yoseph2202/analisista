@@ -5,7 +5,7 @@ namespace Analisista.Launcher;
 
 /// <summary>
 /// Prueba automática sin ventana (GitHub Actions, Windows):
-///   Analisista.exe --prueba-actualizacion --fuente=CARPETA [--aplicar]
+///   Analisista.exe --prueba-actualizacion --fuente=CARPETA [--descargar | --aplicar]
 /// Busca en la carpeta (lista firmada), descarga (delta si puede), verifica y, con --aplicar, deja la
 /// actualización lista para aplicarse al salir. Escribe un JSON con el resultado.
 /// </summary>
@@ -23,7 +23,7 @@ public static class PruebaActualizacion
         {
             var nov = args.Contains("--volver") && aj.VersionAnterior is { } va ? await serv.BuscarVersionAnterior(va, CancellationToken.None) : await serv.Buscar(CancellationToken.None);
             r["nueva"] = nov?.Version; r["delta"] = nov?.EsDelta; r["bytes"] = nov?.BytesADescargar; r["notas"] = nov?.Notas;
-            if (nov is not null)
+            if (nov is not null && (args.Contains("--aplicar") || args.Contains("--descargar")))
             {
                 Avance? ultimo = null;
                 await serv.Descargar(new Progress<Avance>(a => ultimo = a), CancellationToken.None);

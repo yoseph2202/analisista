@@ -12,6 +12,8 @@ public static class Program
         // Velopack primero: atiende la instalación, la desinstalación y las actualizaciones (sale enseguida en esos casos).
         string? avisoMigracion = null;
         VelopackApp.Build()
+            // El launcher decide cuándo aplicar (con el botón); nada se aplica solo al abrir.
+            .SetAutoApplyOnStartup(false)
             // Al instalar: quitar el instalador anterior (Inno Setup) antes de que termine la instalación.
             .OnAfterInstallFastCallback(_ => Migracion.Migrar(Ajustes.Cargar(), TimeSpan.FromSeconds(25)))
             // Primer inicio: por si no alcanzó el tiempo durante la instalación, y para avisar al jugador.
