@@ -82,9 +82,13 @@ Fine-grained tokens → Generate new token → *Only select repositories*: `anal
 Permissions → *Contents: Read-only*. Es gratis. No la compartas.
 
 ## Publicar una actualización (Yoseph)
-Requisitos una sola vez: el secreto `ANALISISTA_FIRMA_PRIVADA` en el repositorio
-(Settings → Secrets and variables → Actions → New repository secret) con el contenido del archivo
-`privada.pem` que se entregó aparte.
+Requisitos una sola vez (la clave privada se crea en la PC de Yoseph y nunca sale de ahí):
+1. En Git Bash: `openssl ecparam -name prime256v1 -genkey -noout -out privada.pem` y
+   `openssl ec -in privada.pem -pubout`.
+2. Guardar el contenido de `privada.pem` como secreto `ANALISISTA_FIRMA_PRIVADA`
+   (Settings → Secrets and variables → Actions → New repository secret) y una copia en un lugar seguro.
+3. La clave pública va en `launcher/Analisista.Launcher/Recursos/clave-publica.pem`.
+   `build_velopack.py` se niega a firmar si la privada no corresponde a esa pública.
 
 1. Sube los cambios y espera a que "Analisista escritorio" termine en verde (incluye la prueba en Windows).
 2. Actions → **Analisista publicar** → Run workflow: canal, versión (o vacío para la de `project.godot`),

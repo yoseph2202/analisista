@@ -327,9 +327,8 @@ jobs:
           function Prueba($nombre, $extra) {
             $sal = Join-Path $PWD "$nombre.json"
             $p = Start-Process $exe -ArgumentList (@('--prueba-actualizacion',"--fuente=$feed","--salida=$sal") + $extra) -Wait -PassThru
-            $r = Get-Content $sal -Raw | ConvertFrom-Json
-            Get-Content $sal
-            return $r
+            Get-Content $sal | Write-Host
+            return (Get-Content $sal -Raw | ConvertFrom-Json)
           }
           $r = Prueba 'r1-buscar' @()
           if (-not $r.ok -or $r.version -ne $v1 -or $r.nueva -ne $v2 -or -not $r.delta) { throw "esperaba $v1 -> $v2 con delta" }
