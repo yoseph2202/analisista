@@ -26,7 +26,7 @@ public static class PruebaActualizacion
             if (nov is not null && (args.Contains("--aplicar") || args.Contains("--descargar")))
             {
                 Avance? ultimo = null;
-                await serv.Descargar(new Progress<Avance>(a => ultimo = a), CancellationToken.None);
+                await serv.Descargar(new Inmediato(a => ultimo = a), CancellationToken.None);
                 r["descargado"] = true;
                 r["avance_final"] = ultimo is null ? null : Formato.Avance(ultimo);
                 if (args.Contains("--aplicar")) { serv.AplicarAlSalir(); r["aplicando"] = true; }
@@ -39,4 +39,10 @@ public static class PruebaActualizacion
         if (Arg("--salida") is { } s) File.WriteAllText(s, json);
         return r["ok"] is true ? 0 : 1;
     }
+}
+
+/// <summary>Progreso sin colas (Progress&lt;T&gt; reporta en otro hilo y puede llegar tarde).</summary>
+sealed class Inmediato(Action<Avance> accion) : IProgress<Avance>
+{
+    public void Report(Avance value) => accion(value);
 }
