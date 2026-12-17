@@ -40,7 +40,7 @@ public partial class Rutinas : Node
         _espera = _rng.RandfRange(40, 70);
     }
 
-    bool Detenido => M.Ahora is not (Main.Modo.Oficina or Main.Modo.Computadora) || Quien.EnConversacion || M.Inc.FaseSismo != 0 || GetTree().Paused;
+    bool Detenido => M.Ahora is not (Main.Modo.Oficina or Main.Modo.Computadora or Main.Modo.Taller) || Quien.EnConversacion || M.Inc.FaseSismo != 0 || GetTree().Paused;
 
     public void SalirYa() { if (_fase == Fase.Quieto) _espera = 0; }
 

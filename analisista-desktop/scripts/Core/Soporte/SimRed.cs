@@ -154,11 +154,12 @@ public sealed class SimRed : ISimulador
         if (e.Es("router.colgado", "si")) { foreach (var k in new[] { "power", "internet", "lan1", "lan2", "lan3", "lan4" }) l[k] = "ambar"; return l; }
         l["power"] = "verde";
         l["internet"] = !e.Es("cable.wan", "wan") || !e.Es("cable.wan.estado", "ok") ? "apagado" : e.Es("modem.enlace", "ok") ? "verde" : "rojo";
-        // LAN1 va al switch; si el cable del proveedor está en un puerto LAN, ese puerto se enciende
+        // LAN1 va al switch (LAN2 si el cable del proveedor ocupa LAN1); el puerto con el cable del proveedor se enciende
+        var uplink = e["cable.wan"] == "lan1" ? 2 : 1;
         for (var i = 1; i <= 4; i++)
         {
             var k = "lan" + i;
-            l[k] = i == 1 && e.Es("switch.encendido", "si") ? "parpadeo" : e["cable.wan"] == k && e.Es("cable.wan.estado", "ok") ? "verde" : "apagado";
+            l[k] = i == uplink && e.Es("switch.encendido", "si") ? "parpadeo" : e["cable.wan"] == k && e.Es("cable.wan.estado", "ok") ? "verde" : "apagado";
         }
         return l;
     }

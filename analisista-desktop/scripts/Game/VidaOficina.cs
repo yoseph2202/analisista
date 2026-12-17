@@ -54,7 +54,7 @@ public partial class VidaOficina : Node
         _espera = Rapido ? 0.5f : _rng.RandfRange(8, 20);
     }
 
-    bool Detenido => M.Ahora is not (Main.Modo.Oficina or Main.Modo.Computadora) || Quien.EnConversacion || M.Inc.FaseSismo != 0 || GetTree().Paused;
+    bool Detenido => M.Ahora is not (Main.Modo.Oficina or Main.Modo.Computadora or Main.Modo.Taller) || Quien.EnConversacion || M.Inc.FaseSismo != 0 || GetTree().Paused;
 
     public void SalirYa() { if (!_yendo) _espera = 0; }
 

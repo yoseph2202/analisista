@@ -21,11 +21,14 @@ public partial class Main : Node3D
     public Bienvenida Bienvenida { get; private set; } = null!;
     public readonly Dictionary<string, Persona> Personas = new();
 
-    public enum Modo { Oficina, Conversando, Sentandose, Computadora, Pausa, Personaje }
+    public enum Modo { Oficina, Conversando, Sentandose, Computadora, Pausa, Personaje, Taller }
     public Modo Ahora { get; private set; } = Modo.Personaje;
     /// <summary>Objetivo especial de un incidente (Fase 4). Si es null, se usa el del caso.</summary>
     public string? ObjetivoExtra;
     public string? Guia;
+    /// <summary>Fase 7: equipo del ticket hacia el que apunta la flecha (si no hay otra guía).</summary>
+    public string? GuiaTicket;
+    public MesaAyuda Mesa { get; private set; } = null!;
 
     double _tReloj;
 
@@ -77,6 +80,15 @@ public partial class Main : Node3D
         AddChild(Rutina);
         ArmarVidas();
         Yo.AddToGroup("caminantes");
+        Mesa = new MesaAyuda { M = this, Name = "MesaAyuda" };
+        AddChild(Mesa);
+        Pc.HD.IrAlEquipo += lugar => { GuiaTicket = lugar; VolverDeLaComputadora(); };
+        Pc.HD.Cambio += Mesa.PintarTablero;
+        Taller = new UI.Taller { Name = "Taller" };
+        AddChild(Taller);
+        Taller.Salir += () => { CambiarModo(Modo.Oficina); ActualizarObjetivo(); };
+        Taller.Cambio += () => { Mesa.PintarTablero(); Mesa.PintarEquipos(); ActualizarObjetivo(); };
+        Mesa.Cambio += () => { Mesa.PintarEquipos(); if (Pc.Abierto) Pc.HD.Pintar(); if (Taller.Abierto) Taller.Pintar(); ActualizarObjetivo(); };
         Bienvenida = new Bienvenida();
         AddChild(Bienvenida);
 
@@ -95,6 +107,8 @@ public partial class Main : Node3D
         AplicarAjustes();
         Oficina.PintarPizarra(Juego.I.Casos, Juego.I.E);
         Oficina.ActualizarReloj();
+        Mesa.PintarTablero();
+        Mesa.PintarEquipos();
         _ = Juego.I.Python.Iniciar();   // Python se prepara en segundo plano mientras caminas
 
         if (Juego.I.E.Jugador is null) AbrirPersonaje();
@@ -211,7 +225,18 @@ public partial class Main : Node3D
         Inc.AlEntrar();
     }
 
-    public void ActualizarObjetivo() => Hud.Objetivo(Conversaciones.Objetivo(Juego.I.E, Juego.I.Casos, ObjetivoExtra));
+    public void ActualizarObjetivo()
+    {
+        var t = Conversaciones.Objetivo(Juego.I.E, Juego.I.Casos, ObjetivoExtra);
+        var s = Juego.I.E.Soporte;
+        if (ObjetivoExtra is null && s is { VioIntro: true } && s.Abiertos.Any())
+            t = Juego.I.Pendiente is null || !Juego.I.E.Est(Juego.I.Pendiente.Id).Ticket
+                ? $"Atender la mesa de ayuda: {s.Abiertos.Count()} ticket(s) abierto(s)"
+                : t + $"  ·  Help Desk: {s.Abiertos.Count()} abierto(s)";
+        else if (ObjetivoExtra is null && s is not { VioIntro: true } && Juego.I.E.Est(1).Hecho)
+            t += "  ·  Patricia, de Soporte técnico, te busca";
+        Hud.Objetivo(t);
+    }
 
     public void Decir(IEnumerable<Linea> lineas, string? conQuien, System.Action? fin)
     {
@@ -230,6 +255,7 @@ public partial class Main : Node3D
     {
         if (Ahora != Modo.Oficina) return;
         if (Inc.Usar(clave)) return;
+        if (UsarSoporte(clave)) return;
         var conv = Conversaciones.Interactuar(clave, Juego.I.E, Juego.I.Casos);
         if (conv is null) return;
         if (conv.AlTerminar == Conversacion.Accion.AbrirComputadora && conv.Lineas.Count == 0) { SentarseEnPc(conv.CasoId); return; }
@@ -249,15 +275,70 @@ public partial class Main : Node3D
         });
     }
 
+    /// <summary>Fase 7: Patricia, los equipos con ticket y la computadora para el Help Desk.</summary>
+    bool UsarSoporte(string clave)
+    {
+        var n = Juego.I.NombreJugador;
+        if (clave == "patricia" && !Mesa.Activa)
+        {
+            Decir(new[]
+            {
+                new Linea("patricia", $"¡Hola, {n}! Soy Patricia, jefa de soporte técnico. Desde hoy también nos vas a ayudar en la mesa de ayuda."),
+                new Linea("patricia", "Los tickets llegan a la app Help Desk de tu computadora y a este tablero. Cada uno dice quién lo pide, qué equipo falla y dónde está."),
+                new Linea("patricia", "Ve al equipo, revisa con calma y repara. Un ticket se cierra solo si el equipo de verdad funciona."),
+                new Linea("patricia", "Empiezas en modo aprendizaje: sin plazos, y si al cerrar algo todavía falla, te explico qué. Lo puedes cambiar en el Help Desk."),
+                new Linea("patricia", "Y ya llegó el primero: la impresora de aquí, al fondo, no imprime. ¡Anda a verla!"),
+            }, "patricia", () =>
+            {
+                var t = Mesa.Empezar();
+                if (t is not null) { GuiaTicket = t.Lugar; Hud.Notificar($"Nuevo ticket {t.Id}", $"{t.Solicitante}: {t.Sintomas}"); }
+                ActualizarObjetivo();
+            });
+            return true;
+        }
+        if (clave == "patricia")
+        {
+            var s = MesaAyuda.Datos;
+            var abiertos = s.Abiertos.Count();
+            Decir(new[] { new Linea("patricia", abiertos == 0 ? $"Todo tranquilo por ahora, {n}. Cuando llegue un ticket te aviso." : $"Tienes {abiertos} ticket(s) abierto(s). Empieza por el de mayor prioridad y, antes de cerrar, comprueba que funcione.") }, "patricia", null);
+            return true;
+        }
+        if (Mesa.Activa && Talleres.Contains(clave))
+        {
+            var lugar = clave == "modem_isp" ? "rack_red" : clave;
+            var t = Mesa.TicketEn(lugar);
+            if (t is not null) { AbrirTaller(t); return true; }
+        }
+        if (clave == "pc" && Mesa.Activa && MesaAyuda.Datos.Abiertos.Any())
+        {
+            var c = Juego.I.Pendiente;
+            if (c is not null && !Juego.I.E.Est(c.Id).Ticket) { SentarseEnPc(Juego.I.E.Actual, helpDesk: true); return true; }
+        }
+        return false;
+    }
+
+    static readonly HashSet<string> Talleres = new() { "rack_red", "modem_isp", "impresora_datos", "impresora_soporte", "banco_pc" };
+
+    /// <summary>Abre el minijuego del equipo del ticket (router, impresora o computadora).</summary>
+    public void AbrirTaller(Core.Soporte.Ticket t)
+    {
+        if (GuiaTicket == t.Lugar) GuiaTicket = null;
+        Taller.Abrir(t);
+        CambiarModo(Modo.Taller);
+    }
+
+    public UI.Taller Taller { get; private set; } = null!;
+
+
     /// <summary>Me siento: la cámara va hasta el monitor y aparece el escritorio nativo.</summary>
-    public void SentarseEnPc(int casoId)
+    public void SentarseEnPc(int casoId, bool helpDesk = false)
     {
         CambiarModo(Modo.Sentandose);
         Hud.MostrarMira(false);
         Hud.Flecha(false);
         Yo.IrConCamara(Oficina.CamaraPc, Oficina.MiraPc, 0.9f, async () =>
         {
-            await Hud.Fundido(() => { Ahora = Modo.Computadora; Pc.Mostrar(casoId); }, 0.25f);
+            await Hud.Fundido(() => { Ahora = Modo.Computadora; Pc.Mostrar(casoId); if (helpDesk || (MesaAyuda.Datos.Abiertos.Any() && Mesa.Activa)) Pc.AbrirApp("helpdesk"); }, 0.25f);
         });
     }
 
@@ -297,7 +378,7 @@ public partial class Main : Node3D
     {
         if (Ahora != Modo.Oficina || Hud.EntrarVisible) { Hud.Flecha(false); return; }
         var c = Juego.I.Pendiente;
-        var k = Guia ?? (c is null ? null : Juego.I.E.Est(c.Id).Ticket ? "pc" : "carla");
+        var k = Guia ?? GuiaTicket ?? (c is null ? null : Juego.I.E.Est(c.Id).Ticket ? "pc" : "carla");
         if (k is null || !Oficina.Lugares.TryGetValue(k, out var l)) { Hud.Flecha(false); return; }
         var p = Yo.GlobalPosition;
         float dx = l.Mira.X - p.X, dz = l.Mira.Y - p.Z, d = Mathf.Sqrt(dx * dx + dz * dz);

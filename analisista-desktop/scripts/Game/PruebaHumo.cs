@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Analisista.Core.Soporte;
 using Godot;
 
 namespace Analisista.Game;
@@ -78,7 +79,8 @@ public partial class PruebaHumo : Node
         m.Hud.MostrarEntrar(false);
         m.Yo.Activo = true;
         await Captura("01_entrada");
-        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); return; }   // atajo para revisar la Fase 7.1
+        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarSoporte(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
 
         // 2. colisiones: caminar 3 s contra el ventanal norte
         m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
@@ -218,6 +220,7 @@ public partial class PruebaHumo : Node
         await ProbarIncidentes(m);
         await ProbarRutina(m);
         await ProbarEdificio(m);
+        await ProbarSoporte(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -427,5 +430,103 @@ public partial class PruebaHumo : Node
         Comprobar(marco.Llegadas >= 4 && new Vector2(pm.X - cafe.X, pm.Z - cafe.Z).Length() < 0.6f && pm.Z < Oficina.FO,
             $"Marco cruza el pasillo y la puerta hasta la cafetera de Análisis de datos ({pm.X:0.0}, {pm.Z:0.0})");
         marco.Activa = false;
+    }
+
+    /// <summary>Fase 7.2-7.4: Patricia presenta la mesa de ayuda, llegan tickets y se resuelven en los tres talleres.</summary>
+    async Task ProbarSoporte(Main m)
+    {
+        GD.Print("Fase 7.2-7.4: mesa de ayuda y talleres");
+        Comprobar(!m.Mesa.Activa && m.Oficina.TableroTickets!.Text.Contains("Patricia"), "Antes de hablar con Patricia, el tablero invita a hacerlo");
+        var l = Oficina.Lugares["patricia"];
+        m.Yo.Teletransportar(l.Pos, l.Mira, -0.15f);
+        await Fisica(8);
+        await Cuadros(4);
+        Input.ActionPress(Entradas.Usar);
+        m.Yo._UnhandledInput(new InputEventAction { Action = Entradas.Usar, Pressed = true });
+        Input.ActionRelease(Entradas.Usar);
+        await Cuadros(20);
+        Comprobar(m.Dialogo.Abierto, "Patricia presenta la mesa de ayuda");
+        await CerrarDialogos(m);
+        var s = MesaAyuda.Datos;
+        var t1 = m.Mesa.TicketEn("impresora_soporte");
+        Comprobar(m.Mesa.Activa && t1 is not null && t1.Fallas.SequenceEqual(new[] { "imp_sin_papel" }), $"Llega el primer ticket: la impresora de soporte sin papel ({t1?.Id})");
+        Comprobar(m.GuiaTicket == "impresora_soporte", "La flecha guía hasta la impresora del ticket");
+        Comprobar(m.Oficina.TableroTickets!.Text.Contains(t1?.Id ?? "?"), "El tablero de la oficina muestra el ticket");
+        m.Pc.HD.Pintar();
+
+        // taller de la impresora: se usa de verdad, haciendo clic en las piezas dibujadas
+        l = Oficina.Lugares["impresora_soporte"];
+        m.Yo.Teletransportar(l.Pos, l.Mira, -0.55f);
+        await Fisica(8);
+        await Cuadros(4);
+        Comprobar(m.Yo.Apuntado == "impresora_soporte", $"Puedo usar la impresora de soporte (apunta: '{m.Yo.Apuntado}')");
+        Input.ActionPress(Entradas.Usar);
+        m.Yo._UnhandledInput(new InputEventAction { Action = Entradas.Usar, Pressed = true });
+        Input.ActionRelease(Entradas.Usar);
+        await Cuadros(6);
+        Comprobar(m.Ahora == Main.Modo.Taller && m.Taller.Vista is UI.VistaImpresora, "Al usar la impresora se abre su taller");
+        Comprobar(m.GuiaTicket is null, "Al llegar al equipo se apaga la flecha");
+        await Captura("16_taller_impresora");
+        if (m.Taller.Vista is null) m.AbrirTaller(t1!);
+        await Cuadros(3);
+        var v = m.Taller.Vista!;
+        Comprobar(v.UsarZona("Bandeja de papel"), "Se saca la bandeja de papel haciendo clic");
+        await Cuadros(3);
+        Comprobar(v.UsarZona("Bandeja de papel (abierta)", 0), "Se carga papel");
+        await Cuadros(3);
+        v.UsarZona("Bandeja de papel (abierta)", 1);
+        await Cuadros(3);
+        await Captura("17_impresora_reparada");
+        m.Taller.CerrarTicket();
+        Comprobar(t1!.Cerrado && s.Xp.GetValueOrDefault("impresoras") > 0, $"El ticket se cierra porque la impresora funciona (+{t1.GanadoXp} XP)");
+        m.Taller.Cerrar();
+        await Cuadros(4);
+        Comprobar(m.Ahora == Main.Modo.Oficina, "Desde el taller se vuelve a la oficina");
+
+        // taller de red: el cable del proveedor está en un puerto LAN
+        var t2 = Jornada.NuevoTicket(s, MesaAyuda.Motor, new OpcionesTicket { Fallas = new() { "red_wan_puerto" }, Lugar = "rack_red" });
+        Comprobar(t2 is not null, "Se genera un ticket de red");
+        m.AbrirTaller(t2!);
+        await Cuadros(4);
+        v = m.Taller.Vista!;
+        Comprobar(v is UI.VistaRed, "Se abre el taller del rack de red");
+        await Captura("18_taller_red");
+        Comprobar(!MesaAyuda.Motor.Verificar(t2!).Funciona, "Antes de tocar nada, la red falla");
+        Comprobar(v.Arrastrar("Conector del cable del proveedor (arrástralo a un puerto)", "wan"), "Se arrastra el cable del proveedor al puerto WAN");
+        await Cuadros(3);
+        Comprobar(MesaAyuda.Motor.Verificar(t2!).Funciona, "Con el cable en WAN, la PC vuelve a tener internet");
+        m.Taller.CerrarTicket();
+        Comprobar(t2!.Cerrado, "El ticket de red se cierra");
+        m.Taller.Cerrar();
+        await Cuadros(3);
+
+        // taller de la computadora: una memoria floja (con desenchufe, tapa y POST)
+        var t3 = Jornada.NuevoTicket(s, MesaAyuda.Motor, new OpcionesTicket { Fallas = new() { "pc_ram_mitad" }, Lugar = "banco_pc" });
+        m.AbrirTaller(t3!);
+        await Cuadros(4);
+        v = m.Taller.Vista!;
+        Comprobar(v is UI.VistaPc, "Se abre el taller del banco de pruebas");
+        foreach (var (zona, op) in new[] { ("Botón de encendido", 0), ("Cable de corriente", 0), ("Tapa lateral", 0), ("Memoria del slot 2", 0), ("Tapa lateral (quitada)", 0), ("Cable de corriente (suelto)", 0), ("Botón de encendido", 0) })
+        {
+            Comprobar(v.UsarZona(zona, op), $"Computadora: «{zona}»");
+            await Cuadros(3);
+            if (zona == "Memoria del slot 2") await Captura("19_taller_pc");
+        }
+        Comprobar(MesaAyuda.Motor.Verificar(t3!).Funciona && t3!.Historial.All(h => h.Tipo != "advertencia"), "La memoria quedó bien puesta, sin trabajar con la corriente puesta");
+        m.Taller.CerrarTicket();
+        Comprobar(t3!.Cerrado, "El ticket de la computadora se cierra");
+        m.Taller.Cerrar();
+        await Cuadros(3);
+
+        // la jornada avanza y llegan tickets solos (reloj acelerado)
+        var antes = s.Tickets.Count;
+        var escala = m.Mesa.Escala;
+        m.Mesa.Escala = 90;
+        await Esperar(() => s.Tickets.Count > antes, m, 900);
+        m.Mesa.Escala = escala;
+        Comprobar(s.Tickets.Count > antes, $"Durante la jornada llegan tickets nuevos ({s.Tickets.Count - antes} nuevos, son las {Jornada.Hora(s.Minuto)})");
+        Juego.I.Guardar();
+        var e2 = Core.Estado.DesdeJson(Juego.LeerTexto("user://prueba-partida.json"));
+        Comprobar(e2.Soporte is { VioIntro: true } && e2.Soporte.Tickets.Count == s.Tickets.Count, "Los tickets se guardan en la partida");
     }
 }
