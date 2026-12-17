@@ -51,6 +51,7 @@ public sealed class ProveedorGithub : IProveedor
 {
     readonly string _repo;   // "dueño/nombre"
     readonly HttpClient _http;
+    readonly bool _tieneToken;
     Dictionary<string, (long id, long size)>? _assets;
 
     public ProveedorGithub(string repo, string? token, HttpMessageHandler? handler = null)
@@ -59,7 +60,8 @@ public sealed class ProveedorGithub : IProveedor
         _http = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = true }) { Timeout = TimeSpan.FromMinutes(30) };
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Analisista-Launcher", "1"));
         _http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
-        if (!string.IsNullOrWhiteSpace(token)) _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
+        _tieneToken = !string.IsNullOrWhiteSpace(token);
+        if (_tieneToken) _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
     }
 
     public string Descripcion => "github.com/" + _repo;
@@ -68,8 +70,12 @@ public sealed class ProveedorGithub : IProveedor
     {
         if (_assets is not null) return _assets;
         var r = await _http.GetAsync($"https://api.github.com/repos/{_repo}/releases?per_page=50", ct);
-        if (r.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Unauthorized)
-            throw new AccesoDenegadoException("GitHub no deja ver las versiones. Si el repositorio es privado, revisa tu token de lectura en Ajustes.");
+        if (r.StatusCode == HttpStatusCode.Unauthorized)
+            throw new AccesoDenegadoException("GitHub no aceptó el token (puede estar mal copiado o vencido). Crea uno nuevo y pégalo en Ajustes.");
+        if (r.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden)
+            throw new AccesoDenegadoException(_tieneToken
+                ? "El token no tiene acceso a este repositorio. Al crearlo, elige el repositorio «analisista» y el permiso Contents: Read-only."
+                : "GitHub no deja ver las versiones. Si el repositorio es privado, pega tu token de lectura en Ajustes.");
         r.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await r.Content.ReadAsStringAsync(ct));
         var d = new Dictionary<string, (long, long)>();

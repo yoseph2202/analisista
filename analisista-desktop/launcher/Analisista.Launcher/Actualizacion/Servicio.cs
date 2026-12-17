@@ -29,7 +29,9 @@ public interface IServicioActualizacion
 public sealed class ServicioVelopack : IServicioActualizacion
 {
     readonly Ajustes _aj;
-    readonly IProveedor _proveedor;
+    readonly IProveedor? _proveedorFijo;
+    // se arma en cada búsqueda: así toma al instante el token o la carpeta recién guardados en Ajustes
+    IProveedor Proveedor => _proveedorFijo ?? (_aj.CarpetaLocal is { Length: > 0 } c ? new ProveedorCarpeta(c) : new ProveedorGithub(_aj.Repo, _aj.Token));
     readonly IVelopackLocator? _locator;
     UpdateManager? _um;
     UpdateInfo? _info;
@@ -39,14 +41,14 @@ public sealed class ServicioVelopack : IServicioActualizacion
     {
         _aj = aj;
         _locator = locator;
-        _proveedor = proveedor ?? (aj.CarpetaLocal is { Length: > 0 } c ? new ProveedorCarpeta(c) : new ProveedorGithub(aj.Repo, aj.Token));
+        _proveedorFijo = proveedor;
     }
 
     public static string CanalVelopack(string canal) => canal == "experimental" ? "experimental" : "estable";
 
     UpdateManager Crear(string? soloVersion)
     {
-        _fuente = new FuenteFirmada(_proveedor) { SoloVersion = soloVersion };
+        _fuente = new FuenteFirmada(Proveedor) { SoloVersion = soloVersion };
         var op = new UpdateOptions
         {
             ExplicitChannel = CanalVelopack(_aj.Canal),
