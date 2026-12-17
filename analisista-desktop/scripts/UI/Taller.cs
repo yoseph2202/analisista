@@ -36,6 +36,8 @@ public partial class Taller : CanvasLayer
     VBoxContainer _herr = null!, _acciones = null!, _bitacora = null!, _pistas = null!;
     LineEdit _diag = null!;
     Button _cerrar = null!;
+    PanelContainer _guia = null!;
+    VBoxContainer _guiaPasos = null!;
     readonly Dictionary<string, int> _pistasVistas = new();
 
     public bool Abierto => _raiz.Visible;
@@ -79,6 +81,9 @@ public partial class Taller : CanvasLayer
         _cerrar = Tema.Primario("Cerrar ticket");
         _cerrar.Pressed += CerrarTicket;
         fila.AddChild(_cerrar);
+        var ayuda = new Button { Text = "¿Cómo se usa?" };
+        ayuda.Pressed += () => MostrarGuia(true);
+        fila.AddChild(ayuda);
         var volver = new Button { Text = "Volver a la oficina (Esc)" };
         volver.Pressed += () => Cerrar();
         fila.AddChild(volver);
@@ -102,6 +107,15 @@ public partial class Taller : CanvasLayer
         _tabs.AddThemeFontSizeOverride("font_size", 14);
         _tabs.AddThemeStyleboxOverride("panel", Tema.Caja(Colors.White, 0, Tema.Linea, 1, 0));
         cuerpo.AddChild(_tabs);
+        // guía de primera vez (encima del equipo)
+        var centro = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _guia = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(460, 0) };
+        _guia.AddThemeStyleboxOverride("panel", Tema.Caja(Colors.White, 14, Tema.Acento, 3, 22));
+        _guiaPasos = new VBoxContainer();
+        _guiaPasos.AddThemeConstantOverride("separation", 10);
+        _guia.AddChild(_guiaPasos);
+        centro.AddChild(_guia);
+        _vistaHueco.AddChild(centro);
         _herr = Pestana("Herramientas");
         _acciones = Pestana("Todas las acciones");
         _bitacora = Pestana("Diagnóstico y bitácora");
@@ -134,12 +148,14 @@ public partial class Taller : CanvasLayer
         };
         _vista.Taller = this;
         _vistaHueco.AddChild(_vista);
+        _vistaHueco.MoveChild(_vista, 0);
         _raiz.Visible = true;
         _tabs.CurrentTab = 0;
         if (t.Estado is EstadoTicket.Nuevo or EstadoTicket.Reabierto) { t.Cambiar(EstadoTicket.Asignado, S.Dia, S.Minuto, t.Estado == EstadoTicket.Nuevo ? "lo tomaste tú" : "lo retomaste"); Guardar(); }
         if (t.Estado == EstadoTicket.Asignado) { t.Cambiar(EstadoTicket.EnDiagnostico, S.Dia, S.Minuto, "llegaste al equipo"); Guardar(); }
         Mensaje(Bienvenida(t), false);
         Pintar();
+        MostrarGuia(!S.GuiasVistas.Contains(t.Equipo));
     }
 
     static string Bienvenida(Ticket t) => t.Equipo switch
@@ -148,6 +164,51 @@ public partial class Taller : CanvasLayer
         "impresora" => "Estás frente a la impresora. Mira la pantallita y las luces, abre puertas y bandejas, y prueba imprimir desde la PC de quien reportó.",
         _ => "La computadora está en el banco de pruebas. Desenchúfala antes de abrir la tapa, enciéndela para ver qué pasa y usa las herramientas del banco.",
     };
+
+    public bool GuiaVisible => _guia.Visible;
+
+    /// <summary>Guía paso a paso del taller: sale sola la primera vez y luego con «¿Cómo se usa?».</summary>
+    public void MostrarGuia(bool ver)
+    {
+        _guia.Visible = ver && T is not null;
+        if (!_guia.Visible) return;
+        foreach (var n in _guiaPasos.GetChildren()) { _guiaPasos.RemoveChild(n); n.QueueFree(); }
+        var (titulo, pasos) = T!.Equipo switch
+        {
+            "red" => ("Cómo revisar una red", new[]
+            {
+                "Mira las luces: ONT del proveedor (LOS rojo = falla de la fibra), router (NET apagado = sin internet) y el puerto del switch de la PC.",
+                "En «Herramientas», usa la terminal de la PC: ipconfig /all, luego ping al router, ping 8.8.8.8 y nslookup google.com. Donde se corta, ahí está el problema.",
+                "Revisa cada tramo: cable del proveedor (arrástralo al puerto correcto), router, switch, cable de la PC y su configuración de IP.",
+                "Si la avería es del proveedor, llámalo: el ticket queda «Escalado» hasta que lo resuelvan.",
+            }),
+            "impresora" => ("Cómo revisar una impresora", new[]
+            {
+                "Lee la pantallita y las luces: casi siempre dicen qué pasa (papel, tóner, atasco, puerta abierta).",
+                "Haz clic en las piezas para abrir la puerta, sacar la bandeja, el tóner o ver la parte de atrás.",
+                "Imprime la página de configuración desde el panel: si sale bien, la impresora está sana y el problema está en la PC o en la red.",
+                "Luego imprime desde la PC de quien reportó y revisa la cola, el servicio, el controlador y el puerto.",
+            }),
+            _ => ("Cómo revisar una computadora", new[]
+            {
+                "Primero enciéndela y observa: luces, ventiladores, pitidos y lo que dice el monitor.",
+                "Antes de tocar piezas, desenchúfala (cable de corriente, atrás). Luego quita la tapa lateral.",
+                "Gira la torre con el botón derecho y haz clic en cada pieza: memorias, disipador, disco, pila, fuente.",
+                "Usa las herramientas del banco (fuente, memoria, S.M.A.R.T., temperatura) y entra a la BIOS si da imagen.",
+            }),
+        };
+        _guiaPasos.AddChild(Tema.Etiqueta(titulo, 20, Tema.Bold));
+        for (var i = 0; i < pasos.Length; i++) _guiaPasos.AddChild(Tema.Parrafo($"{i + 1}. {pasos[i]}", 15, null, null, 420));
+        _guiaPasos.AddChild(Tema.Parrafo("Cuando creas que está arreglado, usa «Probar si funciona» y después «Cerrar ticket».", 14, null, Tema.Suave, 420));
+        var ok = Tema.Primario("Entendido");
+        var equipo = T.Equipo;
+        ok.Pressed += () =>
+        {
+            _guia.Visible = false;
+            if (!S.GuiasVistas.Contains(equipo)) { S.GuiasVistas.Add(equipo); Guardar(); }
+        };
+        _guiaPasos.AddChild(ok);
+    }
 
     public void Cerrar()
     {

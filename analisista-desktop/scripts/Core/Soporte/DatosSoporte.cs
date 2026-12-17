@@ -52,6 +52,8 @@ public sealed class DatosSoporte
     [JsonPropertyName("puntos")] public int Puntos { get; set; }
     [JsonPropertyName("evaluaciones")] public List<Evaluacion> Evaluaciones { get; set; } = new();
     [JsonPropertyName("vio_intro")] public bool VioIntro { get; set; }
+    /// <summary>Talleres cuya guía de primera vez ya se mostró (red, impresora, pc).</summary>
+    [JsonPropertyName("guias_vistas")] public List<string> GuiasVistas { get; set; } = new();
 
     public static DatosSoporte Nuevo(Catalogo c, int semilla) => new()
     {

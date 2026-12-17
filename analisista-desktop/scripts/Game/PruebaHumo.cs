@@ -466,6 +466,7 @@ public partial class PruebaHumo : Node
         await Cuadros(6);
         Comprobar(m.Ahora == Main.Modo.Taller && m.Taller.Vista is UI.VistaImpresora, "Al usar la impresora se abre su taller");
         Comprobar(m.GuiaTicket is null, "Al llegar al equipo se apaga la flecha");
+        Comprobar(m.Taller.GuiaVisible, "La primera vez, el taller muestra la guía paso a paso");
         await Captura("16_taller_impresora");
         if (m.Taller.Vista is null) m.AbrirTaller(t1!);
         await Cuadros(3);

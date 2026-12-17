@@ -63,6 +63,11 @@ public partial class MesaAyuda : Node
     void Avisar(AvisoJornada a)
     {
         Aviso?.Invoke(a);
+        if (a.Tipo == "fin_dia" && M.Ahora == Main.Modo.Oficina && !M.Dialogo.Abierto)
+        {
+            M.Decir(new[] { new Linea("patricia", $"{Juego.I.NombreJugador}, terminó la jornada. {a.Texto}") }, null, null);
+            return;
+        }
         if (M.Pc.Abierto) M.Pc.Avisar(a.Titulo, a.Texto);
         else if (M.Ahora == Main.Modo.Oficina) M.Hud.Notificar(a.Titulo, a.Texto);
         M.Sonido.Efecto("pitido", a.Tipo is "nuevo" or "reabierto" ? -16 : -22);

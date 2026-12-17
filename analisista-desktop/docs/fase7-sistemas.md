@@ -8,7 +8,7 @@ Estado al 17/12/2026 (rama `claude/project-thread-qkkejk`, PR 2 contra `claude/p
 |---|---|---|
 | Oficinas de Soporte técnico y Servidores y redes, pasillo, almacén | `scripts/Game/OficinaAnexo.cs` | hecho |
 | Navegación de personajes (malla horneada al iniciar, Marco y Julio con agenda) | `OficinaAnexo.Navegacion`, `scripts/Game/VidaOficina.cs` | hecho |
-| Motor de incidentes por datos (equipos, fallas, síntomas, causas, acciones, recompensas) | `data/soporte/catalogo.json`, `scripts/Core/Soporte/` | hecho |
+| Motor de incidentes por datos (48 fallas: equipos, fallas, síntomas, causas, acciones, recompensas) | `data/soporte/catalogo.json`, `scripts/Core/Soporte/` | hecho |
 | Tickets con estados, historial, plazos, reaperturas, escalamiento | `Core/Soporte/Ticket.cs`, `Motor.cs` | hecho |
 | Jornada 8:00–18:00, tickets que llegan solos, repuestos, evaluación diaria, XP por especialidad, reputación por área | `Core/Soporte/Jornada.cs`, `DatosSoporte.cs`, `scripts/Game/MesaAyuda.cs` | hecho |
 | App Help Desk en la computadora del jugador | `scripts/UI/HelpDesk.cs` (ventana en `Escritorio.cs`) | hecho |
