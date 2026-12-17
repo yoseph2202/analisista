@@ -15,7 +15,7 @@ Estado al 17/12/2026 (rama `claude/project-thread-qkkejk`, PR 2 contra `claude/p
 | Taller común (probar, cerrar, bitácora, pistas, todas las acciones, almacén) | `scripts/UI/Taller.cs`, `VistaEquipo.cs` | hecho |
 | Minijuego router y red | `scripts/UI/VistaRed.cs` | hecho |
 | Minijuego impresora | `scripts/UI/VistaImpresora.cs` | hecho |
-| Minijuego computadora (banco de pruebas) | `scripts/UI/VistaPc.cs` | hecho (vista 2D; la versión 3D desmontable queda pendiente) |
+| Minijuego computadora (banco de pruebas, torre 3D desmontable que se gira) | `scripts/UI/VistaPc.cs`, `Pc3D.cs` | hecho |
 | Otros departamentos (desarrollo, ciberseguridad, gerencia, reuniones, recepción) | — | pendiente |
 
 ## Cómo se juega
