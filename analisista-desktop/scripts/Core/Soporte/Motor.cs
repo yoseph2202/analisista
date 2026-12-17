@@ -14,6 +14,8 @@ public sealed class OpcionesTicket
     public int DificultadMax = 3;
     public double ProbDoble = 0.25;     // probabilidad de dos fallas simultáneas
     public IReadOnlyCollection<string> LugaresOcupados = Array.Empty<string>();
+    /// <summary>Áreas ya conocidas por el jugador: habilitan los equipos que tienen "area" en el catálogo.</summary>
+    public IReadOnlyCollection<string> Areas = Array.Empty<string>();
     public int Dia = 1;
     public double Minuto;
     public int Numero = 1;
@@ -36,7 +38,7 @@ public sealed class MotorIncidentes
     public MotorIncidentes(Catalogo cat)
     {
         Cat = cat;
-        _sims = new ISimulador[] { new SimRed(), new SimImpresora(), new SimPc() }.ToDictionary(s => s.Tipo);
+        _sims = new ISimulador[] { new SimRed(), new SimImpresora(), new SimPc(), new SimSeguridad(), new SimCodigo() }.ToDictionary(s => s.Tipo);
         foreach (var k in cat.Equipos.Keys)
             if (!_sims.ContainsKey(k)) throw new FormatException($"No hay simulador para el equipo «{k}»");
     }
@@ -58,7 +60,8 @@ public sealed class MotorIncidentes
         T Uno<T>(IList<T> l) => l[rnd.Next(l.Count)];
 
         // 1. tipo de equipo y lugar físico libre
-        var tipos = op.Equipo is not null ? new List<string> { op.Equipo } : Cat.Equipos.Keys.OrderBy(k => k).ToList();
+        var tipos = op.Equipo is not null ? new List<string> { op.Equipo }
+            : Cat.Equipos.Where(x => x.Value.Area is null || op.Areas.Contains(x.Value.Area)).Select(x => x.Key).OrderBy(k => k).ToList();
         tipos = tipos.Where(t => LugaresDe(t).Any(l => !op.LugaresOcupados.Contains(l) || op.Lugar == l)).ToList();
         if (op.Fallas is { Count: > 0 }) tipos = new List<string> { Cat.Falla(op.Fallas[0]).Equipo };
         if (tipos.Count == 0) return null;
@@ -99,6 +102,7 @@ public sealed class MotorIncidentes
             if (delArea.Count > 0) empleados = delArea;
         }
         var quien = Uno(empleados);
+        if (tipo == "seguridad") e["usr.nombre"] = SimSeguridad.UsuarioDe(quien.Nombre);
         var severidad = elegidas.Max(f => f.Severidad) + (elegidas.Any(f => f.Alcance == "area") ? 1 : 0) + (quien.Departamento == "Gerencia" ? 1 : 0) + (elegidas.Count > 1 ? 1 : 0);
         var prioridad = severidad switch { <= 1 => "baja", 2 => "media", 3 => "alta", _ => "critica" };
         var sintomas = Uno(elegidas[0].Sintomas);
@@ -112,6 +116,8 @@ public sealed class MotorIncidentes
             {
                 "impresora" => Cat.Impresoras.FirstOrDefault(i => i.Lugar == lugar)?.Nombre ?? def.Nombre,
                 "pc" => $"{def.Nombre} {e["pc.nombre"]}",
+                "seguridad" => $"Cuenta {e["usr.nombre"]} · {e["pc.nombre"]} (consola del SOC)",
+                "codigo" => $"{SimCodigo.Archivo} (Python + SQLite)",
                 _ => $"Red de oficina · {e["pc.nombre"]}",
             },
             Ubicacion = tipo == "impresora" ? Cat.Impresoras.FirstOrDefault(i => i.Lugar == lugar)?.Ubicacion ?? "" : def.Ubicacion ?? "",
@@ -229,6 +235,8 @@ public sealed class MotorIncidentes
         ("@pc_bios", _) => "No se puede entrar a la BIOS: la computadora no llega a dar imagen.",
         ("pc.spooler", "iniciado") => "El servicio de cola de impresión está detenido.",
         ("pc.disco", "!danado") => "El disco está muerto: no se puede clonar.",
+        ("correo.estado", "bandeja") => "Ese correo ya no está en las bandejas.",
+        ("usr.cuenta", "bloqueada") => "La cuenta no está bloqueada.",
         _ => "Todavía no se puede hacer eso.",
     };
 

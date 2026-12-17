@@ -101,8 +101,8 @@ public partial class Main : Node3D
         Taller = new UI.Taller { Name = "Taller" };
         AddChild(Taller);
         Taller.Salir += () => { CambiarModo(Modo.Oficina); ActualizarObjetivo(); };
-        Taller.Cambio += () => { Mesa.PintarTablero(); Mesa.PintarEquipos(); ActualizarObjetivo(); };
-        Mesa.Cambio += () => { Mesa.PintarEquipos(); if (Pc.Abierto) Pc.HD.Pintar(); if (Taller.Abierto) Taller.Pintar(); ActualizarObjetivo(); };
+        Taller.Cambio += () => { Mesa.PintarTablero(); Mesa.PintarEquipos(); ActualizarObjetivo(); RevisarDepartamentos(); };
+        Mesa.Cambio += () => { Mesa.PintarEquipos(); if (Pc.Abierto) Pc.HD.Pintar(); if (Taller.Abierto) Taller.Pintar(); ActualizarObjetivo(); RevisarDepartamentos(); };
         Bienvenida = new Bienvenida();
         AddChild(Bienvenida);
 
@@ -121,7 +121,7 @@ public partial class Main : Node3D
         AplicarAjustes();
         Oficina.PintarPizarra(Juego.I.Casos, Juego.I.E);
         Oficina.ActualizarReloj();
-        Mesa.PintarTablero();
+        Mesa.PintarTablero(); PintarIndicadores(); PintarReunion();
         Mesa.PintarEquipos();
         _ = Juego.I.Python.Iniciar();   // Python se prepara en segundo plano mientras caminas
 
@@ -247,6 +247,10 @@ public partial class Main : Node3D
             t = Juego.I.Pendiente is null || !Juego.I.E.Est(Juego.I.Pendiente.Id).Ticket
                 ? $"Atender la mesa de ayuda: {s.Abiertos.Count()} ticket(s) abierto(s)"
                 : t + $"  ·  Help Desk: {s.Abiertos.Count()} abierto(s)";
+        if (ObjetivoExtra is null && s is { VioIntro: true } && ReunionPendiente(s))
+            t = "Ir a la reunión diaria (sala de reuniones, piso 4)  ·  " + t;
+        else if (ObjetivoExtra is null && s is { VioIntro: true } && AscensoPendiente(s))
+            t = "Elena, la gerente, quiere verte (piso 4)  ·  " + t;
         else if (ObjetivoExtra is null && s is not { VioIntro: true } && Juego.I.E.Est(1).Hecho)
             t += "  ·  Patricia, de Soporte técnico, te busca";
         Hud.Objetivo(t);
@@ -294,6 +298,7 @@ public partial class Main : Node3D
     bool UsarSoporte(string clave)
     {
         var n = Juego.I.NombreJugador;
+        if (UsarDepartamentos(clave)) return true;
         if (clave == "patricia" && !Mesa.Activa)
         {
             Decir(new[]
@@ -348,7 +353,7 @@ public partial class Main : Node3D
         if (Oficina.Piso4.Visible != en4) Oficina.Piso4.Visible = en4;
     }
 
-    static readonly HashSet<string> Talleres = new() { "rack_red", "modem_isp", "impresora_datos", "impresora_soporte", "banco_pc" };
+    static readonly HashSet<string> Talleres = new() { "rack_red", "modem_isp", "impresora_datos", "impresora_soporte", "banco_pc", "dev_puesto", "soc_consola" };
 
     /// <summary>Abre el minijuego del equipo del ticket (router, impresora o computadora).</summary>
     public void AbrirTaller(Core.Soporte.Ticket t)
@@ -410,7 +415,7 @@ public partial class Main : Node3D
     {
         if (Ahora != Modo.Oficina || Hud.EntrarVisible) { Hud.Flecha(false); return; }
         var c = Juego.I.Pendiente;
-        var k = Guia ?? GuiaTicket ?? (c is null ? null : Juego.I.E.Est(c.Id).Ticket ? "pc" : "carla");
+        var k = Guia ?? GuiaTicket ?? GuiaDepto ?? (c is null ? null : Juego.I.E.Est(c.Id).Ticket ? "pc" : "carla");
         if (k is null || !Oficina.Lugares.TryGetValue(k, out var l)) { Hud.Flecha(false); return; }
         var p = Yo.GlobalPosition;
         // si el destino está en el otro piso, la flecha lleva al ascensor
@@ -420,7 +425,8 @@ public partial class Main : Node3D
         var ang = Mathf.Atan2(-dx, -dz) - Yo.Giro;
         var nombres = new Dictionary<string, string> { ["carla"] = "Carla", ["diego"] = "Diego", ["pc"] = "Mi computadora", ["servidor"] = "Servidor", ["router"] = "Router", ["zona"] = "Zona segura", ["salida"] = "Salida",
             ["soporte"] = "Soporte técnico", ["redes"] = "Servidores y redes", ["banco_pc"] = "Banco de pruebas", ["rack_red"] = "Rack de red", ["impresora_soporte"] = "Impresora de soporte", ["impresora_datos"] = "Impresora de datos", ["patricia"] = "Patricia", ["julio"] = "Julio",
-            ["ascensor"] = "Ascensor", ["ascensor4"] = "Ascensor", ["desarrollo"] = "Desarrollo", ["ciberseguridad"] = "Ciberseguridad", ["gerencia"] = "Gerencia", ["reuniones"] = "Sala de reuniones" };
+            ["ascensor"] = "Ascensor", ["ascensor4"] = "Ascensor", ["desarrollo"] = "Desarrollo", ["ciberseguridad"] = "Ciberseguridad", ["gerencia"] = "Gerencia", ["reuniones"] = "Sala de reuniones",
+            ["reunion"] = "Reunión diaria", ["elena"] = "Elena (gerencia)", ["valeria"] = "Valeria", ["andres"] = "Andrés", ["dev_puesto"] = "Puesto de desarrollo", ["soc_consola"] = "Consola del SOC" };
         Hud.Flecha(true, -ang, $"{nombres.GetValueOrDefault(k, k)} · {d:0} m");
     }
 }

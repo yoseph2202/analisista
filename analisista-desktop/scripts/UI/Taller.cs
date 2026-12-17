@@ -144,6 +144,8 @@ public partial class Taller : CanvasLayer
         {
             "red" => new VistaRed(),
             "impresora" => new VistaImpresora(),
+            "seguridad" => new VistaSeguridad(),
+            "codigo" => new VistaCodigo(),
             _ => new VistaPc(),
         };
         _vista.Taller = this;
@@ -162,6 +164,8 @@ public partial class Taller : CanvasLayer
     {
         "red" => "Estás frente al rack de comunicaciones. Mira las luces, prueba desde la PC con la terminal y revisa cada tramo: proveedor → router → switch → PC.",
         "impresora" => "Estás frente a la impresora. Mira la pantallita y las luces, abre puertas y bandejas, y prueba imprimir desde la PC de quien reportó.",
+        "seguridad" => "Estás en la consola de turno del SOC. Investiga primero (correo, cabeceras, registro de inicios de sesión, alertas) y después actúa sobre la cuenta, el firewall o el antivirus.",
+        "codigo" => "Estás en el puesto de Desarrollo con reporte_metas.py abierto. Ejecútalo, lee el error y corrige la línea; luego corre las pruebas.",
         _ => "La computadora está en el banco de pruebas. Desenchúfala antes de abrir la tapa, enciéndela para ver qué pasa y usa las herramientas del banco.",
     };
 
@@ -171,7 +175,11 @@ public partial class Taller : CanvasLayer
     public void MostrarGuia(bool ver)
     {
         _guia.Visible = ver && T is not null;
-        if (!_guia.Visible) return;
+        if (!_guia.Visible)
+        {
+            if (T is not null && !S.GuiasVistas.Contains(T.Equipo)) { S.GuiasVistas.Add(T.Equipo); Guardar(); }
+            return;
+        }
         foreach (var n in _guiaPasos.GetChildren()) { _guiaPasos.RemoveChild(n); n.QueueFree(); }
         var (titulo, pasos) = T!.Equipo switch
         {
@@ -188,6 +196,20 @@ public partial class Taller : CanvasLayer
                 "Haz clic en las piezas para abrir la puerta, sacar la bandeja, el tóner o ver la parte de atrás.",
                 "Imprime la página de configuración desde el panel: si sale bien, la impresora está sana y el problema está en la PC o en la red.",
                 "Luego imprime desde la PC de quien reportó y revisa la cola, el servicio, el controlador y el puerto.",
+            }),
+            "seguridad" => ("Cómo atender un caso de seguridad", new[]
+            {
+                "Investiga antes de actuar: lee el correo sospechoso y sus cabeceras, el registro de inicios de sesión y las alertas.",
+                "Pregúntate qué pasó: ¿alguien entregó su contraseña? ¿Atacan desde una IP de afuera? ¿Hay un programa malicioso? ¿Una regla del firewall está mal?",
+                "Actúa con clic en cada panel: cuenta (desbloquear, contraseña, sesiones, doble verificación), firewall, antivirus. Las IP y dominios se bloquean en «Herramientas».",
+                "Cuidado: bloquear lo que no es (una IP de la oficina, el dominio de la empresa) también rompe cosas.",
+            }),
+            "codigo" => ("Cómo arreglar un programa", new[]
+            {
+                "Pulsa «Ejecutar». Si se cae, la última línea del error dice QUÉ pasó y «line N» dice DÓNDE (la línea queda en rojo).",
+                "Si no se cae pero el resultado no cuadra, pulsa «Correr pruebas»: cada prueba que falla explica qué número salió mal.",
+                "Mira los datos: a la izquierda están los CSV y las tablas de la base. Compara nombres, separadores y formatos.",
+                "Haz clic en una línea para reescribirla y vuelve a ejecutar. Repite hasta que pasen las cinco pruebas.",
             }),
             _ => ("Cómo revisar una computadora", new[]
             {

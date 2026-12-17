@@ -31,6 +31,7 @@ public static class Conversaciones
         ["valeria"] = "Hablar con Valeria", ["andres"] = "Hablar con Andrés", ["elena"] = "Hablar con la gerente",
         ["sprint"] = "Mirar el tablero del sprint", ["soc_muro"] = "Mirar el muro de monitoreo", ["firewall"] = "Mirar el firewall",
         ["indicadores"] = "Mirar los indicadores", ["reunion"] = "Mirar la pantalla de la sala",
+        ["dev_puesto"] = "Sentarme en el puesto de desarrollo", ["soc_consola"] = "Usar la consola del SOC",
     };
 
     public static readonly Dictionary<string, string> Nombres = new()
@@ -97,6 +98,8 @@ public static class Conversaciones
             case "firewall": return Conversacion.Yo("El firewall del piso: todo el tráfico de internet pasa por aquí y se filtra con reglas.");
             case "indicadores": return Conversacion.Yo("Los indicadores de la empresa: tickets por área, tiempos de respuesta y satisfacción.");
             case "reunion": return Conversacion.Yo("La pantalla de la sala de reuniones, con la agenda del día.");
+            case "dev_puesto": return Conversacion.Yo("Un puesto libre de Desarrollo, con dos monitores y el editor de código abierto.");
+            case "soc_consola": return Conversacion.Yo("La consola de turno del SOC: correo, cuentas, firewall y antivirus en una sola pantalla.");
         }
         return null;
     }

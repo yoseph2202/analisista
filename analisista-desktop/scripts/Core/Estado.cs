@@ -93,7 +93,7 @@ public sealed class Estado
         if (e.Soporte is not null)
         {
             var s = e.Soporte;
-            s.Tickets ??= new(); s.Inventario ??= new(); s.Pedidos ??= new(); s.Xp ??= new(); s.Reputacion ??= new(); s.Evaluaciones ??= new(); s.GuiasVistas ??= new();
+            s.Tickets ??= new(); s.Inventario ??= new(); s.Pedidos ??= new(); s.Xp ??= new(); s.Reputacion ??= new(); s.Evaluaciones ??= new(); s.GuiasVistas ??= new(); s.Areas ??= new();
             foreach (var t in s.Tickets) { t.Historial ??= new(); t.Esperas ??= new(); t.Fallas ??= new(); t.Dispositivo ??= new(); t.Dispositivo.V ??= new(); }
         }
         if (e.Actual < 1) e.Actual = 1;

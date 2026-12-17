@@ -12,7 +12,9 @@
   "especialidades": {
     "redes": "Redes",
     "impresoras": "Impresoras",
-    "hardware": "Hardware"
+    "hardware": "Hardware",
+    "seguridad": "Ciberseguridad",
+    "desarrollo": "Desarrollo"
   },
 
   "equipos": {
@@ -116,6 +118,92 @@
         "pc.bios.fecha": "ok",
         "pc.cable.video": "conectado"
       }
+    },
+    "seguridad": {
+      "nombre": "Consola del SOC",
+      "especialidad": "seguridad",
+      "area": "seguridad",
+      "lugar": "soc_consola",
+      "ubicacion": "Piso 4 · Ciberseguridad · consola del SOC",
+      "variantes": {
+        "usuario": [
+          "rquispe",
+          "lmamani",
+          "atorres",
+          "kramos",
+          "mflores",
+          "rbenavides"
+        ],
+        "dominio": [
+          "andesdata-pe.com",
+          "andesdata.pe-seguridad.net",
+          "soporte-andesdata.com",
+          "andes-data.co",
+          "andesdata.pe.verificar-cuenta.net"
+        ],
+        "asunto": [
+          "Su cuenta será bloqueada hoy",
+          "Acción requerida: verifique su contraseña",
+          "Aviso de seguridad: acceso inusual",
+          "Su buzón está lleno: confirme sus datos"
+        ],
+        "ip_atacante": [
+          "203.0.113.45",
+          "198.51.100.23",
+          "203.0.113.188",
+          "198.51.100.77"
+        ],
+        "host": [
+          "7",
+          "12",
+          "15",
+          "21",
+          "33"
+        ]
+      },
+      "estado": {
+        "usr.nombre": "{usuario}",
+        "usr.cuenta": "activa",
+        "usr.clave": "ok",
+        "usr.mfa": "si",
+        "usr.sesiones": "normal",
+        "correo.estado": "ninguno",
+        "correo.dominio": "",
+        "correo.asunto": "{asunto}",
+        "correo.ip": "198.51.100.9",
+        "correo.clic": "no",
+        "filtro.bloqueados": "",
+        "ataque.activo": "no",
+        "ataque.ip": "",
+        "fw.bloqueadas": "",
+        "fw.portal": "permitir",
+        "fw.rdp": "cerrado",
+        "pc.nombre": "PC-{host}",
+        "pc.ip": "192.168.10.{host}",
+        "pc.aislada": "no",
+        "pc.malware": "no",
+        "av.firmas": "al_dia",
+        "intruso.ip": "203.0.113.201"
+      }
+    },
+    "codigo": {
+      "nombre": "Script de reportes (Python + SQLite)",
+      "especialidad": "desarrollo",
+      "area": "desarrollo",
+      "lugar": "dev_puesto",
+      "ubicacion": "Piso 4 · Desarrollo · puesto libre",
+      "variantes": {},
+      "estado": {
+        "cod.l2": "import pandas as pd",
+        "cod.l4": "datos/metas_2026.csv",
+        "cod.l5": "pd.read_csv(ARCHIVO, sep=\";\")",
+        "cod.l6": "pd.to_numeric(metas[\"meta\"].str.replace(\",\", \".\"))",
+        "cod.l8": "2026-12-01",
+        "cod.l12": "ON v.cliente_id = c.id",
+        "cod.l13": "\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))",
+        "cod.l15": "region",
+        "cod.l16": "/"
+      }
     }
   },
 
@@ -174,7 +262,30 @@
     { "id": "pc_cambiar_pila", "equipo": "pc", "nombre": "Cambiar la pila de la placa (CR2032)", "requiere": { "pc.tapa": "abierta" }, "consume": "pila_cr2032", "efectos": { "pc.pila": "ok" } },
     { "id": "pc_bios_arranque", "equipo": "pc", "nombre": "BIOS: arrancar primero desde {valor}", "parametros": { "valor": ["disco", "usb", "red"] }, "requiere": { "@pc_bios": "si" }, "efectos": { "pc.bios.arranque": "{valor}" } },
     { "id": "pc_bios_sata", "equipo": "pc", "nombre": "BIOS: modo SATA {valor}", "parametros": { "valor": ["ahci", "raid"] }, "requiere": { "@pc_bios": "si" }, "efectos": { "pc.bios.sata": "{valor}" } },
-    { "id": "pc_bios_fecha", "equipo": "pc", "nombre": "BIOS: poner la fecha y hora correctas", "requiere": { "@pc_bios": "si" }, "especial": "bios_fecha" }
+    { "id": "pc_bios_fecha", "equipo": "pc", "nombre": "BIOS: poner la fecha y hora correctas", "requiere": { "@pc_bios": "si" }, "especial": "bios_fecha" },
+    {"id": "seg_reportar_correo", "equipo": "seguridad", "nombre": "Reportar el correo como phishing (cuarentena para toda la empresa)", "requiere": {"correo.estado": "bandeja"}, "efectos": {"correo.estado": "cuarentena"}},
+    {"id": "seg_bloquear_dominio", "equipo": "seguridad", "nombre": "Filtro de correo: bloquear el dominio {dominio}", "parametros": {"dominio": "texto"}, "especial": "bloquear_dominio"},
+    {"id": "seg_desbloquear_dominio", "equipo": "seguridad", "nombre": "Filtro de correo: quitar el bloqueo de {dominio}", "parametros": {"dominio": "texto"}, "especial": "desbloquear_dominio"},
+    {"id": "seg_bloquear_ip", "equipo": "seguridad", "nombre": "Firewall: bloquear la IP {ip}", "parametros": {"ip": "ip"}, "especial": "bloquear_ip"},
+    {"id": "seg_desbloquear_ip", "equipo": "seguridad", "nombre": "Firewall: quitar el bloqueo de la IP {ip}", "parametros": {"ip": "ip"}, "especial": "desbloquear_ip"},
+    {"id": "seg_desbloquear_cuenta", "equipo": "seguridad", "nombre": "Desbloquear la cuenta de {usr.nombre}", "requiere": {"usr.cuenta": "bloqueada"}, "especial": "desbloquear_cuenta"},
+    {"id": "seg_restablecer_clave", "equipo": "seguridad", "nombre": "Restablecer la contraseña de {usr.nombre}", "especial": "restablecer_clave"},
+    {"id": "seg_cerrar_sesiones", "equipo": "seguridad", "nombre": "Cerrar todas las sesiones abiertas de {usr.nombre}", "especial": "cerrar_sesiones"},
+    {"id": "seg_mfa", "equipo": "seguridad", "nombre": "Verificación en dos pasos (MFA) de {usr.nombre}: {valor}", "parametros": {"valor": ["si", "no"]}, "efectos": {"usr.mfa": "{valor}"}},
+    {"id": "seg_regla_portal", "equipo": "seguridad", "nombre": "Firewall, regla «Portal de clientes (HTTPS 443)»: {valor}", "parametros": {"valor": ["permitir", "bloquear"]}, "efectos": {"fw.portal": "{valor}"}},
+    {"id": "seg_regla_rdp", "equipo": "seguridad", "nombre": "Firewall, regla «Escritorio remoto (3389) desde internet»: {valor}", "parametros": {"valor": ["abierto", "cerrado"]}, "efectos": {"fw.rdp": "{valor}"}},
+    {"id": "seg_aislar", "equipo": "seguridad", "nombre": "Antivirus: aislar {pc.nombre} de la red: {valor}", "parametros": {"valor": ["si", "no"]}, "efectos": {"pc.aislada": "{valor}"}},
+    {"id": "seg_firmas", "equipo": "seguridad", "nombre": "Antivirus: actualizar las firmas de {pc.nombre}", "efectos": {"av.firmas": "al_dia"}},
+    {"id": "seg_escanear", "equipo": "seguridad", "nombre": "Antivirus: escanear {pc.nombre} completa", "especial": "escanear", "advertir_si": {"pc.malware": "si", "pc.aislada": "no", "av.firmas": "al_dia"}},
+    {"id": "cod_linea2", "equipo": "codigo", "nombre": "Editar la línea 2: {valor}", "parametros": {"valor": ["import pandas as pd", "import pandas", "import numpy as np"]}, "efectos": {"cod.l2": "{valor}"}},
+    {"id": "cod_linea4", "equipo": "codigo", "nombre": "Editar la línea 4: {valor}", "parametros": {"valor": ["datos/metas_2026.csv", "datos/meta_2026.csv", "datos/metas_2025.csv"]}, "efectos": {"cod.l4": "{valor}"}},
+    {"id": "cod_linea5", "equipo": "codigo", "nombre": "Editar la línea 5: {valor}", "parametros": {"valor": ["pd.read_csv(ARCHIVO, sep=\";\")", "pd.read_csv(ARCHIVO)", "pd.read_csv(ARCHIVO, sep=\",\")"]}, "efectos": {"cod.l5": "{valor}"}},
+    {"id": "cod_linea6", "equipo": "codigo", "nombre": "Editar la línea 6: {valor}", "parametros": {"valor": ["pd.to_numeric(metas[\"meta\"].str.replace(\",\", \".\"))", "pd.to_numeric(metas[\"meta\"])", "metas[\"meta\"].astype(int)", "metas[\"meta\"]"]}, "efectos": {"cod.l6": "{valor}"}},
+    {"id": "cod_linea8", "equipo": "codigo", "nombre": "Editar la línea 8: {valor}", "parametros": {"valor": ["2026-12-01", "01/12/2026", "2026-01-12"]}, "efectos": {"cod.l8": "{valor}"}},
+    {"id": "cod_linea12", "equipo": "codigo", "nombre": "Editar la línea 12: {valor}", "parametros": {"valor": ["ON v.cliente_id = c.id", "ON v.id = c.id", "ON v.cliente_id = c.region"]}, "efectos": {"cod.l12": "{valor}"}},
+    {"id": "cod_linea13", "equipo": "codigo", "nombre": "Editar la línea 13: {valor}", "parametros": {"valor": ["\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))", "f\"WHERE v.fecha >= '{desde}' GROUP BY c.region\", con)"]}, "efectos": {"cod.l13": "{valor}"}},
+    {"id": "cod_linea15", "equipo": "codigo", "nombre": "Editar la línea 15: {valor}", "parametros": {"valor": ["region", "Region"]}, "efectos": {"cod.l15": "{valor}"}},
+    {"id": "cod_linea16", "equipo": "codigo", "nombre": "Editar la línea 16: {valor}", "parametros": {"valor": ["/", "//"]}, "efectos": {"cod.l16": "{valor}"}}
   ],
 
   "fallas": [
@@ -596,14 +707,32 @@
       "solucion": [{ "accion": "pc_cable_video" }],
       "pistas": ["«Sin señal» lo dice el monitor: la PC puede estar funcionando bien."],
       "consecuencia": "Una persona sin computadora.",
-      "recompensa": { "xp": 15, "puntos": 5 } }
-,
+      "recompensa": { "xp": 15, "puntos": 5 } },
     {"id": "red_switch_apagado", "equipo": "red", "titulo": "Switch apagado", "dificultad": 1, "grupo": "enlace", "alcance": "area", "severidad": 3, "sintomas": ["Ninguna computadora del área tiene red, ni siquiera para ver la carpeta compartida.", "Todas las PC del área dicen «Cable de red desconectado»."], "causa": "Alguien desenchufó la regleta del rack y el switch del área quedó apagado.", "aplicar": {"switch.encendido": "no"}, "resuelto_si": {"switch.encendido": "si"}, "solucion": [{"accion": "red_encender_switch"}], "pistas": ["Si todas las PC de un área dicen «cable desconectado» a la vez, el problema es lo que tienen en común: el switch.", "Mira si el switch tiene alguna luz."], "consecuencia": "Toda un área sin red.", "recompensa": {"xp": 20, "puntos": 8}},
     {"id": "red_router_apagado", "equipo": "red", "titulo": "Router apagado", "dificultad": 1, "grupo": "router", "alcance": "area", "severidad": 3, "sintomas": ["Se fue la luz un momento y desde entonces no hay internet en todo el piso.", "Nadie tiene internet; el rack hizo un ruido cuando volvió la luz."], "causa": "Tras el corte de luz el router quedó apagado (su fuente no reinicia sola).", "aplicar": {"router.encendido": "no"}, "resuelto_si": {"router.encendido": "si"}, "solucion": [{"accion": "red_encender_router"}], "pistas": ["Haz ping a la puerta de enlace: si no responde, revisa el router.", "¿El router tiene alguna luz encendida?"], "consecuencia": "Todo el piso sin internet.", "recompensa": {"xp": 20, "puntos": 8}},
     {"id": "red_dns_pc", "equipo": "red", "titulo": "DNS mal escrito en una PC", "dificultad": 2, "grupo": "ip_pc", "alcance": "persona", "severidad": 1, "sintomas": ["Las páginas web no cargan, pero el Teams y el correo de Outlook a veces sí.", "Dice «No se puede encontrar la dirección DNS del servidor»."], "causa": "La PC tiene IP fija con un DNS que no existe (alguien lo escribió mal al configurarla).", "aplicar": {"pc.modo": "estatica", "pc.ip": "{subred}.{host}", "pc.mascara": "255.255.255.0", "pc.gateway": "{subred}.1", "pc.dns": ["8.8.8.88", "1.1.1.11", "8.8.4.44"]}, "resuelto_si": {"@pc_sale": "si"}, "solucion": [{"accion": "red_pc_dhcp"}, {"accion": "red_renovar"}], "pistas": ["Si ping 8.8.8.8 responde pero nslookup falla, el problema es el DNS.", "Revisa ipconfig /all: ¿qué servidor DNS usa la PC?"], "consecuencia": "Una persona sin páginas web.", "recompensa": {"xp": 25, "puntos": 8}},
     {"id": "imp_apagada", "equipo": "impresora", "titulo": "Impresora apagada", "dificultad": 1, "grupo": "energia", "alcance": "area", "severidad": 2, "sintomas": ["La impresora no responde y su pantalla está negra.", "Todos los trabajos se quedan «Sin conexión»."], "causa": "La apagaron en la noche para ahorrar energía y nadie la volvió a prender.", "aplicar": {"imp.encendida": "no"}, "resuelto_si": {"imp.encendida": "si"}, "solucion": [{"accion": "imp_encender"}], "pistas": ["Antes de revisar la PC, mira si la impresora tiene alguna luz."], "consecuencia": "El área no puede imprimir.", "recompensa": {"xp": 10, "puntos": 4}},
     {"id": "imp_puerta_abierta", "equipo": "impresora", "titulo": "Puerta delantera mal cerrada", "dificultad": 1, "grupo": "mecanica", "alcance": "area", "severidad": 1, "sintomas": ["La impresora pita y no imprime nada.", "Tiene una luz ámbar parpadeando."], "causa": "Después de cambiar el tóner la puerta delantera quedó mal cerrada.", "aplicar": {"imp.puerta": "abierta"}, "resuelto_si": {"imp.puerta": "cerrada"}, "solucion": [{"accion": "imp_puerta", "parametros": {"valor": "cerrada"}}], "pistas": ["Lee la pantallita de la impresora."], "consecuencia": "El área no puede imprimir.", "recompensa": {"xp": 10, "puntos": 4}},
-    {"id": "imp_puerto_mal", "equipo": "impresora", "titulo": "Puerto de impresora equivocado en la PC", "dificultad": 2, "grupo": "conexion", "alcance": "persona", "severidad": 1, "requiere": {"imp.conexion": "red"}, "sintomas": ["Solo a mí no me imprime; a mis compañeros sí.", "Mi PC dice que la impresora está «Sin conexión», pero los demás imprimen."], "causa": "En la PC, la impresora apunta a una IP vieja: al cambiarle la IP a la impresora, esta PC no se actualizó.", "aplicar": {"pc.puerto": ["{subred}.51", "{subred}.150", "{subred}.250"]}, "resuelto_si": {"@imp_alcanzable": "si"}, "solucion": [{"accion": "imp_pc_puerto", "parametros": {"puerto": "{imp.ip}"}}], "pistas": ["Si a los demás les imprime, la impresora está bien: revisa la PC.", "Compara la IP de la página de configuración con el puerto que usa la PC."], "consecuencia": "Una persona no puede imprimir.", "recompensa": {"xp": 25, "puntos": 8}}  ],
+    {"id": "imp_puerto_mal", "equipo": "impresora", "titulo": "Puerto de impresora equivocado en la PC", "dificultad": 2, "grupo": "conexion", "alcance": "persona", "severidad": 1, "requiere": {"imp.conexion": "red"}, "sintomas": ["Solo a mí no me imprime; a mis compañeros sí.", "Mi PC dice que la impresora está «Sin conexión», pero los demás imprimen."], "causa": "En la PC, la impresora apunta a una IP vieja: al cambiarle la IP a la impresora, esta PC no se actualizó.", "aplicar": {"pc.puerto": ["{subred}.51", "{subred}.150", "{subred}.250"]}, "resuelto_si": {"@imp_alcanzable": "si"}, "solucion": [{"accion": "imp_pc_puerto", "parametros": {"puerto": "{imp.ip}"}}], "pistas": ["Si a los demás les imprime, la impresora está bien: revisa la PC.", "Compara la IP de la página de configuración con el puerto que usa la PC."], "consecuencia": "Una persona no puede imprimir.", "recompensa": {"xp": 25, "puntos": 8}},
+    {"id": "seg_phishing", "equipo": "seguridad", "titulo": "Correo de phishing en la empresa", "dificultad": 1, "grupo": "correo", "alcance": "area", "severidad": 2, "sintomas": ["Me llegó un correo de «Soporte» que dice que mi cuenta se bloquea hoy. No hice clic. ¿Es real?", "Varios recibimos un correo pidiendo confirmar la contraseña. Se ve raro."], "causa": "Un correo falso que imita a soporte llegó a varias personas desde un dominio parecido al de la empresa. Hay que sacarlo de todas las bandejas y bloquear el dominio.", "aplicar": {"correo.estado": "bandeja", "correo.dominio": "{dominio}"}, "resuelto_si": {"correo.estado": "cuarentena", "@seg_dominio_bloqueado": "si"}, "solucion": [{"accion": "seg_reportar_correo"}, {"accion": "seg_bloquear_dominio", "parametros": {"dominio": "{correo.dominio}"}}], "pistas": ["Mira las cabeceras: ¿el dominio del remitente es andesdata.pe?", "Reportarlo lo saca de todas las bandejas; además bloquea el dominio falso en el filtro."], "consecuencia": "Alguien podría entregar su contraseña.", "recompensa": {"xp": 30, "puntos": 10}},
+    {"id": "seg_phishing_clic", "equipo": "seguridad", "titulo": "Contraseña entregada en un correo falso", "dificultad": 2, "grupo": "cuenta", "alcance": "persona", "severidad": 3, "sintomas": ["Hice clic en un correo de «Soporte» y puse mi contraseña. Después me di cuenta de que era raro.", "Creo que metí mi clave en una página falsa. ¿Qué hago?"], "causa": "La persona escribió su contraseña en una página falsa y el atacante ya entró a su cuenta desde otro país. Hay que cambiar la contraseña, activar la verificación en dos pasos, cerrar las sesiones y sacar el correo de las bandejas.", "aplicar": {"correo.estado": "bandeja", "correo.dominio": "{dominio}", "correo.clic": "si", "usr.clave": "comprometida", "usr.sesiones": "intrusa", "usr.mfa": "no"}, "resuelto_si": {"usr.clave": "ok", "usr.sesiones": "normal", "usr.mfa": "si", "correo.estado": "cuarentena", "@seg_dominio_bloqueado": "si"}, "solucion": [{"accion": "seg_restablecer_clave"}, {"accion": "seg_mfa", "parametros": {"valor": "si"}}, {"accion": "seg_cerrar_sesiones"}, {"accion": "seg_reportar_correo"}, {"accion": "seg_bloquear_dominio", "parametros": {"dominio": "{correo.dominio}"}}], "pistas": ["Revisa el registro de inicios de sesión: ¿hay una entrada desde otro país?", "Cerrar las sesiones no sirve si el atacante todavía sabe la contraseña: primero cámbiala."], "consecuencia": "El atacante puede leer los correos y mandar otros en su nombre.", "recompensa": {"xp": 55, "puntos": 18}},
+    {"id": "seg_fuerza_bruta", "equipo": "seguridad", "titulo": "Ataque de fuerza bruta a una cuenta", "dificultad": 2, "grupo": "acceso", "alcance": "persona", "severidad": 3, "sintomas": ["Mi cuenta se bloquea sola cada rato, y yo ni siquiera intenté entrar.", "Me sale «cuenta bloqueada por demasiados intentos» y no he hecho nada."], "causa": "Desde una IP de internet están probando cientos de contraseñas contra la cuenta; el sistema la bloquea por seguridad. Hay que bloquear esa IP en el firewall, desbloquear la cuenta y activar la verificación en dos pasos.", "aplicar": {"ataque.activo": "si", "ataque.ip": "{ip_atacante}", "usr.cuenta": "bloqueada", "usr.mfa": "no"}, "resuelto_si": {"@seg_ip_bloqueada": "si", "usr.cuenta": "activa", "usr.mfa": "si"}, "solucion": [{"accion": "seg_bloquear_ip", "parametros": {"ip": "{ataque.ip}"}}, {"accion": "seg_desbloquear_cuenta"}, {"accion": "seg_mfa", "parametros": {"valor": "si"}}], "pistas": ["El registro de inicios de sesión dice desde dónde vienen los intentos.", "Si desbloqueas sin detener el ataque, se vuelve a bloquear."], "consecuencia": "La persona no puede trabajar y su cuenta está en riesgo.", "recompensa": {"xp": 50, "puntos": 16}},
+    {"id": "seg_cuenta_olvido", "equipo": "seguridad", "titulo": "Cuenta bloqueada por olvidar la contraseña", "dificultad": 1, "grupo": "acceso", "alcance": "persona", "severidad": 1, "sintomas": ["Volví de vacaciones, me equivoqué de contraseña varias veces y ahora mi cuenta está bloqueada.", "No me acuerdo de mi clave y ya me bloqueó."], "causa": "La persona se equivocó varias veces desde su propia PC: no es un ataque. Solo hay que desbloquear la cuenta y darle una contraseña temporal.", "aplicar": {"usr.cuenta": "bloqueada", "usr.clave": "olvidada"}, "resuelto_si": {"usr.cuenta": "activa", "usr.clave": "ok"}, "solucion": [{"accion": "seg_desbloquear_cuenta"}, {"accion": "seg_restablecer_clave"}], "pistas": ["Mira desde qué IP fueron los intentos fallidos: ¿de afuera o de su propia PC?", "Si los intentos son de su PC, no bloquees nada en el firewall."], "consecuencia": "Una persona no puede trabajar.", "recompensa": {"xp": 20, "puntos": 6}},
+    {"id": "seg_firewall_portal", "equipo": "seguridad", "titulo": "Una regla del firewall bloquea el portal de clientes", "dificultad": 1, "grupo": "firewall", "alcance": "area", "severidad": 3, "sintomas": ["Los clientes llaman: el portal no carga desde afuera. Desde la oficina sí abre.", "Desde ayer en la noche el portal de clientes no responde desde internet."], "causa": "Alguien cambió la regla del firewall que deja pasar el tráfico HTTPS (puerto 443) hacia el portal: ahora lo bloquea.", "aplicar": {"fw.portal": "bloquear"}, "resuelto_si": {"fw.portal": "permitir"}, "solucion": [{"accion": "seg_regla_portal", "parametros": {"valor": "permitir"}}], "pistas": ["Revisa las reglas del firewall: ¿qué pasa con el puerto 443 entrante?", "El portal abre desde adentro porque ese tráfico no pasa por la regla de internet."], "consecuencia": "Ningún cliente puede entrar al portal.", "recompensa": {"xp": 30, "puntos": 10}},
+    {"id": "seg_rdp_abierto", "equipo": "seguridad", "titulo": "Escritorio remoto abierto a internet", "dificultad": 2, "grupo": "exposicion", "alcance": "area", "severidad": 3, "sintomas": ["El SOC marcó una alerta roja: un puerto peligroso quedó abierto. ¿Lo revisas?", "Un proveedor pidió acceso remoto y alguien abrió algo en el firewall."], "causa": "Para dar acceso a un proveedor, alguien abrió el escritorio remoto (puerto 3389) a todo internet. Es una de las puertas favoritas de los atacantes: hay que cerrarlo y usar la VPN.", "aplicar": {"fw.rdp": "abierto"}, "resuelto_si": {"fw.rdp": "cerrado"}, "solucion": [{"accion": "seg_regla_rdp", "parametros": {"valor": "cerrado"}}], "pistas": ["El muro de alertas dice qué puerto está expuesto.", "El acceso remoto seguro es por VPN, nunca con el puerto abierto a todos."], "consecuencia": "Cualquiera en internet puede intentar entrar a los servidores.", "recompensa": {"xp": 40, "puntos": 13}},
+    {"id": "seg_malware_usb", "equipo": "seguridad", "titulo": "Programa malicioso desde una memoria USB", "dificultad": 3, "grupo": "malware", "alcance": "persona", "severidad": 3, "sintomas": ["Conecté una memoria USB que encontré en el estacionamiento y la PC se puso lentísima.", "Mi PC abre ventanas solas desde que conecté una USB."], "causa": "La memoria USB traía un troyano y el antivirus no lo detectó porque sus firmas tenían meses sin actualizarse. Hay que aislar la PC, actualizar las firmas, escanear y recién entonces reconectarla.", "aplicar": {"pc.malware": "si", "av.firmas": "vieja"}, "resuelto_si": {"pc.malware": "no", "pc.aislada": "no", "av.firmas": "al_dia"}, "solucion": [{"accion": "seg_aislar", "parametros": {"valor": "si"}}, {"accion": "seg_firmas"}, {"accion": "seg_escanear"}, {"accion": "seg_aislar", "parametros": {"valor": "no"}}], "pistas": ["Primero aísla la PC para que no contagie a otras.", "Un escaneo con firmas viejas no encuentra amenazas nuevas: actualízalas antes."], "consecuencia": "El troyano puede pasar a otras PC de la red.", "recompensa": {"xp": 60, "puntos": 20}},
+    {"id": "seg_firmas_viejas", "equipo": "seguridad", "titulo": "Antivirus sin actualizar", "dificultad": 1, "grupo": "malware", "alcance": "persona", "severidad": 1, "sintomas": ["El antivirus de mi PC muestra un escudo amarillo hace semanas.", "Me sale «Su protección está desactualizada»."], "causa": "El antivirus de la PC dejó de actualizar sus firmas: no reconocería amenazas nuevas.", "aplicar": {"av.firmas": "vieja"}, "resuelto_si": {"av.firmas": "al_dia"}, "solucion": [{"accion": "seg_firmas"}], "pistas": ["Mira el estado del antivirus de la PC en la consola."], "consecuencia": "La PC está desprotegida.", "recompensa": {"xp": 15, "puntos": 5}},
+    {"id": "cod_import", "equipo": "codigo", "titulo": "El reporte de metas no arranca (falta pandas)", "dificultad": 1, "grupo": "import", "alcance": "area", "severidad": 2, "sintomas": ["El reporte de metas por región ya no corre: sale un error con «pd».", "Alguien tocó el script del reporte y ahora dice NameError."], "causa": "En la línea 2 alguien cambió la importación: el script usa «pd» pero ya no importa pandas con ese nombre.", "aplicar": {"cod.l2": ["import pandas", "import numpy as np"]}, "resuelto_si": {"cod.l2": "import pandas as pd"}, "solucion": [{"accion": "cod_linea2", "parametros": {"valor": "import pandas as pd"}}], "pistas": ["Lee la última línea del error: ¿qué nombre no existe?", "«pd» es el apodo que se le da a pandas al importarlo: import pandas as pd."], "consecuencia": "Gerencia no tiene su reporte de metas.", "recompensa": {"xp": 25, "puntos": 8}},
+    {"id": "cod_ruta", "equipo": "codigo", "titulo": "El reporte no encuentra el archivo de metas", "dificultad": 1, "grupo": "archivo", "alcance": "area", "severidad": 2, "sintomas": ["El reporte dice que no encuentra un archivo.", "Sale FileNotFoundError al correr el reporte de metas."], "causa": "La ruta del archivo de metas tiene un error de tipeo: dice meta_2026 en vez de metas_2026.", "aplicar": {"cod.l4": ["datos/meta_2026.csv"]}, "resuelto_si": {"cod.l4": "datos/metas_2026.csv"}, "solucion": [{"accion": "cod_linea4", "parametros": {"valor": "datos/metas_2026.csv"}}], "pistas": ["Compara la ruta del error con los archivos que hay en la carpeta datos/."], "consecuencia": "Gerencia no tiene su reporte de metas.", "recompensa": {"xp": 20, "puntos": 6}},
+    {"id": "cod_ruta_vieja", "equipo": "codigo", "titulo": "El avance de metas no cuadra", "dificultad": 2, "grupo": "archivo", "alcance": "area", "severidad": 2, "sintomas": ["Los porcentajes de avance no cuadran con lo que dice Ventas.", "Lima sale con más de 100 % de avance y no llegamos a la meta."], "causa": "El script lee las metas del año pasado (metas_2025.csv). No da error, pero los porcentajes salen mal.", "aplicar": {"cod.l4": ["datos/metas_2025.csv"]}, "resuelto_si": {"cod.l4": "datos/metas_2026.csv"}, "solucion": [{"accion": "cod_linea4", "parametros": {"valor": "datos/metas_2026.csv"}}], "pistas": ["Corre las pruebas: ¿cuál falla?", "Abre los CSV de la carpeta datos/ y compara las metas."], "consecuencia": "Gerencia decide con números equivocados.", "recompensa": {"xp": 35, "puntos": 11}},
+    {"id": "cod_separador", "equipo": "codigo", "titulo": "El reporte no reconoce la columna «meta»", "dificultad": 2, "grupo": "lectura", "alcance": "area", "severidad": 2, "sintomas": ["Sale KeyError: 'meta' en el reporte, pero el archivo sí tiene esa columna.", "El reporte de metas se cae en la línea 6."], "causa": "El CSV usa punto y coma (;) para separar columnas, como lo exporta Excel en español. Sin sep=\";\", pandas lee todo como una sola columna.", "aplicar": {"cod.l5": ["pd.read_csv(ARCHIVO)", "pd.read_csv(ARCHIVO, sep=\",\")"]}, "resuelto_si": {"cod.l5": "pd.read_csv(ARCHIVO, sep=\";\")"}, "solucion": [{"accion": "cod_linea5", "parametros": {"valor": "pd.read_csv(ARCHIVO, sep=\";\")"}}], "pistas": ["Mira las primeras líneas del CSV: ¿con qué se separan las columnas?", "read_csv usa coma por defecto; se le puede decir otro separador con sep."], "consecuencia": "Gerencia no tiene su reporte de metas.", "recompensa": {"xp": 35, "puntos": 11}},
+    {"id": "cod_texto", "equipo": "codigo", "titulo": "Error al dividir: la meta llega como texto", "dificultad": 2, "grupo": "tipos", "alcance": "area", "severidad": 2, "sintomas": ["El reporte se cae en la línea 16 con un TypeError.", "Sale «unsupported operand type(s)» al calcular el avance."], "causa": "La columna meta viene con coma decimal (50000,00), así que pandas la lee como texto. Hay que cambiar la coma por punto y convertirla a número.", "aplicar": {"cod.l6": ["metas[\"meta\"]", "metas[\"meta\"].astype(int)", "pd.to_numeric(metas[\"meta\"])"]}, "resuelto_si": {"cod.l6": "pd.to_numeric(metas[\"meta\"].str.replace(\",\", \".\"))"}, "solucion": [{"accion": "cod_linea6", "parametros": {"valor": "pd.to_numeric(metas[\"meta\"].str.replace(\",\", \".\"))"}}], "pistas": ["El error dice que intenta dividir un número entre un texto (str).", "Mira el CSV: ¿los decimales usan punto o coma?"], "consecuencia": "Gerencia no tiene su reporte de metas.", "recompensa": {"xp": 40, "puntos": 13}},
+    {"id": "cod_fecha", "equipo": "codigo", "titulo": "El reporte sale vacío o con montos enormes", "dificultad": 2, "grupo": "sql", "alcance": "area", "severidad": 2, "sintomas": ["El reporte corre pero sale vacío.", "Los montos vendidos salen gigantes, como de todo el año."], "causa": "La fecha de inicio está escrita en otro formato. En la base las fechas son texto AAAA-MM-DD, y la comparación se hace como texto.", "aplicar": {"cod.l8": ["01/12/2026", "2026-01-12"]}, "resuelto_si": {"cod.l8": "2026-12-01"}, "solucion": [{"accion": "cod_linea8", "parametros": {"valor": "2026-12-01"}}], "pistas": ["Mira cómo están guardadas las fechas en la tabla ventas.", "Diciembre 1 en formato AAAA-MM-DD es 2026-12-01."], "consecuencia": "Gerencia decide con números equivocados.", "recompensa": {"xp": 35, "puntos": 11}},
+    {"id": "cod_join", "equipo": "codigo", "titulo": "Los montos vendidos no cuadran", "dificultad": 3, "grupo": "sql", "alcance": "area", "severidad": 2, "sintomas": ["Los montos vendidos por región salen muy bajos.", "Ventas dice que Lima vendió más de 48 mil y el reporte dice 3 mil."], "causa": "El JOIN une ventas y clientes por la columna equivocada: compara el id de la venta con el id del cliente en vez de usar cliente_id.", "aplicar": {"cod.l12": ["ON v.id = c.id", "ON v.cliente_id = c.region"]}, "resuelto_si": {"cod.l12": "ON v.cliente_id = c.id"}, "solucion": [{"accion": "cod_linea12", "parametros": {"valor": "ON v.cliente_id = c.id"}}], "pistas": ["Mira las tablas: ¿qué columna de ventas apunta al cliente?", "Un JOIN mal hecho no siempre da error: a veces solo da números equivocados."], "consecuencia": "Gerencia decide con números equivocados.", "recompensa": {"xp": 50, "puntos": 16}},
+    {"id": "cod_mayusculas", "equipo": "codigo", "titulo": "El reporte falla al unir ventas y metas", "dificultad": 1, "grupo": "merge", "alcance": "area", "severidad": 2, "sintomas": ["Sale KeyError: 'Region' al final del reporte.", "El reporte se cae en la línea 15."], "causa": "En la línea 15 la columna se escribió con mayúscula («Region»). En Python, «Region» y «region» son nombres distintos.", "aplicar": {"cod.l15": ["Region"]}, "resuelto_si": {"cod.l15": "region"}, "solucion": [{"accion": "cod_linea15", "parametros": {"valor": "region"}}], "pistas": ["Compara el nombre del error con las columnas del CSV y de la consulta."], "consecuencia": "Gerencia no tiene su reporte de metas.", "recompensa": {"xp": 20, "puntos": 6}},
+    {"id": "cod_division", "equipo": "codigo", "titulo": "El avance sale 0 % o 100 %", "dificultad": 2, "grupo": "calculo", "alcance": "area", "severidad": 2, "sintomas": ["El avance de metas sale 0 o 100, nunca un número intermedio.", "Todas las regiones salen con 0 % o 100 % de avance."], "causa": "La línea 16 usa // (división entera, que descarta los decimales) en vez de / (división normal).", "aplicar": {"cod.l16": ["//"]}, "resuelto_si": {"cod.l16": "/"}, "solucion": [{"accion": "cod_linea16", "parametros": {"valor": "/"}}], "pistas": ["En Python, 7 // 2 da 3 y 7 / 2 da 3.5."], "consecuencia": "Gerencia decide con números equivocados.", "recompensa": {"xp": 30, "puntos": 10}},
+    {"id": "cod_inyeccion", "equipo": "codigo", "titulo": "La consulta es vulnerable a inyección SQL", "dificultad": 3, "grupo": "seguridad", "alcance": "area", "severidad": 2, "sintomas": ["En la revisión de código, Ciberseguridad marcó el reporte de metas como inseguro.", "El análisis automático dice «posible inyección SQL» en reporte_metas.py."], "causa": "La consulta arma el SQL pegando la fecha dentro del texto (f-string). Si ese valor viniera de un usuario, podría meter SQL propio. Hay que usar parámetros (?) y params=.", "aplicar": {"cod.l13": ["f\"WHERE v.fecha >= '{desde}' GROUP BY c.region\", con)"]}, "resuelto_si": {"cod.l13": "\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))"}, "solucion": [{"accion": "cod_linea13", "parametros": {"valor": "\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))"}}], "pistas": ["Corre las pruebas: una revisa justamente esto.", "Con «?» y params=, la base trata el valor como dato y nunca como código."], "consecuencia": "Un atacante podría leer o borrar datos.", "recompensa": {"xp": 50, "puntos": 16}}
+  ],
 
   "empleados": [
     { "nombre": "Rosa Quispe", "departamento": "Análisis de datos", "ubicacion": "Análisis de datos · fila 2" },

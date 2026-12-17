@@ -54,6 +54,12 @@ public sealed class DatosSoporte
     [JsonPropertyName("vio_intro")] public bool VioIntro { get; set; }
     /// <summary>Talleres cuya guía de primera vez ya se mostró (red, impresora, pc).</summary>
     [JsonPropertyName("guias_vistas")] public List<string> GuiasVistas { get; set; } = new();
+    /// <summary>Áreas que el jugador ya conoce (seguridad, desarrollo): desde entonces le llegan sus tickets.</summary>
+    [JsonPropertyName("areas")] public List<string> Areas { get; set; } = new();
+    /// <summary>Última jornada en la que se hizo la reunión diaria del equipo.</summary>
+    [JsonPropertyName("reunion_dia")] public int ReunionDia { get; set; }
+    /// <summary>Nivel general con el que la gerente ya felicitó al jugador (ascensos).</summary>
+    [JsonPropertyName("nivel_felicitado")] public int NivelFelicitado { get; set; }
 
     public static DatosSoporte Nuevo(Catalogo c, int semilla) => new()
     {

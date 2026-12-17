@@ -261,6 +261,7 @@ public partial class Hud : CanvasLayer
     }
 
     public void Objetivo(string t) => _objetivo.Text = t;
+    public string ObjetivoTexto => _objetivo.Text;
 
     public void Apuntando(string clave)
     {

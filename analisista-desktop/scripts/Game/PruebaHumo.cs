@@ -79,9 +79,10 @@ public partial class PruebaHumo : Node
         m.Hud.MostrarEntrar(false);
         m.Yo.Activo = true;
         await Captura("01_entrada");
-        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--solo-piso4")) { await ProbarPiso4(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
+        if (OS.GetCmdlineUserArgs().Contains("--solo-piso4")) { await ProbarPiso4(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-deptos")) { await ProbarDepartamentos(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
 
         // 2. colisiones: caminar 3 s contra el ventanal norte
         m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
@@ -224,6 +225,7 @@ public partial class PruebaHumo : Node
         await ProbarEdificio(m);
         await ProbarPiso4(m);
         await ProbarSoporte(m);
+        await ProbarDepartamentos(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -591,5 +593,133 @@ public partial class PruebaHumo : Node
         await Esperar(() => !Oficina.EnPiso4(m.Yo.GlobalPosition), m, 400);
         await Cuadros(6);
         Comprobar(!Oficina.EnPiso4(m.Yo.GlobalPosition) && !m.Oficina.Piso4.Visible, "El ascensor baja al piso 3 y el piso 4 deja de dibujarse");
+    }
+
+    /// <summary>Fase 7: el trabajo de cada departamento del piso 4 (SOC, Desarrollo, reunión diaria y gerencia).</summary>
+    async Task ProbarDepartamentos(Main m)
+    {
+        GD.Print("Fase 7: departamentos del piso 4");
+        if (!m.Mesa.Activa) m.Mesa.Empezar();
+        var s = MesaAyuda.Datos;
+        var motor = MesaAyuda.Motor;
+
+        // Ciberseguridad: Andrés abre el área y llega un phishing
+        await Apuntar(m, "andres", -0.3f);
+        Comprobar(m.Yo.Apuntado == "andres", $"Puedo hablar con Andrés (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Cuadros(10);
+        Comprobar(m.Dialogo.Abierto, "Andrés presenta el SOC");
+        await CerrarDialogos(m);
+        var t1 = m.Mesa.TicketEn("soc_consola");
+        Comprobar(s.Areas.Contains("seguridad") && t1 is not null && t1.Fallas.SequenceEqual(new[] { "seg_phishing" }), $"Andrés pasa el primer caso de seguridad ({t1?.Id})");
+        Comprobar(m.GuiaTicket == "soc_consola", "La flecha lleva a la consola del SOC");
+        await Apuntar(m, "soc_consola", -0.45f);
+        Comprobar(m.Yo.Apuntado == "soc_consola", $"Puedo usar la consola del SOC (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Cuadros(4);
+        Comprobar(m.Ahora == Main.Modo.Taller && m.Taller.Vista is UI.VistaSeguridad, "Se abre la consola del SOC");
+        Comprobar(m.Taller.GuiaVisible, "La primera vez sale la guía de seguridad");
+        m.Taller.MostrarGuia(false);
+        await Cuadros(3);
+        await Captura("24_soc_phishing");
+        var v = m.Taller.Vista!;
+        Comprobar(v.UsarZona("Correo sospechoso", 1), "Se leen las cabeceras del correo");
+        Comprobar(t1!.Historial.Any(h => h.Texto.Contains("Cabeceras")), "Las cabeceras quedan en la bitácora");
+        Comprobar(v.UsarZona("Correo sospechoso", 3), "Se reporta el correo como phishing");
+        await Cuadros(2);
+        m.Taller.Hacer("seg_bloquear_dominio", new() { ["dominio"] = t1.Dispositivo["correo.dominio"] });
+        await Cuadros(2);
+        Comprobar(motor.Verificar(t1).Funciona, "Con el correo en cuarentena y el dominio bloqueado, el caso queda resuelto");
+        m.Taller.CerrarTicket();
+        Comprobar(t1.Cerrado && s.Xp.GetValueOrDefault("seguridad") > 0, $"Se cierra el caso de phishing (+{t1.GanadoXp} XP de ciberseguridad)");
+        m.Taller.Cerrar();
+        await Cuadros(3);
+
+        // fuerza bruta: desbloquear sin cortar el ataque no alcanza
+        var t2 = Jornada.NuevoTicket(s, motor, new OpcionesTicket { Fallas = new() { "seg_fuerza_bruta" }, Lugar = "soc_consola" })!;
+        m.AbrirTaller(t2);
+        await Cuadros(4);
+        v = m.Taller.Vista!;
+        var cuenta = $"Cuenta de {t2.Dispositivo["usr.nombre"]}";
+        Comprobar(v.UsarZona(cuenta, 0), "Se revisa el registro de inicios de sesión");
+        v.UsarZona(cuenta, 1);
+        Comprobar(t2.Dispositivo["usr.cuenta"] == "bloqueada", "Si desbloqueo sin cortar el ataque, la cuenta se vuelve a bloquear");
+        m.Taller.Hacer("seg_bloquear_ip", new() { ["ip"] = t2.Dispositivo["ataque.ip"] });
+        await Cuadros(2);
+        v.UsarZona(cuenta, 1);
+        await Cuadros(2);
+        v.UsarZona(cuenta, 4);
+        await Cuadros(3);
+        await Captura("25_soc_fuerza_bruta");
+        Comprobar(motor.Verificar(t2).Funciona, "Bloqueando la IP, desbloqueando y activando la doble verificación se resuelve la fuerza bruta");
+        m.Taller.CerrarTicket();
+        m.Taller.Cerrar();
+        await Cuadros(3);
+
+        // Desarrollo: Valeria abre el área y el script se cae
+        await Apuntar(m, "valeria", -0.3f);
+        await Usar(m);
+        await Cuadros(10);
+        Comprobar(m.Dialogo.Abierto, "Valeria presenta Desarrollo");
+        await CerrarDialogos(m);
+        var t3 = m.Mesa.TicketEn("dev_puesto");
+        Comprobar(s.Areas.Contains("desarrollo") && t3 is not null && t3.Fallas.SequenceEqual(new[] { "cod_import" }), $"Valeria pasa el primer caso de código ({t3?.Id})");
+        await Apuntar(m, "dev_puesto", -0.45f);
+        Comprobar(m.Yo.Apuntado == "dev_puesto", $"Puedo sentarme en el puesto de desarrollo (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Cuadros(4);
+        Comprobar(m.Ahora == Main.Modo.Taller && m.Taller.Vista is UI.VistaCodigo, "Se abre el editor de código");
+        m.Taller.MostrarGuia(false);
+        v = m.Taller.Vista!;
+        await Cuadros(3);
+        Comprobar(v.UsarZona("Ejecutar el script"), "Se ejecuta el script");
+        Comprobar(t3!.Historial.Any(h => h.Texto.Contains("NameError")), "Al ejecutarlo se ve el NameError en la bitácora");
+        await Cuadros(3);
+        await Captura("26_codigo_error");
+        Comprobar(v.UsarZona("Línea 2 (clic para reescribirla)", 0), "Se reescribe la línea 2 desde el editor");
+        await Cuadros(2);
+        Comprobar(v.UsarZona("Correr las pruebas"), "Se corren las pruebas");
+        await Cuadros(3);
+        await Captura("27_codigo_pruebas");
+        Comprobar(motor.Verificar(t3).Funciona, "Con «import pandas as pd» el script vuelve a funcionar");
+        m.Taller.CerrarTicket();
+        Comprobar(t3.Cerrado && s.Xp.GetValueOrDefault("desarrollo") > 0, $"Se cierra el caso de código (+{t3.GanadoXp} XP de desarrollo)");
+        m.Taller.Cerrar();
+        await Cuadros(3);
+
+        // reunión diaria (al día siguiente, a primera hora)
+        s.Dia = Math.Max(2, s.Dia);
+        s.Minuto = 10;
+        s.ReunionDia = 0;
+        m.ActualizarObjetivo();
+        await Cuadros(2);
+        Comprobar(m.Hud.ObjetivoTexto.Contains("reunión diaria"), $"A primera hora el objetivo invita a la reunión diaria ({m.Hud.ObjetivoTexto})");
+        var puntos = s.Puntos;
+        await Apuntar(m, "reunion", -0.1f);
+        Comprobar(m.Yo.Apuntado == "reunion", $"Puedo usar la pantalla de la sala (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Cuadros(10);
+        Comprobar(m.Dialogo.Abierto, "Empieza la reunión diaria");
+        await CerrarDialogos(m);
+        Comprobar(s.ReunionDia == s.Dia && s.Puntos == puntos + 5, "La reunión queda hecha y da 5 puntos");
+
+        // ascenso con la gerente
+        s.Xp["seguridad"] = s.Xp.GetValueOrDefault("seguridad") + 200;
+        Comprobar(s.NivelGeneral > s.NivelFelicitado, $"Con más experiencia sube el nivel ({s.Cargo})");
+        await Apuntar(m, "elena", -0.25f);
+        await Usar(m);
+        await Cuadros(10);
+        Comprobar(m.Dialogo.Abierto, "Elena llama para el ascenso");
+        await CerrarDialogos(m);
+        Comprobar(s.NivelFelicitado == s.NivelGeneral, "El ascenso queda registrado");
+        await Apuntar(m, "indicadores", -0.05f);
+        Comprobar(m.Oficina.IndicadoresGerencia.Text.Contains("Tickets resueltos"), "La pantalla de gerencia muestra los indicadores reales");
+        await Captura("28_gerencia_indicadores");
+
+        Juego.I.Guardar();
+        var e2 = Core.Estado.DesdeJson(Juego.LeerTexto("user://prueba-partida.json"));
+        Comprobar(e2.Soporte!.Areas.Contains("seguridad") && e2.Soporte.Areas.Contains("desarrollo") && e2.Soporte.ReunionDia == s.ReunionDia, "Las áreas abiertas y la reunión se guardan en la partida");
+        await Apuntar(m, "ascensor", -0.1f);   // de vuelta al piso 3
+        await Cuadros(4);
     }
 }

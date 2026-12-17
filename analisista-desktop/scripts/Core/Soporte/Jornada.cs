@@ -111,6 +111,7 @@ public static class Jornada
         op.Dia = s.Dia;
         op.Minuto = s.Minuto;
         op.LugaresOcupados = s.Abiertos.Select(t => t.Lugar).ToHashSet();
+        if (op.Areas.Count == 0) op.Areas = s.Areas;
         // la dificultad crece con la experiencia: al principio, solo fallas fáciles
         if (op.Fallas is null)
         {

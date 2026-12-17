@@ -31,6 +31,10 @@ public partial class Oficina
         ["valeria"] = new(P4(-2.9f, 2.7f), new(-4.0f, 2.2f)),
         ["andres"] = new(P4(3.0f, -0.6f), new(3.0f, -1.7f)),
         ["elena"] = new(P4(-4.5f, 12.5f), new(-4.5f, 15.0f)),
+        ["reunion"] = new(P4(4.5f, Sur - 2.6f), new(4.5f, Sur - 0.1f)),
+        ["indicadores"] = new(P4(-1.6f, 13.6f), new(-0.12f, 13.6f)),
+        ["dev_puesto"] = new(P4(-5.6f, 2.75f), new(-5.6f, 1.6f)),
+        ["soc_consola"] = new(P4(4.4f, -1.15f), new(4.4f, -2.3f)),
     };
 
     static void SumarLugaresPiso4()
@@ -184,7 +188,12 @@ public partial class Oficina
             foreach (var x in new[] { -7.2f, -5.6f, -4.0f })
             {
                 var (g, _) = Escritorio(x, z, 0, "codigo");
-                _ = g;
+                // el puesto libre donde se atienden los casos de código (Fase 7: departamentos)
+                if (x == -5.6f && z == 1.6f)
+                {
+                    Usable(g, "dev_puesto", new Vector3(1.4f, 0.9f, 0.9f), new Vector3(0, 1.1f, 0));
+                    Texto(g, "Puesto libre · casos de código", new Vector3(0, 0.8f, 0.42f), 0.04f, Materiales.Hex("#1c1e20"));
+                }
             }
         // pizarra del sprint
         var piz = Grupo(-1.6f, -FO + 0.1f);
@@ -227,7 +236,11 @@ public partial class Oficina
         foreach (var x in new[] { 1.6f, 3.0f, 4.4f, 5.8f })
         {
             var (g, _) = Escritorio(x, -2.3f, 0, "alertas");
-            _ = g;
+            if (x == 4.4f)
+            {
+                Usable(g, "soc_consola", new Vector3(1.4f, 0.9f, 0.9f), new Vector3(0, 1.1f, 0));
+                Texto(g, "Consola de turno", new Vector3(0, 0.8f, 0.42f), 0.04f, Materiales.Hex("#1c1e20"));
+            }
         }
         foreach (var x in new[] { 2.3f, 5.1f })
         {

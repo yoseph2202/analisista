@@ -321,6 +321,90 @@ public class PruebasSoporte
         Assert.True(Motor.Verificar(t2).Funciona);
     }
 
+    static Dictionary<string, string> V(string k, string v) => new() { [k] = v };
+
+    [Fact]
+    public void Seguridad_y_desarrollo_solo_llegan_al_conocer_el_area()
+    {
+        for (var semilla = 1; semilla <= 300; semilla++)
+            Assert.DoesNotContain(Motor.Generar(semilla, new OpcionesTicket())!.Equipo, new[] { "seguridad", "codigo" });
+        var tipos = new HashSet<string>();
+        for (var semilla = 1; semilla <= 300; semilla++)
+        {
+            var t = Motor.Generar(semilla, new OpcionesTicket { Areas = new[] { "seguridad", "desarrollo" }, ProbDoble = 0.4 })!;
+            tipos.Add(t.Equipo);
+            Assert.False(Motor.Verificar(t).Funciona);
+            Assert.Empty(Motor.ResolverConReferencia(t));
+            Assert.True(Motor.Verificar(t).Funciona, $"semilla {semilla} ({string.Join(",", t.Fallas)}): " + string.Join(" | ", Motor.Verificar(t).Problemas));
+        }
+        Assert.Contains("seguridad", tipos);
+        Assert.Contains("codigo", tipos);
+        Assert.True(Cat.Fallas.Count(f => f.Equipo == "seguridad") >= 8);
+        Assert.True(Cat.Fallas.Count(f => f.Equipo == "codigo") >= 10);
+    }
+
+    [Fact]
+    public void Fuerza_bruta_desbloquear_sin_cortar_el_ataque_no_sirve()
+    {
+        var t = Con("seg_fuerza_bruta");
+        var e = t.Dispositivo;
+        Assert.Contains(SimSeguridad.RegistroLogin(e), l => l.Contains(e["ataque.ip"]));
+        Motor.Ejecutar(t, "seg_desbloquear_cuenta", null, null, 1, 1);
+        Assert.Equal("bloqueada", e["usr.cuenta"]);
+        Motor.Ejecutar(t, "seg_bloquear_ip", V("ip", e["ataque.ip"]), null, 1, 2);
+        Motor.Ejecutar(t, "seg_desbloquear_cuenta", null, null, 1, 3);
+        Assert.Equal("activa", e["usr.cuenta"]);
+        Assert.False(Motor.Verificar(t).Funciona);   // falta la verificación en dos pasos
+        Motor.Ejecutar(t, "seg_mfa", V("valor", "si"), null, 1, 4);
+        Assert.True(Motor.Verificar(t).Funciona);
+        // bloquear una IP de la oficina rompe algo
+        Motor.Ejecutar(t, "seg_bloquear_ip", V("ip", e["pc.ip"]), null, 1, 5);
+        Assert.False(Motor.Verificar(t).Funciona);
+    }
+
+    [Fact]
+    public void Phishing_cerrar_sesiones_con_la_clave_robada_no_alcanza()
+    {
+        var t = Con("seg_phishing_clic");
+        var e = t.Dispositivo;
+        Assert.Contains("SPF: FALLÓ", SimSeguridad.Cabeceras(e));
+        Motor.Ejecutar(t, "seg_cerrar_sesiones", null, null, 1, 1);
+        Assert.Equal("intrusa", e["usr.sesiones"]);
+        Motor.Ejecutar(t, "seg_restablecer_clave", null, null, 1, 2);
+        Motor.Ejecutar(t, "seg_cerrar_sesiones", null, null, 1, 3);
+        Assert.Equal("normal", e["usr.sesiones"]);
+        Motor.Ejecutar(t, "seg_bloquear_dominio", V("dominio", SimSeguridad.DominioEmpresa), null, 1, 4);
+        Assert.Contains(Motor.Verificar(t).Problemas, p => p.Contains("propia empresa"));
+    }
+
+    [Fact]
+    public void El_script_de_reportes_se_ejecuta_como_python()
+    {
+        var sano = Sano("codigo");
+        var c = SimCodigo.Ejecutar(sano.Dispositivo);
+        Assert.True(c.Ok);
+        Assert.Equal(5, c.Filas.Count);
+        Assert.Contains("96.4", c.Salida);
+        Assert.All(SimCodigo.Pruebas(sano.Dispositivo), p => Assert.True(p.ok, p.nombre));
+
+        var t = Con("cod_import");
+        Assert.Contains("NameError: name 'pd' is not defined", SimCodigo.Ejecutar(t.Dispositivo).Salida);
+        Assert.Contains("line 5", SimCodigo.Ejecutar(t.Dispositivo).Salida);
+        var sep = Con("cod_separador").Dispositivo;
+        Assert.Contains("KeyError: 'meta'", SimCodigo.Ejecutar(sep).Salida);
+        var join = Con("cod_join").Dispositivo;
+        Assert.True(SimCodigo.Ejecutar(join).Ok);   // no se cae, pero los números están mal
+        Assert.Contains(SimCodigo.Pruebas(join), p => p.nombre == "test_vendido_lima" && !p.ok);
+        var iny = Con("cod_inyeccion").Dispositivo;
+        Assert.True(SimCodigo.Ejecutar(iny).Ok);
+        Assert.Contains(SimCodigo.Pruebas(iny), p => p.nombre == "test_consulta_con_parametros" && !p.ok);
+        // una edición equivocada se nota
+        Motor.Ejecutar(t, "cod_linea2", V("valor", "import pandas"), null, 1, 1);
+        Assert.False(Motor.Verificar(t).Funciona);
+        Motor.Ejecutar(t, "cod_linea2", V("valor", SimCodigo.Import), null, 1, 2);
+        Assert.True(Motor.Verificar(t).Funciona);
+    }
+
     [Fact]
     public void Ip_utilidades()
     {

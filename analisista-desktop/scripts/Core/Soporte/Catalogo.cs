@@ -76,6 +76,8 @@ public sealed class EquipoDef
     [JsonPropertyName("nombre")] public string Nombre { get; set; } = "";
     [JsonPropertyName("especialidad")] public string Especialidad { get; set; } = "";
     [JsonPropertyName("lugar")] public string? Lugar { get; set; }
+    /// <summary>Área que hay que conocer antes de recibir tickets de este equipo (seguridad, desarrollo). Vacío = desde el inicio.</summary>
+    [JsonPropertyName("area")] public string? Area { get; set; }
     [JsonPropertyName("ubicacion")] public string? Ubicacion { get; set; }
     [JsonPropertyName("variantes")] public Dictionary<string, List<string>> Variantes { get; set; } = new();
     [JsonPropertyName("estado")] public Dictionary<string, string> Estado { get; set; } = new();

@@ -27,15 +27,25 @@ Estado al 17/12/2026 (rama `claude/project-thread-qkkejk`, PR 2 contra `claude/p
 5. **Probar si funciona** prueba lo que reportó el usuario. **Cerrar ticket** solo resuelve si de verdad funciona: en modo aprendizaje (el inicial) explica qué falta y no hay plazos; en modo normal, cerrar sin arreglar hace que reabran el ticket.
 6. Nada de esto toca la configuración real de la computadora del jugador: todo es un estado simulado que se guarda en la partida.
 
+## Piso 4: departamentos
+
+Se llega por el **ascensor** del pasillo (al fondo, a la derecha). El piso 3 no se dibuja mientras estás arriba y viceversa.
+
+- **Ciberseguridad (SOC)**: al hablar con **Andrés** se abre el área y llega un phishing de práctica. En la **consola de turno** (`VistaSeguridad`, simulador `SimSeguridad`) hay correo, cuenta (bloqueo, contraseña, sesiones, doble verificación), alertas, reglas del firewall, antivirus de la PC y filtro de correo. 8 casos: phishing, contraseña entregada en una página falsa, fuerza bruta, cuenta bloqueada por olvido, regla que bloquea el portal, escritorio remoto expuesto, malware por USB y firmas viejas. Hacer lo equivocado también rompe cosas (bloquear una IP de la oficina o el dominio de la empresa; desbloquear sin cortar el ataque; cerrar sesiones sin cambiar la contraseña robada).
+- **Desarrollo**: al hablar con **Valeria** se abre el área. En el **puesto libre** (`VistaCodigo`, simulador `SimCodigo`) está `reporte_metas.py` (pandas + SQLite). Se ejecuta, se leen las trazas de error, se corren 5 pruebas y se reescriben líneas con clic. 10 errores: import, ruta, CSV del año pasado, separador `;`, coma decimal, formato de fecha, JOIN por la columna equivocada, mayúsculas, división entera e inyección SQL. Es una simulación determinista (sin instalar nada), con las mismas trazas que daría Python.
+- **Sala de reuniones**: desde el día 2, a primera hora, la flecha invita a la **reunión diaria** (resumen de ayer, ticket prioritario de hoy, área con baja satisfacción). Es opcional y da 5 puntos.
+- **Gerencia**: la pantalla muestra los **indicadores reales** de la partida (resueltos, % a tiempo, reaperturas, satisfacción por área, cargo). Al subir de nivel, **Elena** te llama para el **ascenso**; si no, te da tu evaluación.
+- Las áreas abiertas, la última reunión y el último ascenso se guardan en `Estado.Soporte` (`areas`, `reunion_dia`, `nivel_felicitado`); una partida anterior los recibe vacíos.
+
 ## Partida
 
 La partida pasa a la versión 3 (`Estado.Soporte`). Una partida v2 se migra sola sin perder nada (prueba `Migra_v2_a_v3_y_vuelve` en `tests/Analisista.Tests/PruebasSoporte.cs`).
 
 ## Pruebas
 
-- `dotnet test tests/Analisista.Tests`: 28 pruebas; incluye que **cada falla del catálogo se pueda resolver** con 12 semillas, 800 tickets reproducibles por semilla, fallas dobles, reparaciones incorrectas, reaperturas, escalamiento y migración.
+- `dotnet test tests/Analisista.Tests`: 32 pruebas; incluye que **cada falla del catálogo se pueda resolver** con 12 semillas, 800 tickets reproducibles por semilla, fallas dobles, reparaciones incorrectas, reaperturas, escalamiento y migración.
 - `godot --headless --path . -- --prueba`: recorrido completo (misiones, incidentes, edificio, mesa de ayuda y los tres talleres usados con clics).
-- Atajos: `-- --prueba --solo-edificio` y `-- --prueba --solo-soporte`.
+- Atajos: `-- --prueba --solo-edificio`, `--solo-soporte`, `--solo-piso4` y `--solo-deptos`.
 
 ## Agregar una falla nueva
 
