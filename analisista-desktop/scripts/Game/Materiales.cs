@@ -118,6 +118,44 @@ public static class Materiales
             case "verde_seguridad": return Base("#0a8f3c", 0.6f);
             case "puerta": return Base("#6e5a47", 0.55f);
             case "rack": return Base("#1c1f22", 0.5f, 0.6f);
+            // Fase 7: pasillo, soporte técnico y centro de redes
+            case "vinilo":
+            {
+                // piso vinílico tipo loseta, mate: no refleja los paneles del techo
+                var m = Base("#b7b2a8", 0.82f);
+                m.AlbedoTexture = Ruido(0.9f, false, 1f, FastNoiseLite.NoiseTypeEnum.Simplex, 256, 11);
+                m.AlbedoColor = Hex("#c9c3b8");
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(0.5f, 0.5f, 0.5f);
+                return m;
+            }
+            case "piso_tecnico":
+            {
+                // piso elevado de cuarto de datos: losetas de 60 cm con junta oscura
+                var m = Base("#9aa1a6", 0.6f, 0.15f);
+                m.AlbedoTexture = TexturaLosetas();
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(1 / 1.2f, 1 / 1.2f, 1 / 1.2f);
+                return m;
+            }
+            case "pared_soporte":
+            {
+                var m = Base("#c4622d", 0.85f);
+                m.NormalEnabled = true; m.NormalTexture = Ruido(0.08f, true, 1.2f); m.NormalScale = 0.25f;
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(0.6f, 0.6f, 0.6f);
+                return m;
+            }
+            case "pared_redes":
+            {
+                var m = Base("#23406b", 0.85f);
+                m.NormalEnabled = true; m.NormalTexture = Ruido(0.08f, true, 1.2f); m.NormalScale = 0.25f;
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(0.6f, 0.6f, 0.6f);
+                return m;
+            }
+            case "goma_esd": return Base("#2f6b4f", 0.9f);
+            case "carton": return Base("#a77d4f", 0.92f);
+            case "cable_azul": return Base("#2a6fd6", 0.5f);
+            case "cable_amarillo": return Base("#e8c21c", 0.5f);
+            case "cable_gris": return Base("#8a8f94", 0.5f);
+            case "led_azul": return Emisivo("#3aa0ff", 3f);
             case "led_verde": return Emisivo("#28d05a", 3f);
             case "led_rojo": return Emisivo("#e0281f", 3f);
             case "led_ambar": return Emisivo("#ffb000", 3f);
@@ -165,6 +203,26 @@ public static class Materiales
                 var v = 0.84f + (float)rnd.NextDouble() * 0.04f;
                 if (x < 3 || y < 3) v = 0.78f;
                 img.SetPixel(x, y, new Color(v, v, v * 0.98f));
+            }
+        img.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(img);
+    }
+
+    /// <summary>Losetas del piso técnico: dos por textura (la textura cubre 1,2 m), junta oscura y perforaciones.</summary>
+    static ImageTexture TexturaLosetas()
+    {
+        const int n = 256;
+        var img = Image.CreateEmpty(n, n, true, Image.Format.Rgb8);
+        var rnd = new Random(17);
+        for (var y = 0; y < n; y++)
+            for (var x = 0; x < n; x++)
+            {
+                var v = 0.74f + (float)rnd.NextDouble() * 0.03f;
+                int lx = x % 128, ly = y % 128;
+                if (lx < 2 || ly < 2) v = 0.32f;
+                // loseta perforada (ventilación) en una de cada cuatro
+                if (x >= 128 && y < 128 && lx > 16 && lx < 112 && ly > 16 && ly < 112 && lx % 8 < 3 && ly % 8 < 3) v = 0.4f;
+                img.SetPixel(x, y, new Color(v, v * 1.01f, v * 1.03f));
             }
         img.GenerateMipmaps();
         return ImageTexture.CreateFromImage(img);

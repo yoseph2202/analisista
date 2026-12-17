@@ -22,11 +22,17 @@ public static class Conversaciones
         ["carla"] = "Hablar con Carla", ["diego"] = "Hablar con Diego", ["pc"] = "Sentarme en mi computadora",
         ["cafe"] = "Tomar un café", ["pizarra"] = "Mirar la pizarra", ["rosa"] = "Saludar a Rosa", ["luis"] = "Saludar a Luis",
         ["ana"] = "Saludar a Ana", ["agua"] = "Servirme agua", ["servidor"] = "Revisar el servidor", ["router"] = "Revisar el router de internet",
+        // Fase 7
+        ["patricia"] = "Hablar con Patricia", ["marco"] = "Hablar con Marco", ["julio"] = "Hablar con Julio",
+        ["banco_pc"] = "Usar el banco de pruebas", ["impresora_soporte"] = "Revisar la impresora", ["impresora_datos"] = "Revisar la impresora",
+        ["rack_red"] = "Revisar el rack de red", ["modem_isp"] = "Mirar el equipo del proveedor", ["almacen"] = "Ver el almacén de repuestos",
+        ["tablero"] = "Mirar el tablero de tickets", ["en_obras"] = "Mirar la puerta",
     };
 
     public static readonly Dictionary<string, string> Nombres = new()
     {
-        ["carla"] = "Carla", ["diego"] = "Diego", ["rosa"] = "Rosa", ["luis"] = "Luis", ["ana"] = "Ana"
+        ["carla"] = "Carla", ["diego"] = "Diego", ["rosa"] = "Rosa", ["luis"] = "Luis", ["ana"] = "Ana",
+        ["patricia"] = "Patricia", ["marco"] = "Marco", ["julio"] = "Julio",
     };
 
     public static Conversacion? Interactuar(string k, Estado e, IReadOnlyList<Caso> casos)
@@ -68,6 +74,16 @@ public static class Conversaciones
             case "agua": return Conversacion.Yo("Un vaso de agua del bidón. Hay que hidratarse.");
             case "servidor": return Conversacion.Yo("El rack está con todas sus luces en verde. Se escucha el ventilador y el aire acondicionado del cuarto.");
             case "router": return Conversacion.Yo("El router tiene sus cuatro luces en verde. Hay internet.");
+            case "patricia": return new() { Lineas = { new("patricia", $"Hola, {n}. Soy Patricia, jefa de soporte técnico. Aquí atendemos todo lo que falla: computadoras, impresoras y la red."), new("patricia", "Cuando tengas un rato libre, date una vuelta. Siempre hay algo que arreglar.") } };
+            case "marco": return new() { Lineas = { new("marco", "¡Hola! Soy Marco, técnico de soporte. Antes de cambiar una pieza, primero hay que reproducir la falla. Si no, uno adivina."), new("marco", "Y siempre la pulsera antiestática en el banco, ¿ya?") } };
+            case "julio": return new() { Lineas = { new("julio", $"Hola, {n}. Julio, de redes. Desde este rack sale el internet de todo el piso."), new("julio", "Cuando algo no conecta, empieza por lo físico: cable, luces del puerto. Después la configuración.") } };
+            case "banco_pc": return Conversacion.Yo("El banco de pruebas: una computadora abierta, multímetro, destornilladores y la alfombra antiestática.");
+            case "impresora_soporte": case "impresora_datos": return Conversacion.Yo("La impresora tiene la luz verde encendida. Está lista para imprimir.");
+            case "rack_red": return Conversacion.Yo("El rack de red: patch panel, switch central y el router de borde. Todas las luces de los puertos parpadean en verde.");
+            case "modem_isp": return Conversacion.Yo("El equipo del proveedor de internet. Llega la fibra y sale un cable hacia nuestro router. No se toca sin avisar a Julio.");
+            case "almacen": return Conversacion.Yo("Estantes con repuestos rotulados: memorias RAM, discos, fuentes, tóner, cables de red y un par de switches.");
+            case "tablero": return Conversacion.Yo("El tablero de tickets de soporte. Ahí se ve qué está pendiente y qué se resolvió hoy.");
+            case "en_obras": return Conversacion.Yo("\"En remodelación\". Pronto abrirán esta parte del piso.");
         }
         return null;
     }

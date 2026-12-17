@@ -69,7 +69,7 @@ public partial class PruebaHumo : Node
         m.IrAOficina();
         await Cuadros(5);
         var personasConEsqueleto = m.Personas.Values.Count(p => p.FindChildren("*", "Skeleton3D", true, false).Count > 0);
-        Comprobar(personasConEsqueleto == 5, $"Las 5 personas tienen cuerpo con esqueleto ({personasConEsqueleto})");
+        Comprobar(personasConEsqueleto == m.Personas.Count && m.Personas.Count == 8, $"Las 8 personas tienen cuerpo con esqueleto ({personasConEsqueleto})");
         var cuerpos = m.Oficina.FindChildren("*", "StaticBody3D", true, false).Count;
         Comprobar(cuerpos > 35, $"La oficina tiene colisiones físicas ({cuerpos} cuerpos)");
         if (m.Ahora == Main.Modo.Conversando) { while (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(2); } }
@@ -78,6 +78,7 @@ public partial class PruebaHumo : Node
         m.Hud.MostrarEntrar(false);
         m.Yo.Activo = true;
         await Captura("01_entrada");
+        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); return; }   // atajo para revisar la Fase 7.1
 
         // 2. colisiones: caminar 3 s contra el ventanal norte
         m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
@@ -216,6 +217,7 @@ public partial class PruebaHumo : Node
         // 7. Fase 4: incidentes (en modo rápido)
         await ProbarIncidentes(m);
         await ProbarRutina(m);
+        await ProbarEdificio(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -344,5 +346,86 @@ public partial class PruebaHumo : Node
         Comprobar(ru.Paseos == 1 && d.GlobalPosition.DistanceTo(casa) < 0.05f, "Diego vuelve a su sitio");
         await Cuadros(60);
         Comprobar(d.EstadoAnimacion == "de_pie", $"Diego queda de pie al volver ({d.EstadoAnimacion})");
+    }
+
+    /// <summary>Fase 7.1: pasillo, soporte técnico y redes; malla de navegación, puerta automática y NPC que cambian de oficina.</summary>
+    async Task ProbarEdificio(Main m)
+    {
+        GD.Print("Fase 7.1: edificio ampliado");
+        var malla = m.Oficina.Navegable.NavigationMesh;
+        Comprobar(malla.GetPolygonCount() > 50, $"Se horneó la malla de navegación ({malla.GetPolygonCount()} polígonos)");
+        await Fisica(3);
+        var mapa = m.Oficina.GetWorld3D().NavigationMap;
+        var desde = Oficina.Lugares["pc"].Pos;
+        foreach (var k in new[] { "banco_pc", "rack_red", "impresora_soporte", "patricia", "impresora_datos", "almacen", "cafe", "redes", "soporte" })
+        {
+            var meta = Oficina.Lugares[k].Pos;
+            var ruta = NavigationServer3D.MapGetPath(mapa, desde, meta, true);
+            var fin = ruta.Length > 0 ? ruta[^1] : desde;
+            Comprobar(ruta.Length > 1 && new Vector2(fin.X - meta.X, fin.Z - meta.Z).Length() < 0.5f, $"Hay camino desde mi escritorio hasta {k} ({ruta.Length} puntos)");
+        }
+        // los lugares de "Ir directo" nuevos no quedan dentro de un mueble
+        var espacio = m.Oficina.GetWorld3D().DirectSpaceState;
+        var q = new PhysicsShapeQueryParameters3D { Shape = new CapsuleShape3D { Radius = 0.3f, Height = 1.6f }, CollideWithAreas = false };
+        foreach (var k in new[] { "pasillo", "soporte", "redes", "banco_pc", "impresora_soporte", "impresora_datos", "rack_red", "almacen", "patricia", "julio" })
+        {
+            q.Transform = new Transform3D(Basis.Identity, Oficina.Lugares[k].Pos + Vector3.Up * 0.95f);
+            var choques = espacio.IntersectShape(q, 4).Where(h => h["collider"].AsGodotObject() is StaticBody3D sb && sb.GetParent() is not Persona).ToList();
+            Comprobar(choques.Count == 0, $"El punto «{k}» está libre para el jugador");
+        }
+
+        // puerta automática entre Análisis de datos y el pasillo
+        var puerta = m.Oficina.PuertasAuto[0];
+        m.Yo.Teletransportar(new Vector3(-4, 0, 5.5f), new Vector2(0, 1), 0);
+        await Fisica(90);
+        Comprobar(!puerta.Abierta, "La puerta del pasillo está cerrada si no hay nadie cerca");
+        m.Yo.Teletransportar(new Vector3(-1, 0, 6.0f), new Vector2(0, 1), 0);
+        await Fisica(90);
+        Comprobar(puerta.Abierta, "La puerta se abre sola al acercarme");
+        m.Yo.Teletransportar(Oficina.Lugares["pasillo"].Pos, Oficina.Lugares["pasillo"].Mira, -0.05f);
+        await Fisica(10);
+        Comprobar(m.Yo.GlobalPosition.Z > 7.5f, "Puedo pasar al pasillo");
+        m.Yo.Teletransportar(new Vector3(-7.6f, 0, 8.6f), new Vector2(8, 8.9f), -0.05f);
+        await Cuadros(20);
+        await Captura("13_pasillo");
+        m.Yo.Teletransportar(new Vector3(-4.5f, 0, 10.6f), new Vector2(-6.5f, 16), -0.1f);
+        await Cuadros(30);
+        await Captura("14_soporte");
+        m.Yo.Teletransportar(new Vector3(4.6f, 0, 10.6f), new Vector2(3.6f, 16.5f), -0.05f);
+        await Cuadros(30);
+        await Captura("15_redes");
+        var l = Oficina.Lugares["patricia"];
+        m.Yo.Teletransportar(l.Pos, l.Mira, -0.15f);
+        await Fisica(8);
+        await Cuadros(4);
+        Comprobar(m.Yo.Apuntado == "patricia", $"Puedo hablar con Patricia en soporte (apunta: '{m.Yo.Apuntado}')");
+        l = Oficina.Lugares["banco_pc"];
+        m.Yo.Teletransportar(l.Pos, l.Mira, -0.45f);
+        await Fisica(8);
+        await Cuadros(4);
+        Comprobar(m.Yo.Apuntado == "banco_pc", $"Puedo usar el banco de pruebas (apunta: '{m.Yo.Apuntado}')");
+        l = Oficina.Lugares["rack_red"];
+        m.Yo.Teletransportar(l.Pos, l.Mira, -0.1f);
+        await Fisica(8);
+        await Cuadros(4);
+        Comprobar(m.Yo.Apuntado == "rack_red", $"Puedo usar el rack de red (apunta: '{m.Yo.Apuntado}')");
+
+        // Marco recorre su agenda: banco → impresora de soporte → conversa con Julio → café en Análisis de datos
+        m.Yo.Teletransportar(Oficina.Lugares["pasillo"].Pos + new Vector3(5, 0, 0), new Vector2(0, 9.5f), 0);
+        var marco = m.Vidas["marco"];
+        marco.Rapido = true;
+        marco.Activa = true;
+        marco.SalirYa();
+        await Esperar(() => marco.Caminando, m, 200);
+        await Cuadros(20);
+        Comprobar(m.Personas["marco"].EstadoAnimacion == "caminar", $"Marco camina con la animación de caminar ({m.Personas["marco"].EstadoAnimacion})");
+        await Esperar(() => marco.Llegadas >= 3, m, 6000);
+        Comprobar(marco.Llegadas >= 3 && marco.Conversaciones >= 1, $"Marco va al centro de redes y conversa con Julio (llegadas {marco.Llegadas}, charlas {marco.Conversaciones})");
+        await Esperar(() => marco.Llegadas >= 4, m, 8000);
+        var cafe = marco.Agenda[3].Lugar;
+        var pm = m.Personas["marco"].GlobalPosition;
+        Comprobar(marco.Llegadas >= 4 && new Vector2(pm.X - cafe.X, pm.Z - cafe.Z).Length() < 0.6f && pm.Z < Oficina.FO,
+            $"Marco cruza el pasillo y la puerta hasta la cafetera de Análisis de datos ({pm.X:0.0}, {pm.Z:0.0})");
+        marco.Activa = false;
     }
 }

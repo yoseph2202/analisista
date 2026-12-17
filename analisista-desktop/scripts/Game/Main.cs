@@ -47,6 +47,10 @@ public partial class Main : Node3D
                      ("rosa", new Vector3(-1.45f, 0, Oficina.Fila2Z - 0.7f), Mathf.Pi, true),
                      ("luis", new Vector3(1.45f, 0, Oficina.Fila2Z - 0.7f), Mathf.Pi, true),
                      ("ana", new Vector3(-3.05f, 0, 2.5f), 0f, true),
+                     // Fase 7: soporte técnico y redes
+                     ("patricia", new Vector3(-3.0f, 0, 13.9f), 0f, true),
+                     ("marco", new Vector3(-7.45f, 0, 13.2f), Mathf.Pi / 2, false),
+                     ("julio", new Vector3(4.05f, 0, 15.4f), Mathf.Pi, false),
                  })
         {
             var p = Persona.Crear(clave, pos, rot, sentado);
@@ -71,6 +75,8 @@ public partial class Main : Node3D
         AddChild(Inc);
         Rutina = new Rutinas { M = this, Quien = Personas["diego"], Name = "Rutinas" };
         AddChild(Rutina);
+        ArmarVidas();
+        Yo.AddToGroup("caminantes");
         Bienvenida = new Bienvenida();
         AddChild(Bienvenida);
 
@@ -96,6 +102,31 @@ public partial class Main : Node3D
 
         if (OS.GetCmdlineUserArgs().Contains("--prueba")) AddChild(new PruebaHumo());
         if (OS.GetCmdlineUserArgs().Contains("--prueba-ui")) AddChild(new PruebaUi { M = this });
+    }
+
+    /// <summary>Fase 7.1: Marco (soporte) y Julio (redes) se mueven entre oficinas con navegación.</summary>
+    public readonly Dictionary<string, VidaOficina> Vidas = new();
+
+    void ArmarVidas()
+    {
+        VidaOficina Vida(string quien, ulong semilla)
+        {
+            var v = new VidaOficina { M = this, Quien = Personas[quien], Name = "Vida_" + quien, Semilla = semilla, Activa = !OS.GetCmdlineUserArgs().Contains("--prueba") };
+            Vidas[quien] = v;
+            return v;
+        }
+        var marco = Vida("marco", 31);
+        marco.Agenda.Add(new("trabajar en el banco de pruebas", new(-7.45f, 0, 13.2f), Mathf.Pi / 2, 40, 80));
+        marco.Agenda.Add(new("revisar la impresora de soporte", new(-1.0f, 0, 15.6f), Mathf.Pi, 10, 18));
+        marco.Agenda.Add(new("consultar a Julio", new(4.05f, 0, 14.25f), Mathf.Pi, 12, 20, "julio"));
+        marco.Agenda.Add(new("tomar un café", new(-7.15f, 0, 4.0f), Mathf.Pi / 2, 8, 14));
+        marco.Agenda.Add(new("revisar la impresora de datos", new(4.6f, 0, 1.0f), 0, 8, 12));
+        var julio = Vida("julio", 47);
+        julio.Agenda.Add(new("monitorear la red", new(1.6f, 0, 13.55f), 0, 30, 60));
+        julio.Agenda.Add(new("revisar el rack", new(4.05f, 0, 15.4f), Mathf.Pi, 40, 70));
+        julio.Agenda.Add(new("coordinar con Patricia", new(-4.0f, 0, 13.9f), -Mathf.Pi / 2, 12, 20, "patricia"));
+        AddChild(marco);
+        AddChild(julio);
     }
 
     public void AplicarAjustes()
@@ -272,7 +303,8 @@ public partial class Main : Node3D
         float dx = l.Mira.X - p.X, dz = l.Mira.Y - p.Z, d = Mathf.Sqrt(dx * dx + dz * dz);
         if (k != "zona" && d < 1.8f) { Hud.Flecha(false); return; }
         var ang = Mathf.Atan2(-dx, -dz) - Yo.Giro;
-        var nombres = new Dictionary<string, string> { ["carla"] = "Carla", ["diego"] = "Diego", ["pc"] = "Mi computadora", ["servidor"] = "Servidor", ["router"] = "Router", ["zona"] = "Zona segura", ["salida"] = "Salida" };
+        var nombres = new Dictionary<string, string> { ["carla"] = "Carla", ["diego"] = "Diego", ["pc"] = "Mi computadora", ["servidor"] = "Servidor", ["router"] = "Router", ["zona"] = "Zona segura", ["salida"] = "Salida",
+            ["soporte"] = "Soporte técnico", ["redes"] = "Servidores y redes", ["banco_pc"] = "Banco de pruebas", ["rack_red"] = "Rack de red", ["impresora_soporte"] = "Impresora de soporte", ["impresora_datos"] = "Impresora de datos", ["patricia"] = "Patricia", ["julio"] = "Julio" };
         Hud.Flecha(true, -ang, $"{nombres.GetValueOrDefault(k, k)} · {d:0} m");
     }
 }

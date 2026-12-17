@@ -68,6 +68,9 @@ public partial class Oficina : Node3D
         PizarraYReloj();
         Seguridad();
         Impresora();
+        Anexo();          // Fase 7: pasillo, soporte técnico y centro de servidores y redes
+        Navegacion();     // malla de navegación de todo el piso (antes de las puertas y las personas)
+        Puertas();
     }
 
     // ---------- utilidades ----------
@@ -300,7 +303,7 @@ public partial class Oficina : Node3D
         Pared(-AN, FO, -1.6f, FO);
         Pared(-0.4f, FO, AN, FO);
         Pared(-1.6f, FO, -0.4f, FO, 2.2f, ALTO, colision: false);
-        Solido(this, new Vector3(1.2f, ALTO, 0.12f), new Vector3(-1, ALTO / 2, FO));   // puerta cerrada
+        // la puerta sur (x = -1) es automática y da al pasillo de la Fase 7: ver OficinaAnexo.cs
         // zócalo
         Caja(this, new Vector3(AN * 2, 0.1f, 0.02f), new Vector3(0, 0.05f, FO - 0.07f), Materiales.Get("plastico"), 0, false);
         Caja(this, new Vector3(0.02f, 0.1f, FO * 2), new Vector3(-AN + 0.07f, 0.05f, 0), Materiales.Get("plastico"), 0, false);
@@ -528,8 +531,6 @@ public partial class Oficina : Node3D
         salida.GetChild<MeshInstance3D>(0).MaterialOverride = Materiales.Emisivo("#0a8f3c", 1.2f);
         foreach (var (x, z, r) in new[] { (-AN + 0.07f, -3f, Mathf.Pi / 2), (AN - 0.07f, -3f, -Mathf.Pi / 2), (-AN + 0.07f, 1.6f, Mathf.Pi / 2) })
             Cartel(new Vector3(x, 2.2f, z), r, 0.5f, 0.18f, "#0a8f3c", "RUTA DE EVACUACIÓN", 0.05f);
-        Caja(this, new Vector3(1.2f, 2.18f, 0.06f), new Vector3(-1, 1.09f, FO), Materiales.Get("puerta"));
-        Caja(this, new Vector3(0.25f, 0.03f, 0.06f), new Vector3(-0.6f, 1.05f, FO - 0.06f), Materiales.Get("metal"));
         var ext = Grupo(0.2f, FO - 0.18f);
         Cilindro(ext, 0.08f, 0.08f, 0.5f, new Vector3(0, 0.65f, 0), Materiales.Get("rojo"), 18);
         Cilindro(ext, 0.03f, 0.04f, 0.08f, new Vector3(0, 0.94f, 0), Materiales.Get("negro"), 10);
@@ -541,10 +542,9 @@ public partial class Oficina : Node3D
 
     void Impresora()
     {
+        // impresora del área de datos (Fase 7: es un equipo con estado propio que puede fallar)
         var imp = Grupo(4.6f, 0.2f);
-        Caja(imp, new Vector3(0.6f, 0.75f, 0.55f), new Vector3(0, 0.375f, 0), Materiales.Get("blanco"));
-        Caja(imp, new Vector3(0.6f, 0.35f, 0.55f), new Vector3(0, 0.93f, 0), Materiales.Color3("#d8d9d6", 0.5f));
-        Solido(imp, new Vector3(0.6f, 1.1f, 0.56f), new Vector3(0, 0.55f, 0));
+        Equipos["impresora_datos"] = ArmarImpresora(imp, "impresora_datos");
     }
 
     /// <summary>Escribe el avance en la pizarra (pintarPizarra del HTML).</summary>
