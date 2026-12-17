@@ -69,6 +69,7 @@ public partial class Oficina : Node3D
         Seguridad();
         Impresora();
         Anexo();          // Fase 7: pasillo, soporte técnico y centro de servidores y redes
+        ArmarPiso4();     // Fase 7: piso 4 (desarrollo, ciberseguridad, gerencia, reuniones) y ascensor
         Navegacion();     // malla de navegación de todo el piso (antes de las puertas y las personas)
         Puertas();
     }
@@ -109,10 +110,14 @@ public partial class Oficina : Node3D
         return a;
     }
 
+    /// <summary>Dónde agregan los ayudantes (Grupo, Cartel, Pared, Modelo): la oficina, o el piso que se está armando.</summary>
+    Node3D? _raiz;
+    Node3D Raiz => _raiz ?? this;
+
     Node3D Grupo(float x, float z, float rot = 0, Node3D? padre = null)
     {
         var g = new Node3D { Position = new Vector3(x, 0, z), Rotation = new Vector3(0, rot, 0) };
-        (padre ?? this).AddChild(g);
+        (padre ?? Raiz).AddChild(g);
         return g;
     }
 
@@ -135,7 +140,7 @@ public partial class Oficina : Node3D
     Node3D Cartel(Vector3 pos, float rotY, float w, float h, string fondo, string texto, float tamTexto, string colorTexto = "#ffffff")
     {
         var g = new Node3D { Position = pos, Rotation = new Vector3(0, rotY, 0) };
-        AddChild(g);
+        Raiz.AddChild(g);
         // borde blanco (como la señalización de seguridad real) y fondo mate: se lee aun con luz rasante
         Caja(g, new Vector3(w, h, 0.01f), Vector3.Zero, Materiales.Color3("#f2f1ec", 0.85f), 0, false);
         Caja(g, new Vector3(w - 0.03f, h - 0.03f, 0.012f), Vector3.Zero, Materiales.Color3(fondo, 0.85f), 0, false);
@@ -156,7 +161,7 @@ public partial class Oficina : Node3D
         var m = ps.Instantiate<Node3D>();
         var g = new Node3D { Position = new Vector3(x, y, z), Rotation = new Vector3(0, rot, 0), Name = nombre };
         g.AddChild(m);
-        (padre ?? this).AddChild(g);
+        (padre ?? Raiz).AddChild(g);
         var caja = Aabb(m, Transform3D.Identity);
         if (alto > 0 && caja.Size.Y > 0.001f)
         {
@@ -275,8 +280,8 @@ public partial class Oficina : Node3D
         var largo = new Vector2(x2 - x1, z2 - z1).Length();
         var rot = -Mathf.Atan2(z2 - z1, x2 - x1);
         var pos = new Vector3((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
-        Caja(this, new Vector3(largo, y2 - y1, grosor), pos, Materiales.Get(mat), rot);
-        if (colision) Solido(this, new Vector3(largo, ALTO, grosor), new Vector3(pos.X, ALTO / 2, pos.Z), rot);
+        Caja(Raiz, new Vector3(largo, y2 - y1, grosor), pos, Materiales.Get(mat), rot);
+        if (colision) Solido(Raiz, new Vector3(largo, ALTO, grosor), new Vector3(pos.X, ALTO / 2, pos.Z), rot);
     }
 
     void Estructura()

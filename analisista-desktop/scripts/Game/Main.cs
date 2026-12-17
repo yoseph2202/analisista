@@ -62,6 +62,20 @@ public partial class Main : Node3D
             Personas[clave] = p;
         }
 
+        // piso 4: las personas van dentro del nodo del piso (se ocultan con él)
+        foreach (var (clave, pos, rot) in new[]
+                 {
+                     ("valeria", new Vector3(-4.0f, 0, 1.6f + 0.6f), 0f),
+                     ("andres", new Vector3(3.0f, 0, -2.3f + 0.6f), 0f),
+                     ("elena", new Vector3(-4.5f, 0, 15.0f), 0f),
+                 })
+        {
+            var p = Persona.Crear(clave, pos, rot, true);
+            p.Objetivo = Yo.Camara;
+            Oficina.Piso4.AddChild(p);
+            Personas[clave] = p;
+        }
+
         Sonido = new Sonidos { Name = "Sonidos" };
         AddChild(Sonido);
         Sonido.Armar(Oficina, Personas, Yo);
@@ -256,6 +270,7 @@ public partial class Main : Node3D
         if (Ahora != Modo.Oficina) return;
         if (Inc.Usar(clave)) return;
         if (UsarSoporte(clave)) return;
+        if (clave is "ascensor" or "ascensor4") { UsarAscensor(clave == "ascensor"); return; }
         var conv = Conversaciones.Interactuar(clave, Juego.I.E, Juego.I.Casos);
         if (conv is null) return;
         if (conv.AlTerminar == Conversacion.Accion.AbrirComputadora && conv.Lineas.Count == 0) { SentarseEnPc(conv.CasoId); return; }
@@ -317,6 +332,22 @@ public partial class Main : Node3D
         return false;
     }
 
+    /// <summary>El ascensor del pasillo: lleva del piso 3 al 4 y vuelve (fundido, puertas y sonido).</summary>
+    async void UsarAscensor(bool subir)
+    {
+        var l = Oficina.Lugares[subir ? "ascensor4" : "ascensor"];
+        Sonido.Efecto("pitido", -20);
+        await Hud.FundidoConTexto(subir ? "Piso 4" : "Piso 3", subir ? "Desarrollo · Ciberseguridad · Gerencia · Sala de reuniones" : "Análisis de datos · Soporte técnico · Servidores y redes", 1.2f,
+            () => { Yo.Teletransportar(l.Pos, new Vector2(l.Pos.X, l.Pos.Z + 2), 0); AjustarPisos(); });
+    }
+
+    /// <summary>Solo se dibuja el piso 4 si el jugador está en él.</summary>
+    void AjustarPisos()
+    {
+        var en4 = Oficina.EnPiso4(Yo.GlobalPosition);
+        if (Oficina.Piso4.Visible != en4) Oficina.Piso4.Visible = en4;
+    }
+
     static readonly HashSet<string> Talleres = new() { "rack_red", "modem_isp", "impresora_datos", "impresora_soporte", "banco_pc" };
 
     /// <summary>Abre el minijuego del equipo del ticket (router, impresora o computadora).</summary>
@@ -371,6 +402,7 @@ public partial class Main : Node3D
         _tReloj -= delta;
         if (_tReloj <= 0) { _tReloj = 1; Oficina.ActualizarReloj(); }
         Hud.Fps(Juego.I.Graficos.MostrarFps);
+        AjustarPisos();
         PintarFlecha();
     }
 
@@ -381,11 +413,14 @@ public partial class Main : Node3D
         var k = Guia ?? GuiaTicket ?? (c is null ? null : Juego.I.E.Est(c.Id).Ticket ? "pc" : "carla");
         if (k is null || !Oficina.Lugares.TryGetValue(k, out var l)) { Hud.Flecha(false); return; }
         var p = Yo.GlobalPosition;
+        // si el destino está en el otro piso, la flecha lleva al ascensor
+        if (Oficina.EnPiso4(l.Pos) != Oficina.EnPiso4(p)) { k = Oficina.EnPiso4(p) ? "ascensor4" : "ascensor"; l = Oficina.Lugares[k]; }
         float dx = l.Mira.X - p.X, dz = l.Mira.Y - p.Z, d = Mathf.Sqrt(dx * dx + dz * dz);
         if (k != "zona" && d < 1.8f) { Hud.Flecha(false); return; }
         var ang = Mathf.Atan2(-dx, -dz) - Yo.Giro;
         var nombres = new Dictionary<string, string> { ["carla"] = "Carla", ["diego"] = "Diego", ["pc"] = "Mi computadora", ["servidor"] = "Servidor", ["router"] = "Router", ["zona"] = "Zona segura", ["salida"] = "Salida",
-            ["soporte"] = "Soporte técnico", ["redes"] = "Servidores y redes", ["banco_pc"] = "Banco de pruebas", ["rack_red"] = "Rack de red", ["impresora_soporte"] = "Impresora de soporte", ["impresora_datos"] = "Impresora de datos", ["patricia"] = "Patricia", ["julio"] = "Julio" };
+            ["soporte"] = "Soporte técnico", ["redes"] = "Servidores y redes", ["banco_pc"] = "Banco de pruebas", ["rack_red"] = "Rack de red", ["impresora_soporte"] = "Impresora de soporte", ["impresora_datos"] = "Impresora de datos", ["patricia"] = "Patricia", ["julio"] = "Julio",
+            ["ascensor"] = "Ascensor", ["ascensor4"] = "Ascensor", ["desarrollo"] = "Desarrollo", ["ciberseguridad"] = "Ciberseguridad", ["gerencia"] = "Gerencia", ["reuniones"] = "Sala de reuniones" };
         Hud.Flecha(true, -ang, $"{nombres.GetValueOrDefault(k, k)} · {d:0} m");
     }
 }

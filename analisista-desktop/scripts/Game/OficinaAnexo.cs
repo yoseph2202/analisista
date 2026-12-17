@@ -157,7 +157,7 @@ public partial class Oficina
         Cartel(new Vector3(4.5f, 2.42f, PasilloSur - 0.075f), Mathf.Pi, 1.25f, 0.2f, "#23406b", "SERVIDORES Y REDES", 0.05f);
         // directorio del piso
         Cartel(new Vector3(1.4f, 1.55f, FO + 0.075f), 0, 0.9f, 0.78f, "#1c1e20",
-            "DIRECTORIO · PISO 3\n\nAnálisis de datos  ↑\nSoporte técnico  ↓ izquierda\nServidores y redes  ↓ derecha\n\nPiso 4 (en obras):\nDesarrollo · Ciberseguridad\nGerencia · Sala de reuniones", 0.034f, "#f2f1ec");
+            "DIRECTORIO · PISO 3\n\nAnálisis de datos  ↑\nSoporte técnico  ↓ izquierda\nServidores y redes  ↓ derecha\n\nPiso 4 (ascensor →):\nDesarrollo · Ciberseguridad\nGerencia · Sala de reuniones", 0.034f, "#f2f1ec");
         // fondo del pasillo: recepción (oeste) y almacén de equipos (este), todavía en remodelación
         foreach (var (x, rot, texto) in new[] { (-AN + 0.075f, Mathf.Pi / 2, "RECEPCIÓN"), (AN - 0.075f, -Mathf.Pi / 2, "ALMACÉN DE EQUIPOS") })
         {
@@ -373,7 +373,7 @@ public partial class Oficina
         {
             CellSize = 0.1f, CellHeight = 0.05f, AgentRadius = 0.3f, AgentHeight = 1.75f, AgentMaxClimb = 0.1f, AgentMaxSlope = 20,
             GeometryParsedGeometryType = NavigationMesh.ParsedGeometryType.StaticColliders, GeometryCollisionMask = CapaMundo,
-            FilterBakingAabb = new Aabb(new Vector3(-AN, -0.5f, -FO), new Vector3(AN * 2, ALTO, Sur + FO)),
+            FilterBakingAabb = new Aabb(new Vector3(-AN, -0.5f, -FO), new Vector3(AN * 2, AlturaPiso4 + ALTO, Sur + FO)),   // los dos pisos
         };
         var fuente = new NavigationMeshSourceGeometryData3D();
         NavigationServer3D.ParseSourceGeometryData(malla, fuente, this);

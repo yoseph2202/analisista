@@ -27,12 +27,17 @@ public static class Conversaciones
         ["banco_pc"] = "Usar el banco de pruebas", ["impresora_soporte"] = "Revisar la impresora", ["impresora_datos"] = "Revisar la impresora",
         ["rack_red"] = "Revisar el rack de red", ["modem_isp"] = "Mirar el equipo del proveedor", ["almacen"] = "Ver el almacén de repuestos",
         ["tablero"] = "Mirar el tablero de tickets", ["en_obras"] = "Mirar la puerta",
+        ["ascensor"] = "Subir al piso 4", ["ascensor4"] = "Bajar al piso 3",
+        ["valeria"] = "Hablar con Valeria", ["andres"] = "Hablar con Andrés", ["elena"] = "Hablar con la gerente",
+        ["sprint"] = "Mirar el tablero del sprint", ["soc_muro"] = "Mirar el muro de monitoreo", ["firewall"] = "Mirar el firewall",
+        ["indicadores"] = "Mirar los indicadores", ["reunion"] = "Mirar la pantalla de la sala",
     };
 
     public static readonly Dictionary<string, string> Nombres = new()
     {
         ["carla"] = "Carla", ["diego"] = "Diego", ["rosa"] = "Rosa", ["luis"] = "Luis", ["ana"] = "Ana",
         ["patricia"] = "Patricia", ["marco"] = "Marco", ["julio"] = "Julio",
+        ["valeria"] = "Valeria", ["andres"] = "Andrés", ["elena"] = "Elena",
     };
 
     public static Conversacion? Interactuar(string k, Estado e, IReadOnlyList<Caso> casos)
@@ -84,6 +89,14 @@ public static class Conversaciones
             case "almacen": return Conversacion.Yo("Estantes con repuestos rotulados: memorias RAM, discos, fuentes, tóner, cables de red y un par de switches.");
             case "tablero": return Conversacion.Yo("El tablero de tickets de soporte. Ahí se ve qué está pendiente y qué se resolvió hoy.");
             case "en_obras": return Conversacion.Yo("\"En remodelación\". Pronto abrirán esta parte del piso.");
+            case "valeria": return new() { Lineas = { new("valeria", $"¡Hola, {n}! Soy Valeria, líder de desarrollo. Aquí hacemos el portal de clientes y los programas internos."), new("valeria", "Cuando un sistema falla, no basta con reiniciarlo: hay que leer el error, reproducirlo y corregir el código. Pronto te paso casos.") } };
+            case "andres": return new() { Lineas = { new("andres", $"Hola, {n}. Andrés, analista del SOC, el centro de operaciones de seguridad."), new("andres", "Vigilamos correos sospechosos, inicios de sesión raros y el firewall. La regla de oro: ante la duda, no hagas clic y avísanos.") } };
+            case "elena": return new() { Lineas = { new("elena", $"Buenos días, {n}. Soy Elena Rojas, gerente general de Andes Data."), new("elena", "Me han contado de tu trabajo. Aquí medimos todo con datos: tickets resueltos, tiempos y satisfacción de cada área. Sigue así.") } };
+            case "sprint": return Conversacion.Yo("El tablero del sprint 14: tarjetas en «por hacer», «en curso», «en revisión» y «hecho». El portal de clientes sale pronto.");
+            case "soc_muro": return Conversacion.Yo("El muro del SOC: un mapa con intentos de ataque bloqueados, alertas abiertas y el tráfico de la red en tiempo real.");
+            case "firewall": return Conversacion.Yo("El firewall del piso: todo el tráfico de internet pasa por aquí y se filtra con reglas.");
+            case "indicadores": return Conversacion.Yo("Los indicadores de la empresa: tickets por área, tiempos de respuesta y satisfacción.");
+            case "reunion": return Conversacion.Yo("La pantalla de la sala de reuniones, con la agenda del día.");
         }
         return null;
     }

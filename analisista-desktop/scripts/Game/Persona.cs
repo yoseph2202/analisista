@@ -27,6 +27,10 @@ public partial class Persona : Node3D
         ["patricia"] = new("persona_mujer", new(1.25f, 1.1f, 1.0f), "Hair_Buns", "#1e1612", "#2f3b55", "#22252c", "#121212", 1.62f),
         ["marco"] = new("persona_hombre", new(1.3f, 1.15f, 1.05f), "Hair_Buzzed", "#2b2018", "#c4622d", "#2f3540", "#3a2a1c", 1.72f, MangaCorta: true),
         ["julio"] = new("persona_hombre", new(0.95f, 0.84f, 0.78f), "Hair_SimpleParted", "#141010", "#23406b", "#3b3a36", "#151515", 1.77f, Barba: true),
+        // piso 4: desarrollo, ciberseguridad y gerencia
+        ["valeria"] = new("persona_mujer", new(1.05f, 0.92f, 0.84f), "Hair_Long", "#120d0a", "#2d6a4f", "#2b2f3a", "#141414", 1.63f),
+        ["andres"] = new("persona_hombre", new(1.2f, 1.06f, 0.96f), "Hair_Buzzed", "#201812", "#3c096c", "#22252c", "#121212", 1.75f),
+        ["elena"] = new("persona_mujer", new(1.4f, 1.25f, 1.15f), "Hair_Buns", "#5a4030", "#1c1e20", "#1c1e20", "#2a1a12", 1.66f),
     };
 
     static readonly Dictionary<string, string> Ropa = new();

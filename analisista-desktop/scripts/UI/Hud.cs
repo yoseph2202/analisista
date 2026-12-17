@@ -230,7 +230,7 @@ public partial class Hud : CanvasLayer
         var fila = new HFlowContainer();
         fila.AddThemeConstantOverride("h_separation", 8);
         fila.AddThemeConstantOverride("v_separation", 8);
-        foreach (var (k, t) in new[] { ("carla", "Con Carla"), ("diego", "Con Diego"), ("pc", "A mi computadora"), ("cafe", "A la cafetera"), ("servidor", "Al cuarto de servidores"), ("soporte", "A Soporte técnico"), ("redes", "A Servidores y redes") })
+        foreach (var (k, t) in new[] { ("carla", "Con Carla"), ("diego", "Con Diego"), ("pc", "A mi computadora"), ("cafe", "A la cafetera"), ("servidor", "Al cuarto de servidores"), ("soporte", "A Soporte técnico"), ("redes", "A Servidores y redes"), ("pasillo4", "Al piso 4") })
         {
             var b = new Button { Text = t };
             b.AddThemeStyleboxOverride("normal", Tema.Caja(Tema.Panel, 10, Tema.Linea, 2, 12));

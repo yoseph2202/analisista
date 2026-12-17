@@ -70,7 +70,7 @@ public partial class PruebaHumo : Node
         m.IrAOficina();
         await Cuadros(5);
         var personasConEsqueleto = m.Personas.Values.Count(p => p.FindChildren("*", "Skeleton3D", true, false).Count > 0);
-        Comprobar(personasConEsqueleto == m.Personas.Count && m.Personas.Count == 8, $"Las 8 personas tienen cuerpo con esqueleto ({personasConEsqueleto})");
+        Comprobar(personasConEsqueleto == m.Personas.Count && m.Personas.Count == 11, $"Las 11 personas tienen cuerpo con esqueleto ({personasConEsqueleto})");
         var cuerpos = m.Oficina.FindChildren("*", "StaticBody3D", true, false).Count;
         Comprobar(cuerpos > 35, $"La oficina tiene colisiones físicas ({cuerpos} cuerpos)");
         if (m.Ahora == Main.Modo.Conversando) { while (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(2); } }
@@ -79,8 +79,9 @@ public partial class PruebaHumo : Node
         m.Hud.MostrarEntrar(false);
         m.Yo.Activo = true;
         await Captura("01_entrada");
-        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarSoporte(m); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
+        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-piso4")) { await ProbarPiso4(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
 
         // 2. colisiones: caminar 3 s contra el ventanal norte
         m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
@@ -106,6 +107,7 @@ public partial class PruebaHumo : Node
         // ningún objeto de la oficina es más alto que el techo (modelos con otra unidad de medida)
         var gigantes = m.Oficina.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
             .Select(mi => (mi, bb: mi.GlobalTransform * mi.GetAabb())).Where(t => Mathf.Abs(t.bb.GetCenter().X) < Oficina.AN && Mathf.Abs(t.bb.GetCenter().Z) < Oficina.FO)   // lo de afuera (ciudad) no cuenta
+            .Where(t => t.mi.GetParent() != m.Oficina.Piso4)   // losas y techo del piso 4 (estructura, no muebles)
             .Where(t => t.bb.Size.Y > 3.1f || t.bb.Size.X > 20f || t.bb.Size.Z > 16f)
             .Select(t => $"{t.mi.GetParent().Name}/{t.mi.Name} {t.bb.Size}").ToList();
         Comprobar(gigantes.Count == 0, "Ningún mueble atraviesa paredes ni techo por su tamaño" + (gigantes.Count > 0 ? ": " + string.Join(", ", gigantes) : ""));
@@ -220,6 +222,7 @@ public partial class PruebaHumo : Node
         await ProbarIncidentes(m);
         await ProbarRutina(m);
         await ProbarEdificio(m);
+        await ProbarPiso4(m);
         await ProbarSoporte(m);
 
         // 8. guardado: el archivo existe y se puede leer
@@ -529,5 +532,64 @@ public partial class PruebaHumo : Node
         Juego.I.Guardar();
         var e2 = Core.Estado.DesdeJson(Juego.LeerTexto("user://prueba-partida.json"));
         Comprobar(e2.Soporte is { VioIntro: true } && e2.Soporte.Tickets.Count == s.Tickets.Count, "Los tickets se guardan en la partida");
+    }
+
+    async Task Usar(Main m)
+    {
+        Input.ActionPress(Entradas.Usar);
+        m.Yo._UnhandledInput(new InputEventAction { Action = Entradas.Usar, Pressed = true });
+        Input.ActionRelease(Entradas.Usar);
+        await Cuadros(4);
+    }
+
+    async Task Apuntar(Main m, string k, float pitch)
+    {
+        var l = Oficina.Lugares[k];
+        m.Yo.Teletransportar(l.Pos, l.Mira, pitch);
+        await Fisica(8);
+        await Cuadros(4);
+    }
+
+    /// <summary>Fase 7: el piso 4 (desarrollo, ciberseguridad, gerencia y reuniones) y el ascensor.</summary>
+    async Task ProbarPiso4(Main m)
+    {
+        GD.Print("Fase 7: piso 4 y ascensor");
+        await Apuntar(m, "ascensor", -0.1f);
+        Comprobar(m.Yo.Apuntado == "ascensor", $"Se puede llamar al ascensor desde el pasillo (apunta: '{m.Yo.Apuntado}')");
+        Comprobar(!m.Oficina.Piso4.Visible, "En el piso 3 no se dibuja el piso 4");
+        await Usar(m);
+        await Esperar(() => Oficina.EnPiso4(m.Yo.GlobalPosition), m, 400);
+        await Cuadros(10);
+        Comprobar(Oficina.EnPiso4(m.Yo.GlobalPosition) && m.Oficina.Piso4.Visible, $"El ascensor sube al piso 4 (y={m.Yo.GlobalPosition.Y:0.0})");
+        await Fisica(30);
+        Comprobar(Oficina.EnPiso4(m.Yo.GlobalPosition), "En el piso 4 se está de pie sobre el piso (no se cae)");
+        var mapa = m.Oficina.GetWorld3D().NavigationMap;
+        var desde = Oficina.Lugares["ascensor4"].Pos;
+        foreach (var k in new[] { "desarrollo", "ciberseguridad", "gerencia", "reuniones", "valeria", "andres", "elena" })
+        {
+            var meta = Oficina.Lugares[k].Pos;
+            var ruta = NavigationServer3D.MapGetPath(mapa, desde, meta, true);
+            var fin = ruta.Length > 0 ? ruta[^1] : desde;
+            Comprobar(ruta.Length > 1 && new Vector2(fin.X - meta.X, fin.Z - meta.Z).Length() < 0.5f && Mathf.Abs(fin.Y - meta.Y) < 0.5f, $"Piso 4: hay camino desde el ascensor hasta {k}");
+        }
+        foreach (var (k, pitch) in new[] { ("valeria", -0.3f), ("andres", -0.3f), ("elena", -0.25f) })
+        {
+            await Apuntar(m, k, pitch);
+            Comprobar(m.Yo.Apuntado == k, $"Piso 4: puedo hablar con {k} (apunta: '{m.Yo.Apuntado}')");
+        }
+        await Apuntar(m, "desarrollo", -0.05f);
+        await Captura("20_desarrollo");
+        await Apuntar(m, "ciberseguridad", 0.05f);
+        await Captura("21_ciberseguridad");
+        await Apuntar(m, "gerencia", -0.1f);
+        await Captura("22_gerencia");
+        await Apuntar(m, "reuniones", -0.1f);
+        await Captura("23_reuniones");
+        await Apuntar(m, "ascensor4", -0.1f);
+        Comprobar(m.Yo.Apuntado == "ascensor4", $"En el piso 4 está el ascensor para bajar (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Esperar(() => !Oficina.EnPiso4(m.Yo.GlobalPosition), m, 400);
+        await Cuadros(6);
+        Comprobar(!Oficina.EnPiso4(m.Yo.GlobalPosition) && !m.Oficina.Piso4.Visible, "El ascensor baja al piso 3 y el piso 4 deja de dibujarse");
     }
 }

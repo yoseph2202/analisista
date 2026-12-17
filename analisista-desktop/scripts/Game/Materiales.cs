@@ -263,6 +263,25 @@ public static class Materiales
             img.FillRect(new Rect2I(360, 60, 50, 50), Hex("#ff2e7e"));
             return ImageTexture.CreateFromImage(img);
         }
+        if (tipo is "codigo" or "alertas")
+        {
+            // editor de código oscuro, o consola de alertas del SOC
+            img.Fill(Hex(tipo == "codigo" ? "#1e1f29" : "#0d1117"));
+            img.FillRect(new Rect2I(0, 0, w, 18), Hex(tipo == "codigo" ? "#2d2f3d" : "#3c096c"));
+            string[] colores = tipo == "codigo" ? new[] { "#ff79c6", "#8be9fd", "#50fa7b", "#f1fa8c", "#bd93f9", "#6272a4" } : new[] { "#ff4d4d", "#ffb000", "#8be9fd", "#6c757d", "#50fa7b" };
+            for (var y = 28; y < h - 8; y += 14)
+            {
+                var x = 12 + (tipo == "codigo" ? 18 * rnd.Next(4) : 0);
+                if (tipo == "alertas") img.FillRect(new Rect2I(8, y, 6, 8), Hex(colores[rnd.Next(2)]));
+                for (var k = 0; k < 1 + rnd.Next(4) && x < w - 30; k++)
+                {
+                    var largo = 20 + rnd.Next(90);
+                    img.FillRect(new Rect2I(x + (tipo == "alertas" ? 12 : 0), y, Math.Min(largo, w - x - 20), 7), Hex(colores[rnd.Next(colores.Length)]));
+                    x += largo + 8;
+                }
+            }
+            return ImageTexture.CreateFromImage(img);
+        }
         img.Fill(Hex("#f4f6f7"));
         img.FillRect(new Rect2I(0, 0, w, 22), Hex("#1b7a9a"));
         if (tipo == "tabla")
