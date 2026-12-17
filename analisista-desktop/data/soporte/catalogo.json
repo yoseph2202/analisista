@@ -14,7 +14,8 @@
     "impresoras": "Impresoras",
     "hardware": "Hardware",
     "seguridad": "Ciberseguridad",
-    "desarrollo": "Desarrollo"
+    "desarrollo": "Desarrollo",
+    "servidores": "Servidores"
   },
 
   "equipos": {
@@ -204,6 +205,39 @@
         "cod.l15": "region",
         "cod.l16": "/"
       }
+    },
+    "servidor": {
+      "nombre": "Servidor Linux srv-archivos01",
+      "especialidad": "servidores",
+      "area": "servidores",
+      "lugar": "servidor_linux",
+      "ubicacion": "Centro de servidores y redes · rack A4",
+      "variantes": {
+        "pid": [
+          "23817",
+          "24102",
+          "25560",
+          "26031"
+        ]
+      },
+      "estado": {
+        "svc.nginx": "activo",
+        "svc.smbd": "activo",
+        "svc.postgresql": "activo",
+        "svc.reportes": "activo",
+        "disco.logs": "4",
+        "logrotate": "ok",
+        "nginx.conf": "ok",
+        "cert.dias": "64",
+        "cert.cargado": "nuevo",
+        "backup.destino": "montado",
+        "backup.ultimo": "ok",
+        "proc.fuga": "no",
+        "proc.pid": "{pid}",
+        "perm.compartida": "ok",
+        "ntp": "ok",
+        "pg.conexiones": "ok"
+      }
     }
   },
 
@@ -285,7 +319,17 @@
     {"id": "cod_linea12", "equipo": "codigo", "nombre": "Editar la línea 12: {valor}", "parametros": {"valor": ["ON v.cliente_id = c.id", "ON v.id = c.id", "ON v.cliente_id = c.region"]}, "efectos": {"cod.l12": "{valor}"}},
     {"id": "cod_linea13", "equipo": "codigo", "nombre": "Editar la línea 13: {valor}", "parametros": {"valor": ["\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))", "f\"WHERE v.fecha >= '{desde}' GROUP BY c.region\", con)"]}, "efectos": {"cod.l13": "{valor}"}},
     {"id": "cod_linea15", "equipo": "codigo", "nombre": "Editar la línea 15: {valor}", "parametros": {"valor": ["region", "Region"]}, "efectos": {"cod.l15": "{valor}"}},
-    {"id": "cod_linea16", "equipo": "codigo", "nombre": "Editar la línea 16: {valor}", "parametros": {"valor": ["/", "//"]}, "efectos": {"cod.l16": "{valor}"}}
+    {"id": "cod_linea16", "equipo": "codigo", "nombre": "Editar la línea 16: {valor}", "parametros": {"valor": ["/", "//"]}, "efectos": {"cod.l16": "{valor}"}},
+    {"id": "srv_systemctl", "equipo": "servidor", "nombre": "systemctl {op} {svc}", "parametros": {"op": ["start", "restart", "reload", "stop"], "svc": ["nginx", "smbd", "postgresql", "reportes"]}, "especial": "systemctl"},
+    {"id": "srv_vaciar_logs", "equipo": "servidor", "nombre": "Borrar los logs de reportes-api de más de 7 días", "especial": "vaciar_logs"},
+    {"id": "srv_logrotate", "equipo": "servidor", "nombre": "Activar la rotación de logs (logrotate)", "efectos": {"logrotate": "ok"}},
+    {"id": "srv_nginx_editar", "equipo": "servidor", "nombre": "Corregir la línea 41 de la configuración de nginx (falta «;»)", "efectos": {"nginx.conf": "ok"}},
+    {"id": "srv_certbot", "equipo": "servidor", "nombre": "certbot renew (renovar el certificado HTTPS)", "especial": "renovar_cert"},
+    {"id": "srv_montar", "equipo": "servidor", "nombre": "mount -a (montar el NAS de respaldos)", "efectos": {"backup.destino": "montado"}},
+    {"id": "srv_respaldo", "equipo": "servidor", "nombre": "Lanzar el respaldo a mano", "especial": "respaldo"},
+    {"id": "srv_kill", "equipo": "servidor", "nombre": "kill {pid}", "parametros": {"pid": "numero"}, "especial": "kill"},
+    {"id": "srv_permisos", "equipo": "servidor", "nombre": "Restaurar los permisos de /srv/compartida (grupo empleados, 2770)", "efectos": {"perm.compartida": "ok"}},
+    {"id": "srv_ntp", "equipo": "servidor", "nombre": "Sincronizar la hora con NTP", "efectos": {"ntp": "ok"}}
   ],
 
   "fallas": [
@@ -731,7 +775,16 @@
     {"id": "cod_join", "equipo": "codigo", "titulo": "Los montos vendidos no cuadran", "dificultad": 3, "grupo": "sql", "alcance": "area", "severidad": 2, "sintomas": ["Los montos vendidos por región salen muy bajos.", "Ventas dice que Lima vendió más de 48 mil y el reporte dice 3 mil."], "causa": "El JOIN une ventas y clientes por la columna equivocada: compara el id de la venta con el id del cliente en vez de usar cliente_id.", "aplicar": {"cod.l12": ["ON v.id = c.id", "ON v.cliente_id = c.region"]}, "resuelto_si": {"cod.l12": "ON v.cliente_id = c.id"}, "solucion": [{"accion": "cod_linea12", "parametros": {"valor": "ON v.cliente_id = c.id"}}], "pistas": ["Mira las tablas: ¿qué columna de ventas apunta al cliente?", "Un JOIN mal hecho no siempre da error: a veces solo da números equivocados."], "consecuencia": "Gerencia decide con números equivocados.", "recompensa": {"xp": 50, "puntos": 16}},
     {"id": "cod_mayusculas", "equipo": "codigo", "titulo": "El reporte falla al unir ventas y metas", "dificultad": 1, "grupo": "merge", "alcance": "area", "severidad": 2, "sintomas": ["Sale KeyError: 'Region' al final del reporte.", "El reporte se cae en la línea 15."], "causa": "En la línea 15 la columna se escribió con mayúscula («Region»). En Python, «Region» y «region» son nombres distintos.", "aplicar": {"cod.l15": ["Region"]}, "resuelto_si": {"cod.l15": "region"}, "solucion": [{"accion": "cod_linea15", "parametros": {"valor": "region"}}], "pistas": ["Compara el nombre del error con las columnas del CSV y de la consulta."], "consecuencia": "Gerencia no tiene su reporte de metas.", "recompensa": {"xp": 20, "puntos": 6}},
     {"id": "cod_division", "equipo": "codigo", "titulo": "El avance sale 0 % o 100 %", "dificultad": 2, "grupo": "calculo", "alcance": "area", "severidad": 2, "sintomas": ["El avance de metas sale 0 o 100, nunca un número intermedio.", "Todas las regiones salen con 0 % o 100 % de avance."], "causa": "La línea 16 usa // (división entera, que descarta los decimales) en vez de / (división normal).", "aplicar": {"cod.l16": ["//"]}, "resuelto_si": {"cod.l16": "/"}, "solucion": [{"accion": "cod_linea16", "parametros": {"valor": "/"}}], "pistas": ["En Python, 7 // 2 da 3 y 7 / 2 da 3.5."], "consecuencia": "Gerencia decide con números equivocados.", "recompensa": {"xp": 30, "puntos": 10}},
-    {"id": "cod_inyeccion", "equipo": "codigo", "titulo": "La consulta es vulnerable a inyección SQL", "dificultad": 3, "grupo": "seguridad", "alcance": "area", "severidad": 2, "sintomas": ["En la revisión de código, Ciberseguridad marcó el reporte de metas como inseguro.", "El análisis automático dice «posible inyección SQL» en reporte_metas.py."], "causa": "La consulta arma el SQL pegando la fecha dentro del texto (f-string). Si ese valor viniera de un usuario, podría meter SQL propio. Hay que usar parámetros (?) y params=.", "aplicar": {"cod.l13": ["f\"WHERE v.fecha >= '{desde}' GROUP BY c.region\", con)"]}, "resuelto_si": {"cod.l13": "\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))"}, "solucion": [{"accion": "cod_linea13", "parametros": {"valor": "\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))"}}], "pistas": ["Corre las pruebas: una revisa justamente esto.", "Con «?» y params=, la base trata el valor como dato y nunca como código."], "consecuencia": "Un atacante podría leer o borrar datos.", "recompensa": {"xp": 50, "puntos": 16}}
+    {"id": "cod_inyeccion", "equipo": "codigo", "titulo": "La consulta es vulnerable a inyección SQL", "dificultad": 3, "grupo": "seguridad", "alcance": "area", "severidad": 2, "sintomas": ["En la revisión de código, Ciberseguridad marcó el reporte de metas como inseguro.", "El análisis automático dice «posible inyección SQL» en reporte_metas.py."], "causa": "La consulta arma el SQL pegando la fecha dentro del texto (f-string). Si ese valor viniera de un usuario, podría meter SQL propio. Hay que usar parámetros (?) y params=.", "aplicar": {"cod.l13": ["f\"WHERE v.fecha >= '{desde}' GROUP BY c.region\", con)"]}, "resuelto_si": {"cod.l13": "\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))"}, "solucion": [{"accion": "cod_linea13", "parametros": {"valor": "\"WHERE v.fecha >= ? GROUP BY c.region\", con, params=(desde,))"}}], "pistas": ["Corre las pruebas: una revisa justamente esto.", "Con «?» y params=, la base trata el valor como dato y nunca como código."], "consecuencia": "Un atacante podría leer o borrar datos.", "recompensa": {"xp": 50, "puntos": 16}},
+    {"id": "srv_samba_detenido", "equipo": "servidor", "titulo": "Servicio de carpetas compartidas detenido", "dificultad": 1, "grupo": "samba", "alcance": "area", "severidad": 3, "sintomas": ["Nadie puede abrir la carpeta compartida Z:. Dice «no se encuentra la ruta de red».", "La unidad de red compartida desapareció en todas las PC."], "causa": "Durante el mantenimiento de la madrugada alguien detuvo Samba (smbd) y no lo volvió a iniciar.", "aplicar": {"svc.smbd": "detenido"}, "resuelto_si": {"svc.smbd": "activo"}, "solucion": [{"accion": "srv_systemctl", "parametros": {"op": "start", "svc": "smbd"}}], "pistas": ["systemctl --failed o systemctl status smbd muestran qué servicio no corre.", "Un servicio detenido se inicia con systemctl start."], "consecuencia": "Nadie accede a sus archivos compartidos.", "recompensa": {"xp": 25, "puntos": 8}},
+    {"id": "srv_disco_lleno", "equipo": "servidor", "titulo": "Disco del servidor lleno por logs", "dificultad": 2, "grupo": "disco", "alcance": "area", "severidad": 3, "sintomas": ["La intranet muestra «Error 500» al abrir los reportes.", "Los reportes no cargan y el servidor responde lento."], "causa": "Los logs de la API de reportes crecieron sin control porque la rotación de logs estaba apagada; el disco llegó al 100 % y PostgreSQL se cayó.", "aplicar": {"disco.logs": "38", "logrotate": "apagado", "svc.postgresql": "fallido", "svc.reportes": "fallido"}, "resuelto_si": {"@srv_disco": "<90", "logrotate": "ok", "svc.postgresql": "activo", "svc.reportes": "activo"}, "solucion": [{"accion": "srv_vaciar_logs"}, {"accion": "srv_logrotate"}, {"accion": "srv_systemctl", "parametros": {"op": "start", "svc": "postgresql"}}, {"accion": "srv_systemctl", "parametros": {"op": "restart", "svc": "reportes"}}], "pistas": ["df -h dice cuánto disco queda; du -sh /var/log/* dice qué ocupa.", "Si solo borras, en unas semanas se llena otra vez: activa logrotate."], "consecuencia": "La intranet de reportes está caída.", "recompensa": {"xp": 55, "puntos": 18}},
+    {"id": "srv_nginx_config", "equipo": "servidor", "titulo": "Error de configuración en nginx", "dificultad": 2, "grupo": "nginx", "alcance": "area", "severidad": 3, "sintomas": ["La intranet no abre: «No se puede acceder a este sitio».", "Desde que editaron la intranet ayer en la noche, no carga."], "causa": "Alguien editó la configuración de nginx y olvidó un punto y coma en la línea 41. Al reiniciar, nginx no arrancó.", "aplicar": {"nginx.conf": "error", "svc.nginx": "fallido"}, "resuelto_si": {"nginx.conf": "ok", "svc.nginx": "activo"}, "solucion": [{"accion": "srv_nginx_editar"}, {"accion": "srv_systemctl", "parametros": {"op": "restart", "svc": "nginx"}}], "pistas": ["nginx -t revisa la configuración y dice la línea con el error.", "Antes de reiniciar nginx, pruébala siempre con nginx -t."], "consecuencia": "Nadie entra a la intranet.", "recompensa": {"xp": 45, "puntos": 15}},
+    {"id": "srv_certificado", "equipo": "servidor", "titulo": "Certificado HTTPS vencido", "dificultad": 2, "grupo": "cert", "alcance": "area", "severidad": 2, "sintomas": ["El navegador dice «La conexión no es privada» al entrar a la intranet.", "Chrome muestra NET::ERR_CERT_DATE_INVALID en la intranet."], "causa": "La renovación automática del certificado falló hace semanas y nadie lo notó; venció hace 3 días.", "aplicar": {"cert.dias": "-3"}, "resuelto_si": {"cert.dias": ">0", "cert.cargado": "nuevo"}, "solucion": [{"accion": "srv_certbot"}, {"accion": "srv_systemctl", "parametros": {"op": "reload", "svc": "nginx"}}], "pistas": ["certbot certificates muestra cuántos días le quedan.", "Después de renovar, nginx tiene que recargarse para usar el certificado nuevo."], "consecuencia": "Los empleados se acostumbran a ignorar avisos de seguridad.", "recompensa": {"xp": 40, "puntos": 13}},
+    {"id": "srv_respaldo", "equipo": "servidor", "titulo": "Falló el respaldo nocturno", "dificultad": 2, "grupo": "respaldo", "alcance": "area", "severidad": 2, "sintomas": ["El correo automático dice «Respaldo nocturno: FALLIDO».", "Julio pide revisar por qué no hay respaldo de anoche."], "causa": "Tras un reinicio, el NAS de respaldos no se montó en /mnt/nas y el respaldo de las 2:00 falló.", "aplicar": {"backup.destino": "desmontado", "backup.ultimo": "fallido"}, "resuelto_si": {"backup.destino": "montado", "backup.ultimo": "ok"}, "solucion": [{"accion": "srv_montar"}, {"accion": "srv_respaldo"}], "pistas": ["Lee el log del respaldo: cat /var/log/respaldo.log.", "df -h o mount muestran si /mnt/nas está montado."], "consecuencia": "Si algo se pierde hoy, no hay copia.", "recompensa": {"xp": 40, "puntos": 13}},
+    {"id": "srv_proceso", "equipo": "servidor", "titulo": "Un proceso se come la CPU", "dificultad": 1, "grupo": "cpu", "alcance": "area", "severidad": 2, "sintomas": ["Todo lo del servidor anda lentísimo: abrir un archivo tarda un minuto.", "La intranet responde muy lento desde la madrugada."], "causa": "El script reporte_nocturno.py se quedó en un bucle y consume el 100 % de la CPU.", "aplicar": {"proc.fuga": "si"}, "resuelto_si": {"proc.fuga": "no"}, "solucion": [{"accion": "srv_kill", "parametros": {"pid": "{proc.pid}"}}], "pistas": ["top muestra qué proceso consume más CPU y su PID.", "Mata solo ese proceso; no toques los de postgres, nginx o systemd."], "consecuencia": "Todos trabajan lento.", "recompensa": {"xp": 30, "puntos": 10}},
+    {"id": "srv_permisos", "equipo": "servidor", "titulo": "Permiso denegado en la carpeta compartida", "dificultad": 2, "grupo": "permisos", "alcance": "area", "severidad": 2, "sintomas": ["Al abrir la carpeta compartida sale «No tiene permiso para acceder».", "Desde esta mañana nadie puede entrar a la carpeta compartida, salvo Kevin."], "causa": "Al ordenar archivos, alguien cambió el dueño y los permisos de /srv/compartida: ahora solo su usuario puede entrar.", "aplicar": {"perm.compartida": "mal"}, "resuelto_si": {"perm.compartida": "ok"}, "solucion": [{"accion": "srv_permisos"}], "pistas": ["ls -l /srv muestra el dueño, el grupo y los permisos.", "La carpeta debe pertenecer al grupo empleados con permisos 2770."], "consecuencia": "El área no puede abrir sus archivos.", "recompensa": {"xp": 35, "puntos": 11}},
+    {"id": "srv_hora", "equipo": "servidor", "titulo": "Hora del servidor desfasada", "dificultad": 1, "grupo": "hora", "alcance": "area", "severidad": 2, "sintomas": ["No puedo entrar a la carpeta compartida: me pide la contraseña una y otra vez.", "Las credenciales correctas no funcionan en la unidad de red."], "causa": "El servidor perdió la sincronización con NTP y su reloj va 2 horas adelantado; la autenticación Kerberos rechaza la diferencia.", "aplicar": {"ntp": "desfasado"}, "resuelto_si": {"ntp": "ok"}, "solucion": [{"accion": "srv_ntp"}], "pistas": ["journalctl -u smbd muestra el error de Kerberos.", "timedatectl dice si el reloj está sincronizado."], "consecuencia": "Nadie entra a la carpeta compartida.", "recompensa": {"xp": 25, "puntos": 8}},
+    {"id": "srv_conexiones", "equipo": "servidor", "titulo": "La base de datos rechaza conexiones", "dificultad": 3, "grupo": "pg", "alcance": "area", "severidad": 3, "sintomas": ["La intranet de reportes dice «too many clients already».", "Los reportes fallan a ratos con un error de base de datos."], "causa": "La API de reportes abre conexiones y no las cierra: acaparó las 100 conexiones de PostgreSQL. Hay que reiniciar la API (no la base de datos).", "aplicar": {"pg.conexiones": "llenas"}, "resuelto_si": {"pg.conexiones": "ok", "svc.postgresql": "activo", "svc.reportes": "activo"}, "solucion": [{"accion": "srv_systemctl", "parametros": {"op": "restart", "svc": "reportes"}}], "pistas": ["journalctl -u postgresql dice quién tiene las conexiones.", "Reiniciar la base de datos corta a todos; reinicia solo lo que acapara."], "consecuencia": "Los reportes fallan para todos.", "recompensa": {"xp": 50, "puntos": 16}}
   ],
 
   "empleados": [

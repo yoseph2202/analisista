@@ -38,7 +38,7 @@ public sealed class MotorIncidentes
     public MotorIncidentes(Catalogo cat)
     {
         Cat = cat;
-        _sims = new ISimulador[] { new SimRed(), new SimImpresora(), new SimPc(), new SimSeguridad(), new SimCodigo() }.ToDictionary(s => s.Tipo);
+        _sims = new ISimulador[] { new SimRed(), new SimImpresora(), new SimPc(), new SimSeguridad(), new SimCodigo(), new SimServidor() }.ToDictionary(s => s.Tipo);
         foreach (var k in cat.Equipos.Keys)
             if (!_sims.ContainsKey(k)) throw new FormatException($"No hay simulador para el equipo «{k}»");
     }
@@ -118,6 +118,7 @@ public sealed class MotorIncidentes
                 "pc" => $"{def.Nombre} {e["pc.nombre"]}",
                 "seguridad" => $"Cuenta {e["usr.nombre"]} · {e["pc.nombre"]} (consola del SOC)",
                 "codigo" => $"{SimCodigo.Archivo} (Python + SQLite)",
+                "servidor" => $"Servidor Linux {SimServidor.Host}",
                 _ => $"Red de oficina · {e["pc.nombre"]}",
             },
             Ubicacion = tipo == "impresora" ? Cat.Impresoras.FirstOrDefault(i => i.Lugar == lugar)?.Ubicacion ?? "" : def.Ubicacion ?? "",

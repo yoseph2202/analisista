@@ -45,6 +45,7 @@ public partial class Oficina
         ["rack_red"] = new(new(3.2f, 0, 15.2f), new(3.2f, 16.3f)),
         ["almacen"] = new(new(-5.5f, 0, 15.6f), new(-5.5f, 16.6f)),
         ["patricia"] = new(new(-3.0f, 0, 12.3f), new(-3.0f, 13.9f)),
+        ["servidor_linux"] = new(new(5.75f, 0, 15.0f), new(5.75f, 16.4f)),
         ["julio"] = new(new(4.05f, 0, 14.0f), new(4.05f, 15.4f)),
     };
 
@@ -315,6 +316,16 @@ public partial class Oficina
                     eq.Leds.Add(Caja(rack, new Vector3(0.014f, 0.014f, 0.01f), new Vector3(-0.09f + p * 0.06f, 1.39f, 0.485f), Materiales.Get("led_verde"), 0, false));
                 Usable(rack, "rack_red", new Vector3(0.7f, 1.0f, 1.1f), new Vector3(0, 1.5f, 0.1f));
                 Equipos[eq.Clave] = eq;
+            }
+            else if (i == 3)
+            {
+                // rack A4: el servidor Linux srv-archivos01 (2U) más discos; se atiende por SSH (Fase 7)
+                Caja(rack, new Vector3(0.56f, 0.18f, 0.02f), new Vector3(0, 1.3f, 0.48f), Materiales.Get("metal_oscuro"));
+                for (var b = 0; b < 8; b++) Caja(rack, new Vector3(0.05f, 0.14f, 0.01f), new Vector3(-0.24f + b * 0.06f, 1.3f, 0.492f), Materiales.Get("negro"), 0, false);
+                for (var l = 0; l < 3; l++) LedsRack.Add(Caja(rack, new Vector3(0.016f, 0.012f, 0.01f), new Vector3(0.18f + l * 0.025f, 1.36f, 0.492f), Materiales.Get(l == 2 ? "led_azul" : "led_verde"), 0, false));
+                for (var k = 0; k < 4; k++) Caja(rack, new Vector3(0.56f, 0.17f, 0.02f), new Vector3(0, 0.3f + k * 0.21f, 0.48f), Materiales.Get("metal_oscuro"));
+                Texto(rack, "SRV-ARCHIVOS01", new Vector3(0, 1.48f, 0.495f), 0.035f, Materiales.Hex("#e0f7ff"));
+                Usable(rack, "servidor_linux", new Vector3(0.7f, 1.0f, 1.1f), new Vector3(0, 1.3f, 0.1f));
             }
             else
             {

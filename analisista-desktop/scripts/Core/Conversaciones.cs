@@ -31,7 +31,7 @@ public static class Conversaciones
         ["valeria"] = "Hablar con Valeria", ["andres"] = "Hablar con Andrés", ["elena"] = "Hablar con la gerente",
         ["sprint"] = "Mirar el tablero del sprint", ["soc_muro"] = "Mirar el muro de monitoreo", ["firewall"] = "Mirar el firewall",
         ["indicadores"] = "Mirar los indicadores", ["reunion"] = "Mirar la pantalla de la sala",
-        ["dev_puesto"] = "Sentarme en el puesto de desarrollo", ["milagros"] = "Hablar con Milagros", ["visitas"] = "Mirar el libro de visitas", ["inventario"] = "Revisar pedidos e inventario", ["soc_consola"] = "Usar la consola del SOC",
+        ["dev_puesto"] = "Sentarme en el puesto de desarrollo", ["milagros"] = "Hablar con Milagros", ["visitas"] = "Mirar el libro de visitas", ["inventario"] = "Revisar pedidos e inventario", ["soc_consola"] = "Usar la consola del SOC", ["servidor_linux"] = "Conectarme al servidor Linux",
     };
 
     public static readonly Dictionary<string, string> Nombres = new()
@@ -101,6 +101,7 @@ public static class Conversaciones
             case "milagros": return new() { Lineas = { new("milagros", $"¡Hola, {n}! Soy Milagros, de recepción. Aquí registramos a las visitas y recibimos los paquetes."), new("milagros", "Si soporte pide repuestos, llegan al almacén de equipos, al otro lado del pasillo.") } };
             case "visitas": return Conversacion.Yo("El libro de visitas: nombre, empresa, hora de entrada y a quién vienen a ver. Cada visita lleva credencial.");
             case "inventario": return Conversacion.Yo("La tablet del almacén: lista de equipos nuevos y de los pedidos que están por llegar.");
+            case "servidor_linux": return Conversacion.Yo("El servidor srv-archivos01: guarda las carpetas compartidas, la intranet y la base de datos de reportes. Corre Linux.");
             case "dev_puesto": return Conversacion.Yo("Un puesto libre de Desarrollo, con dos monitores y el editor de código abierto.");
             case "soc_consola": return Conversacion.Yo("La consola de turno del SOC: correo, cuentas, firewall y antivirus en una sola pantalla.");
         }

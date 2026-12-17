@@ -79,10 +79,11 @@ public partial class PruebaHumo : Node
         m.Hud.MostrarEntrar(false);
         m.Yo.Activo = true;
         await Captura("01_entrada");
-        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); await ProbarAlas(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); await ProbarAlas(m); await ProbarServidor(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-piso4")) { await ProbarPiso4(m); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--solo-deptos")) { await ProbarDepartamentos(m); await ProbarAlas(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
+        if (OS.GetCmdlineUserArgs().Contains("--solo-servidor")) { await ProbarServidor(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-deptos")) { await ProbarDepartamentos(m); await ProbarAlas(m); await ProbarServidor(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
 
         // 2. colisiones: caminar 3 s contra el ventanal norte
         m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
@@ -227,6 +228,7 @@ public partial class PruebaHumo : Node
         await ProbarSoporte(m);
         await ProbarDepartamentos(m);
         await ProbarAlas(m);
+        await ProbarServidor(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -759,5 +761,56 @@ public partial class PruebaHumo : Node
         await Captura("29_recepcion");
         await Apuntar(m, "almacen_equipos", -0.05f);
         await Captura("30_almacen_equipos");
+    }
+
+    /// <summary>Fase 7: el servidor Linux del centro de redes (Julio abre el área; se usa la terminal).</summary>
+    async Task ProbarServidor(Main m)
+    {
+        GD.Print("Fase 7: servidor Linux");
+        if (!m.Mesa.Activa) m.Mesa.Empezar();
+        var s = MesaAyuda.Datos;
+        var motor = MesaAyuda.Motor;
+        await Apuntar(m, "julio", -0.3f);
+        Comprobar(m.Yo.Apuntado == "julio", $"Puedo hablar con Julio (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Cuadros(10);
+        Comprobar(m.Dialogo.Abierto, "Julio presenta el servidor Linux");
+        await CerrarDialogos(m);
+        var t1 = m.Mesa.TicketEn("servidor_linux");
+        Comprobar(s.Areas.Contains("servidores") && t1 is not null && t1.Fallas.SequenceEqual(new[] { "srv_samba_detenido" }), $"Julio pasa el primer caso de servidores ({t1?.Id})");
+        await Apuntar(m, "servidor_linux", -0.25f);
+        Comprobar(m.Yo.Apuntado == "servidor_linux", $"Puedo conectarme al servidor (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Cuadros(4);
+        Comprobar(m.Ahora == Main.Modo.Taller && m.Taller.Vista is UI.VistaServidor, "Se abre la terminal del servidor");
+        m.Taller.MostrarGuia(false);
+        var v = (UI.VistaServidor)m.Taller.Vista!;
+        v.Comando("systemctl --failed");
+        v.Comando("sudo systemctl status smbd");
+        Comprobar(t1!.Historial.Any(h => h.Texto.Contains("systemctl --failed")), "Los comandos quedan en la bitácora");
+        await Cuadros(3);
+        await Captura("31_servidor_diagnostico");
+        Comprobar(v.UsarZona("Servicio smbd.service", 2), "Se inicia smbd con clic");
+        await Cuadros(2);
+        Comprobar(motor.Verificar(t1).Funciona, "Con smbd iniciado, la carpeta compartida vuelve");
+        m.Taller.CerrarTicket();
+        Comprobar(t1.Cerrado && s.Xp.GetValueOrDefault("servidores") > 0, $"Se cierra el caso del servidor (+{t1.GanadoXp} XP de servidores)");
+        m.Taller.Cerrar();
+        await Cuadros(3);
+
+        // disco lleno: reiniciar sin liberar espacio no sirve
+        var t2 = Jornada.NuevoTicket(s, motor, new OpcionesTicket { Fallas = new() { "srv_disco_lleno" }, Lugar = "servidor_linux" })!;
+        m.AbrirTaller(t2);
+        await Cuadros(4);
+        v = (UI.VistaServidor)m.Taller.Vista!;
+        v.Comando("systemctl restart postgresql");
+        Comprobar(t2.Dispositivo["svc.postgresql"] == "fallido", "Sin espacio en disco, PostgreSQL no arranca");
+        foreach (var c in new[] { "df -h", "du -sh /var/log/*", "find /var/log/reportes-api -mtime +7 -delete", "systemctl enable --now logrotate.timer", "systemctl start postgresql", "systemctl restart reportes-api" }) v.Comando(c);
+        await Cuadros(3);
+        await Captura("32_servidor_reparado");
+        Comprobar(motor.Verificar(t2).Funciona, "Liberando espacio, activando logrotate y levantando los servicios se resuelve el disco lleno");
+        m.Taller.CerrarTicket();
+        m.Taller.Cerrar();
+        await Cuadros(3);
     }
 }

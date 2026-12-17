@@ -77,6 +77,17 @@ public partial class Main
             case "andres" when activa:
                 Decir(new[] { new Linea("andres", Consejo(s!, "seguridad", "Ante la duda, no hagas clic y revisa las cabeceras. Y activa siempre la verificación en dos pasos.")) }, "andres", null);
                 return true;
+            case "julio" when activa && !s!.Areas.Contains("servidores"):
+                Decir(new[]
+                {
+                    new Linea("julio", $"{n}, ¿tienes un minuto? Además de la red, aquí cuidamos el servidor Linux del rack A4: carpetas compartidas, intranet y la base de datos de reportes."),
+                    new Linea("julio", "En un servidor no se adivina: systemctl --failed para ver qué servicio no corre, df -h para el disco, top para la CPU, y journalctl para leer el porqué."),
+                    new Linea("julio", "Y justo ahora nadie puede abrir la carpeta compartida. Conéctate al servidor del rack A4 y revísalo. Desde hoy te llegan casos de servidores."),
+                }, "julio", () => AbrirArea("servidores", "srv_samba_detenido", "servidor_linux"));
+                return true;
+            case "servidor_linux" when activa && Mesa.TicketEn("servidor_linux") is null:
+                Decir(new[] { new Linea("yo", s!.Areas.Contains("servidores") ? "El servidor está sano: todos los servicios en verde. Cuando falle algo, el caso llega al Help Desk." : "El servidor Linux del rack A4. Julio sabrá si hay algo que revisar.") }, null, null);
+                return true;
             case "dev_puesto" when activa && Mesa.TicketEn("dev_puesto") is null:
                 Decir(new[] { new Linea("yo", s!.Areas.Contains("desarrollo") ? "El script de reportes funciona bien por ahora. Cuando falle, el caso llega al Help Desk." : "Un puesto libre de Desarrollo. Valeria sabrá si hay algo que hacer aquí.") }, null, null);
                 return true;

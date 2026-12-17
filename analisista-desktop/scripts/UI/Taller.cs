@@ -146,6 +146,7 @@ public partial class Taller : CanvasLayer
             "impresora" => new VistaImpresora(),
             "seguridad" => new VistaSeguridad(),
             "codigo" => new VistaCodigo(),
+            "servidor" => new VistaServidor(),
             _ => new VistaPc(),
         };
         _vista.Taller = this;
@@ -165,6 +166,7 @@ public partial class Taller : CanvasLayer
         "red" => "Estás frente al rack de comunicaciones. Mira las luces, prueba desde la PC con la terminal y revisa cada tramo: proveedor → router → switch → PC.",
         "impresora" => "Estás frente a la impresora. Mira la pantallita y las luces, abre puertas y bandejas, y prueba imprimir desde la PC de quien reportó.",
         "seguridad" => "Estás en la consola de turno del SOC. Investiga primero (correo, cabeceras, registro de inicios de sesión, alertas) y después actúa sobre la cuenta, el firewall o el antivirus.",
+        "servidor" => "Estás conectado por SSH al servidor Linux del rack A4. Mira qué servicio falla, lee su log y recién entonces corrige.",
         "codigo" => "Estás en el puesto de Desarrollo con reporte_metas.py abierto. Ejecútalo, lee el error y corrige la línea; luego corre las pruebas.",
         _ => "La computadora está en el banco de pruebas. Desenchúfala antes de abrir la tapa, enciéndela para ver qué pasa y usa las herramientas del banco.",
     };
@@ -203,6 +205,13 @@ public partial class Taller : CanvasLayer
                 "Pregúntate qué pasó: ¿alguien entregó su contraseña? ¿Atacan desde una IP de afuera? ¿Hay un programa malicioso? ¿Una regla del firewall está mal?",
                 "Actúa con clic en cada panel: cuenta (desbloquear, contraseña, sesiones, doble verificación), firewall, antivirus. Las IP y dominios se bloquean en «Herramientas».",
                 "Cuidado: bloquear lo que no es (una IP de la oficina, el dominio de la empresa) también rompe cosas.",
+            }),
+            "servidor" => ("Cómo revisar un servidor Linux", new[]
+            {
+                "Empieza por lo general: systemctl --failed (qué servicio no corre), df -h (disco) y top (CPU).",
+                "Cuando encuentres el servicio caído, lee su log: systemctl status y journalctl -u dicen el motivo exacto.",
+                "Corrige la causa (disco, configuración, permisos, hora...) antes de reiniciar. Si reinicias sin corregir, vuelve a fallar.",
+                "Haz clic en un servicio para iniciarlo o reiniciarlo, o escribe el comando en «Herramientas». Escribe «ayuda» para ver todos.",
             }),
             "codigo" => ("Cómo arreglar un programa", new[]
             {

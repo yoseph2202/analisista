@@ -354,7 +354,7 @@ public partial class Main : Node3D
         if (Oficina.Piso4.Visible != en4) Oficina.Piso4.Visible = en4;
     }
 
-    static readonly HashSet<string> Talleres = new() { "rack_red", "modem_isp", "impresora_datos", "impresora_soporte", "banco_pc", "dev_puesto", "soc_consola" };
+    static readonly HashSet<string> Talleres = new() { "rack_red", "modem_isp", "impresora_datos", "impresora_soporte", "banco_pc", "dev_puesto", "soc_consola", "servidor_linux" };
 
     /// <summary>Abre el minijuego del equipo del ticket (router, impresora o computadora).</summary>
     public void AbrirTaller(Core.Soporte.Ticket t)
@@ -427,7 +427,7 @@ public partial class Main : Node3D
         var nombres = new Dictionary<string, string> { ["carla"] = "Carla", ["diego"] = "Diego", ["pc"] = "Mi computadora", ["servidor"] = "Servidor", ["router"] = "Router", ["zona"] = "Zona segura", ["salida"] = "Salida",
             ["soporte"] = "Soporte técnico", ["redes"] = "Servidores y redes", ["banco_pc"] = "Banco de pruebas", ["rack_red"] = "Rack de red", ["impresora_soporte"] = "Impresora de soporte", ["impresora_datos"] = "Impresora de datos", ["patricia"] = "Patricia", ["julio"] = "Julio",
             ["ascensor"] = "Ascensor", ["ascensor4"] = "Ascensor", ["desarrollo"] = "Desarrollo", ["ciberseguridad"] = "Ciberseguridad", ["gerencia"] = "Gerencia", ["reuniones"] = "Sala de reuniones",
-            ["reunion"] = "Reunión diaria", ["elena"] = "Elena (gerencia)", ["valeria"] = "Valeria", ["andres"] = "Andrés", ["dev_puesto"] = "Puesto de desarrollo", ["recepcion"] = "Recepción", ["milagros"] = "Milagros", ["almacen_equipos"] = "Almacén de equipos", ["inventario"] = "Pedidos e inventario", ["soc_consola"] = "Consola del SOC" };
+            ["reunion"] = "Reunión diaria", ["elena"] = "Elena (gerencia)", ["valeria"] = "Valeria", ["andres"] = "Andrés", ["dev_puesto"] = "Puesto de desarrollo", ["recepcion"] = "Recepción", ["milagros"] = "Milagros", ["almacen_equipos"] = "Almacén de equipos", ["inventario"] = "Pedidos e inventario", ["soc_consola"] = "Consola del SOC", ["servidor_linux"] = "Servidor Linux (rack A4)" };
         Hud.Flecha(true, -ang, $"{nombres.GetValueOrDefault(k, k)} · {d:0} m");
     }
 }

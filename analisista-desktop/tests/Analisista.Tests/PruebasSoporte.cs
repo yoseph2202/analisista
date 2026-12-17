@@ -406,6 +406,34 @@ public class PruebasSoporte
     }
 
     [Fact]
+    public void El_servidor_linux_se_diagnostica_con_comandos_reales()
+    {
+        Assert.True(Cat.Fallas.Count(f => f.Equipo == "servidor") >= 9);
+        for (var semilla = 1; semilla <= 200; semilla++)
+        {
+            var t = Motor.Generar(semilla, new OpcionesTicket { Equipo = "servidor", Areas = new[] { "servidores" }, ProbDoble = 0.6 })!;
+            Assert.Empty(Motor.ResolverConReferencia(t));
+            Assert.True(Motor.Verificar(t).Funciona, $"semilla {semilla} ({string.Join(",", t.Fallas)}): " + string.Join(" | ", Motor.Verificar(t).Problemas));
+        }
+        var d = Con("srv_disco_lleno").Dispositivo;
+        Assert.Contains("100% /", SimServidor.Terminal(d, "df -h").salida);
+        Assert.Contains("No space left", SimServidor.Terminal(d, "systemctl status postgresql").salida);
+        var t2 = Con("srv_nginx_config");
+        Assert.Contains(":42", SimServidor.Terminal(t2.Dispositivo, "sudo nginx -t").salida);
+        var (_, accion, p) = SimServidor.Terminal(t2.Dispositivo, "systemctl restart nginx");
+        Assert.Equal("srv_systemctl", accion);
+        Motor.Ejecutar(t2, accion!, p, null, 1, 1);
+        Assert.Equal("fallido", t2.Dispositivo["svc.nginx"]);   // sin corregir la configuración no arranca
+        // matar el proceso equivocado rompe la base de datos
+        var t3 = Con("srv_proceso");
+        Motor.Ejecutar(t3, "srv_kill", V("pid", "1123"), null, 1, 1);
+        Assert.Contains(Motor.Verificar(t3).Problemas, x => x.Contains("PostgreSQL"));
+        Assert.Contains(t3.Dispositivo["proc.pid"], SimServidor.Top(t3.Dispositivo));
+        Assert.Equal("srv_logrotate", SimServidor.Terminal(d, "sudo systemctl enable --now logrotate.timer").accion);
+        Assert.Equal("reportes", SimServidor.Terminal(d, "systemctl restart reportes-api").p!["svc"]);
+    }
+
+    [Fact]
     public void Ip_utilidades()
     {
         Assert.True(Ip.Valida("192.168.1.20"));

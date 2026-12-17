@@ -37,6 +37,10 @@ Se llega por el **ascensor** del pasillo (al fondo, a la derecha). El piso 3 no 
 - **Gerencia**: la pantalla muestra los **indicadores reales** de la partida (resueltos, % a tiempo, reaperturas, satisfacción por área, cargo). Al subir de nivel, **Elena** te llama para el **ascenso**; si no, te da tu evaluación.
 - Las áreas abiertas, la última reunión y el último ascenso se guardan en `Estado.Soporte` (`areas`, `reunion_dia`, `nivel_felicitado`); una partida anterior los recibe vacíos.
 
+## Servidor Linux (centro de redes)
+
+Al hablar con **Julio** (con la mesa de ayuda ya activa) se abre el área de servidores y llega el primer caso. En el rack A4 está **srv-archivos01**: monitoreo de servicios (nginx, smbd, postgresql, reportes-api), CPU, disco y respaldo, y una **terminal SSH** que entiende comandos reales (`systemctl`, `journalctl -u`, `df -h`, `du`, `top`, `kill`, `nginx -t`, `certbot`, `mount -a`, `ls -l`, `chmod`, `timedatectl`). 9 casos (`SimServidor`): Samba detenido, disco lleno por logs, error de sintaxis en nginx, certificado vencido, respaldo fallido por NAS desmontado, proceso que se come la CPU, permisos de la carpeta compartida, hora desfasada (Kerberos) y conexiones de PostgreSQL agotadas. Reiniciar sin corregir la causa vuelve a fallar, y matar el proceso equivocado tumba la base de datos. En modo aprendizaje, «Herramientas» muestra también los arreglos frecuentes.
+
 ## Recepción y almacén de equipos (piso 3)
 
 Al fondo del pasillo, donde antes había puertas «en remodelación», ahora hay dos alas: la **recepción** (oeste) con **Milagros**, el libro de visitas y la sala de espera, y el **almacén de equipos** (este), donde llegan los repuestos pedidos. Milagros y la tablet del almacén dicen qué pedidos están en camino y qué repuestos quedan pocos.
@@ -47,9 +51,9 @@ La partida pasa a la versión 3 (`Estado.Soporte`). Una partida v2 se migra sola
 
 ## Pruebas
 
-- `dotnet test tests/Analisista.Tests`: 32 pruebas; incluye que **cada falla del catálogo se pueda resolver** con 12 semillas, 800 tickets reproducibles por semilla, fallas dobles, reparaciones incorrectas, reaperturas, escalamiento y migración.
+- `dotnet test tests/Analisista.Tests`: 33 pruebas; incluye que **cada falla del catálogo se pueda resolver** con 12 semillas, 800 tickets reproducibles por semilla, fallas dobles, reparaciones incorrectas, reaperturas, escalamiento y migración.
 - `godot --headless --path . -- --prueba`: recorrido completo (misiones, incidentes, edificio, mesa de ayuda y los tres talleres usados con clics).
-- Atajos: `-- --prueba --solo-edificio`, `--solo-soporte`, `--solo-piso4` y `--solo-deptos` (incluye recepción y almacén).
+- Atajos: `-- --prueba --solo-edificio`, `--solo-soporte`, `--solo-piso4`, `--solo-deptos` (incluye recepción y almacén) y `--solo-servidor`.
 
 ## Agregar una falla nueva
 
