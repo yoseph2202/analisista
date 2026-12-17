@@ -38,7 +38,7 @@ public sealed class MotorIncidentes
     public MotorIncidentes(Catalogo cat)
     {
         Cat = cat;
-        _sims = new ISimulador[] { new SimRed(), new SimImpresora(), new SimPc(), new SimSeguridad(), new SimCodigo(), new SimServidor() }.ToDictionary(s => s.Tipo);
+        _sims = new ISimulador[] { new SimRed(), new SimImpresora(), new SimPc(), new SimSeguridad(), new SimCodigo(), new SimServidor(), new SimSO() }.ToDictionary(s => s.Tipo);
         foreach (var k in cat.Equipos.Keys)
             if (!_sims.ContainsKey(k)) throw new FormatException($"No hay simulador para el equipo «{k}»");
     }
@@ -119,6 +119,7 @@ public sealed class MotorIncidentes
                 "seguridad" => $"Cuenta {e["usr.nombre"]} · {e["pc.nombre"]} (consola del SOC)",
                 "codigo" => $"{SimCodigo.Archivo} (Python + SQLite)",
                 "servidor" => $"Servidor Linux {SimServidor.Host}",
+                "so" => $"Sistema de {e["pc.nombre"]} (asistencia remota)",
                 _ => $"Red de oficina · {e["pc.nombre"]}",
             },
             Ubicacion = tipo == "impresora" ? Cat.Impresoras.FirstOrDefault(i => i.Lugar == lugar)?.Ubicacion ?? "" : def.Ubicacion ?? "",
@@ -237,6 +238,7 @@ public sealed class MotorIncidentes
         ("pc.spooler", "iniciado") => "El servicio de cola de impresión está detenido.",
         ("pc.disco", "!danado") => "El disco está muerto: no se puede clonar.",
         ("correo.estado", "bandeja") => "Ese correo ya no está en las bandejas.",
+        ("so.svc.update", "detenido") => "Primero detén el servicio de actualizaciones: con el servicio corriendo, la caché está en uso.",
         ("usr.cuenta", "bloqueada") => "La cuenta no está bloqueada.",
         _ => "Todavía no se puede hacer eso.",
     };

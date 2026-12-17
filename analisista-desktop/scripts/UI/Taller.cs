@@ -147,6 +147,7 @@ public partial class Taller : CanvasLayer
             "seguridad" => new VistaSeguridad(),
             "codigo" => new VistaCodigo(),
             "servidor" => new VistaServidor(),
+            "so" => new VistaSO(),
             _ => new VistaPc(),
         };
         _vista.Taller = this;
@@ -167,6 +168,7 @@ public partial class Taller : CanvasLayer
         "impresora" => "Estás frente a la impresora. Mira la pantallita y las luces, abre puertas y bandejas, y prueba imprimir desde la PC de quien reportó.",
         "seguridad" => "Estás en la consola de turno del SOC. Investiga primero (correo, cabeceras, registro de inicios de sesión, alertas) y después actúa sobre la cuenta, el firewall o el antivirus.",
         "servidor" => "Estás conectado por SSH al servidor Linux del rack A4. Mira qué servicio falla, lee su log y recién entonces corrige.",
+        "so" => "Estás conectado por asistencia remota a la PC de quien reportó: ves su escritorio y el panel del sistema. Lee el visor de eventos (en «Herramientas») antes de cambiar nada.",
         "codigo" => "Estás en el puesto de Desarrollo con reporte_metas.py abierto. Ejecútalo, lee el error y corrige la línea; luego corre las pruebas.",
         _ => "La computadora está en el banco de pruebas. Desenchúfala antes de abrir la tapa, enciéndela para ver qué pasa y usa las herramientas del banco.",
     };
@@ -212,6 +214,13 @@ public partial class Taller : CanvasLayer
                 "Cuando encuentres el servicio caído, lee su log: systemctl status y journalctl -u dicen el motivo exacto.",
                 "Corrige la causa (disco, configuración, permisos, hora...) antes de reiniciar. Si reinicias sin corregir, vuelve a fallar.",
                 "Haz clic en un servicio para iniciarlo o reiniciarlo, o escribe el comando en «Herramientas». Escribe «ayuda» para ver todos.",
+            }),
+            "so" => ("Cómo dar asistencia remota", new[]
+            {
+                "Mira el escritorio de la persona: avisos, programas que no responden, el idioma del teclado y cómo se ve la pantalla.",
+                "En «Herramientas», lee el visor de eventos: dice qué pasó, cuándo y a veces hasta el porqué.",
+                "Arregla desde el panel del sistema (a la derecha) con clic: almacenamiento, programas de inicio, actualizaciones, cuenta y pantalla.",
+                "Ojo con los atajos peligrosos: no quites el antivirus del inicio ni hagas administradora a la persona. Avísale antes de reiniciar su PC.",
             }),
             "codigo" => ("Cómo arreglar un programa", new[]
             {

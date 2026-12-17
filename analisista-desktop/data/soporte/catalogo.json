@@ -15,7 +15,8 @@
     "hardware": "Hardware",
     "seguridad": "Ciberseguridad",
     "desarrollo": "Desarrollo",
-    "servidores": "Servidores"
+    "servidores": "Servidores",
+    "sistemas": "Sistemas operativos"
   },
 
   "equipos": {
@@ -238,6 +239,41 @@
         "ntp": "ok",
         "pg.conexiones": "ok"
       }
+    },
+    "so": {
+      "nombre": "Sistema de la PC (asistencia remota)",
+      "especialidad": "sistemas",
+      "area": "so",
+      "lugar": "puesto_remoto",
+      "ubicacion": "Soporte técnico · puesto de asistencia remota",
+      "variantes": {
+        "host": [
+          "7",
+          "12",
+          "15",
+          "21",
+          "33"
+        ]
+      },
+      "estado": {
+        "pc.nombre": "PC-{host}",
+        "so.libre": "48",
+        "so.temp": "2.1",
+        "ini.antivirus": "si",
+        "ini.sincro": "si",
+        "ini.cupones": "no",
+        "ini.barra": "no",
+        "ini.juego": "no",
+        "ini.musica": "no",
+        "so.actualizacion": "ok",
+        "so.svc.update": "iniciado",
+        "so.perfil": "ok",
+        "so.video": "fabricante",
+        "so.app": "ok",
+        "so.teclado": "es",
+        "so.admin": "no",
+        "so.pdf": "si"
+      }
     }
   },
 
@@ -329,7 +365,19 @@
     {"id": "srv_respaldo", "equipo": "servidor", "nombre": "Lanzar el respaldo a mano", "especial": "respaldo"},
     {"id": "srv_kill", "equipo": "servidor", "nombre": "kill {pid}", "parametros": {"pid": "numero"}, "especial": "kill"},
     {"id": "srv_permisos", "equipo": "servidor", "nombre": "Restaurar los permisos de /srv/compartida (grupo empleados, 2770)", "efectos": {"perm.compartida": "ok"}},
-    {"id": "srv_ntp", "equipo": "servidor", "nombre": "Sincronizar la hora con NTP", "efectos": {"ntp": "ok"}}
+    {"id": "srv_ntp", "equipo": "servidor", "nombre": "Sincronizar la hora con NTP", "efectos": {"ntp": "ok"}},
+    {"id": "so_limpiar", "equipo": "so", "nombre": "Liberar espacio en C: (temporales, papelera y caché)", "especial": "limpiar"},
+    {"id": "so_inicio", "equipo": "so", "nombre": "Programas de inicio: {programa} → {valor}", "parametros": {"programa": ["antivirus", "sincro", "cupones", "barra", "juego", "musica"], "valor": ["si", "no"]}, "especial": "inicio"},
+    {"id": "so_reiniciar", "equipo": "so", "nombre": "Reiniciar la PC de {pc.nombre}", "especial": "reiniciar"},
+    {"id": "so_finalizar", "equipo": "so", "nombre": "Administrador de tareas: finalizar la hoja de cálculo que no responde", "especial": "finalizar"},
+    {"id": "so_svc_update", "equipo": "so", "nombre": "Servicio de actualizaciones: {valor}", "parametros": {"valor": ["iniciado", "detenido"]}, "efectos": {"so.svc.update": "{valor}"}},
+    {"id": "so_borrar_cache", "equipo": "so", "nombre": "Borrar la caché de actualizaciones", "requiere": {"so.svc.update": "detenido"}, "especial": "borrar_cache"},
+    {"id": "so_buscar_actualizaciones", "equipo": "so", "nombre": "Buscar e instalar actualizaciones", "especial": "buscar_actualizaciones"},
+    {"id": "so_reparar_perfil", "equipo": "so", "nombre": "Reparar el perfil de usuario (registro)", "especial": "reparar_perfil"},
+    {"id": "so_driver_video", "equipo": "so", "nombre": "Controlador de video: {driver}", "parametros": {"driver": ["fabricante", "generico"]}, "efectos": {"so.video": "{driver}"}},
+    {"id": "so_teclado", "equipo": "so", "nombre": "Distribución del teclado: {valor}", "parametros": {"valor": ["es", "en"]}, "efectos": {"so.teclado": "{valor}"}},
+    {"id": "so_admin", "equipo": "so", "nombre": "Permisos de administrador para la persona: {valor}", "parametros": {"valor": ["si", "no"]}, "efectos": {"so.admin": "{valor}"}},
+    {"id": "so_instalar_pdf", "equipo": "so", "nombre": "Instalar el lector de PDF desde el portal de software de la empresa", "efectos": {"so.pdf": "si"}}
   ],
 
   "fallas": [
@@ -784,7 +832,16 @@
     {"id": "srv_proceso", "equipo": "servidor", "titulo": "Un proceso se come la CPU", "dificultad": 1, "grupo": "cpu", "alcance": "area", "severidad": 2, "sintomas": ["Todo lo del servidor anda lentísimo: abrir un archivo tarda un minuto.", "La intranet responde muy lento desde la madrugada."], "causa": "El script reporte_nocturno.py se quedó en un bucle y consume el 100 % de la CPU.", "aplicar": {"proc.fuga": "si"}, "resuelto_si": {"proc.fuga": "no"}, "solucion": [{"accion": "srv_kill", "parametros": {"pid": "{proc.pid}"}}], "pistas": ["top muestra qué proceso consume más CPU y su PID.", "Mata solo ese proceso; no toques los de postgres, nginx o systemd."], "consecuencia": "Todos trabajan lento.", "recompensa": {"xp": 30, "puntos": 10}},
     {"id": "srv_permisos", "equipo": "servidor", "titulo": "Permiso denegado en la carpeta compartida", "dificultad": 2, "grupo": "permisos", "alcance": "area", "severidad": 2, "sintomas": ["Al abrir la carpeta compartida sale «No tiene permiso para acceder».", "Desde esta mañana nadie puede entrar a la carpeta compartida, salvo Kevin."], "causa": "Al ordenar archivos, alguien cambió el dueño y los permisos de /srv/compartida: ahora solo su usuario puede entrar.", "aplicar": {"perm.compartida": "mal"}, "resuelto_si": {"perm.compartida": "ok"}, "solucion": [{"accion": "srv_permisos"}], "pistas": ["ls -l /srv muestra el dueño, el grupo y los permisos.", "La carpeta debe pertenecer al grupo empleados con permisos 2770."], "consecuencia": "El área no puede abrir sus archivos.", "recompensa": {"xp": 35, "puntos": 11}},
     {"id": "srv_hora", "equipo": "servidor", "titulo": "Hora del servidor desfasada", "dificultad": 1, "grupo": "hora", "alcance": "area", "severidad": 2, "sintomas": ["No puedo entrar a la carpeta compartida: me pide la contraseña una y otra vez.", "Las credenciales correctas no funcionan en la unidad de red."], "causa": "El servidor perdió la sincronización con NTP y su reloj va 2 horas adelantado; la autenticación Kerberos rechaza la diferencia.", "aplicar": {"ntp": "desfasado"}, "resuelto_si": {"ntp": "ok"}, "solucion": [{"accion": "srv_ntp"}], "pistas": ["journalctl -u smbd muestra el error de Kerberos.", "timedatectl dice si el reloj está sincronizado."], "consecuencia": "Nadie entra a la carpeta compartida.", "recompensa": {"xp": 25, "puntos": 8}},
-    {"id": "srv_conexiones", "equipo": "servidor", "titulo": "La base de datos rechaza conexiones", "dificultad": 3, "grupo": "pg", "alcance": "area", "severidad": 3, "sintomas": ["La intranet de reportes dice «too many clients already».", "Los reportes fallan a ratos con un error de base de datos."], "causa": "La API de reportes abre conexiones y no las cierra: acaparó las 100 conexiones de PostgreSQL. Hay que reiniciar la API (no la base de datos).", "aplicar": {"pg.conexiones": "llenas"}, "resuelto_si": {"pg.conexiones": "ok", "svc.postgresql": "activo", "svc.reportes": "activo"}, "solucion": [{"accion": "srv_systemctl", "parametros": {"op": "restart", "svc": "reportes"}}], "pistas": ["journalctl -u postgresql dice quién tiene las conexiones.", "Reiniciar la base de datos corta a todos; reinicia solo lo que acapara."], "consecuencia": "Los reportes fallan para todos.", "recompensa": {"xp": 50, "puntos": 16}}
+    {"id": "srv_conexiones", "equipo": "servidor", "titulo": "La base de datos rechaza conexiones", "dificultad": 3, "grupo": "pg", "alcance": "area", "severidad": 3, "sintomas": ["La intranet de reportes dice «too many clients already».", "Los reportes fallan a ratos con un error de base de datos."], "causa": "La API de reportes abre conexiones y no las cierra: acaparó las 100 conexiones de PostgreSQL. Hay que reiniciar la API (no la base de datos).", "aplicar": {"pg.conexiones": "llenas"}, "resuelto_si": {"pg.conexiones": "ok", "svc.postgresql": "activo", "svc.reportes": "activo"}, "solucion": [{"accion": "srv_systemctl", "parametros": {"op": "restart", "svc": "reportes"}}], "pistas": ["journalctl -u postgresql dice quién tiene las conexiones.", "Reiniciar la base de datos corta a todos; reinicia solo lo que acapara."], "consecuencia": "Los reportes fallan para todos.", "recompensa": {"xp": 50, "puntos": 16}},
+    {"id": "so_disco_lleno", "equipo": "so", "titulo": "Disco C: lleno", "dificultad": 1, "grupo": "disco", "alcance": "persona", "severidad": 2, "sintomas": ["Mi PC dice «Poco espacio en disco» y no me deja guardar el Excel.", "No puedo guardar nada: dice que el disco está lleno."], "causa": "El disco C: se llenó de archivos temporales, la papelera y la caché del navegador.", "aplicar": {"so.libre": ["0.4", "1.2"], "so.temp": "26.4"}, "resuelto_si": {"@so_libre": ">=5"}, "solucion": [{"accion": "so_limpiar"}], "pistas": ["Mira el almacenamiento: ¿cuánto queda libre en C:?", "Antes de borrar documentos, libera temporales y papelera."], "consecuencia": "Una persona no puede guardar su trabajo.", "recompensa": {"xp": 20, "puntos": 6}},
+    {"id": "so_inicio_lento", "equipo": "so", "titulo": "La PC tarda mucho en arrancar", "dificultad": 2, "grupo": "inicio", "alcance": "persona", "severidad": 1, "sintomas": ["Mi computadora tarda como cinco minutos en prender.", "Desde que instalé unos programas gratis, la PC arranca lentísimo."], "causa": "Se instalaron varios programas que arrancan solos con el sistema (cupones, barras de búsqueda, juegos) y hacen lento el inicio.", "aplicar": {"ini.cupones": "si", "ini.barra": "si", "ini.juego": "si", "ini.musica": "si"}, "resuelto_si": {"@so_basura": "0", "ini.antivirus": "si", "ini.sincro": "si"}, "solucion": [{"accion": "so_inicio", "parametros": {"programa": "cupones", "valor": "no"}}, {"accion": "so_inicio", "parametros": {"programa": "barra", "valor": "no"}}, {"accion": "so_inicio", "parametros": {"programa": "juego", "valor": "no"}}, {"accion": "so_inicio", "parametros": {"programa": "musica", "valor": "no"}}], "pistas": ["Revisa la pestaña «Inicio» del administrador de tareas.", "Desactiva solo lo innecesario: el antivirus y la sincronización de la empresa deben seguir."], "consecuencia": "Una persona pierde minutos cada mañana.", "recompensa": {"xp": 30, "puntos": 10}},
+    {"id": "so_actualizacion_pendiente", "equipo": "so", "titulo": "Aviso de actualización que no se va", "dificultad": 1, "grupo": "update", "alcance": "persona", "severidad": 1, "sintomas": ["Me sale todo el rato «Su dispositivo necesita reiniciarse para terminar de actualizar».", "La PC me pide reiniciar hace una semana y yo la suspendo."], "causa": "Una actualización quedó instalada a medias: le falta un reinicio para terminar.", "aplicar": {"so.actualizacion": "pendiente"}, "resuelto_si": {"so.actualizacion": "ok"}, "solucion": [{"accion": "so_reiniciar"}], "pistas": ["Mira el estado de las actualizaciones."], "consecuencia": "La PC no tiene los parches de seguridad.", "recompensa": {"xp": 15, "puntos": 5}},
+    {"id": "so_actualizacion_atascada", "equipo": "so", "titulo": "Actualizaciones trabadas en 0 %", "dificultad": 3, "grupo": "update", "alcance": "persona", "severidad": 2, "sintomas": ["Las actualizaciones se quedan en 0 % hace días.", "Dice «Descargando 0 %» y no avanza nunca."], "causa": "La caché de descargas de actualizaciones está dañada. Hay que detener el servicio, borrar la caché, iniciarlo y volver a buscar.", "aplicar": {"so.actualizacion": "atascada"}, "resuelto_si": {"so.actualizacion": "ok", "so.svc.update": "iniciado"}, "solucion": [{"accion": "so_svc_update", "parametros": {"valor": "detenido"}}, {"accion": "so_borrar_cache"}, {"accion": "so_svc_update", "parametros": {"valor": "iniciado"}}, {"accion": "so_buscar_actualizaciones"}, {"accion": "so_reiniciar"}], "pistas": ["La caché no se puede borrar con el servicio corriendo.", "Después de borrarla, inicia el servicio otra vez: si no, la PC deja de recibir parches."], "consecuencia": "La PC no tiene los parches de seguridad.", "recompensa": {"xp": 50, "puntos": 16}},
+    {"id": "so_perfil_temporal", "equipo": "so", "titulo": "La persona entra con un perfil temporal", "dificultad": 2, "grupo": "perfil", "alcance": "persona", "severidad": 2, "sintomas": ["Prendí la PC y mi escritorio está vacío: no están mis archivos.", "Me sale «Ha iniciado sesión con un perfil temporal»."], "causa": "La entrada del perfil en el registro se dañó tras un apagado brusco; el sistema crea un perfil temporal vacío. Los archivos siguen en el disco.", "aplicar": {"so.perfil": "temporal"}, "resuelto_si": {"so.perfil": "ok"}, "solucion": [{"accion": "so_reparar_perfil"}, {"accion": "so_reiniciar"}], "pistas": ["Tranquiliza a la persona: sus archivos no se borraron.", "Reiniciar solo no basta: hay que reparar la entrada del perfil."], "consecuencia": "Una persona no puede trabajar con sus archivos.", "recompensa": {"xp": 40, "puntos": 13}},
+    {"id": "so_video", "equipo": "so", "titulo": "Pantalla borrosa y con letras enormes", "dificultad": 1, "grupo": "video", "alcance": "persona", "severidad": 1, "sintomas": ["La pantalla se ve borrosa y todo está gigante.", "Después de la actualización, la imagen se ve estirada y fea."], "causa": "Una actualización reemplazó el controlador de video del fabricante por uno genérico.", "aplicar": {"so.video": "generico"}, "resuelto_si": {"so.video": "fabricante"}, "solucion": [{"accion": "so_driver_video", "parametros": {"driver": "fabricante"}}], "pistas": ["Mira qué controlador de video usa la PC."], "consecuencia": "Una persona trabaja con la vista cansada.", "recompensa": {"xp": 20, "puntos": 6}},
+    {"id": "so_app_colgada", "equipo": "so", "titulo": "La hoja de cálculo no responde", "dificultad": 1, "grupo": "app", "alcance": "persona", "severidad": 1, "sintomas": ["El Excel se quedó congelado y no puedo cerrarlo.", "La hoja de cálculo dice «No responde» y no hace nada."], "causa": "La hoja de cálculo se colgó al abrir un archivo enorme.", "aplicar": {"so.app": "colgada"}, "resuelto_si": {"so.app": "ok"}, "solucion": [{"accion": "so_finalizar"}], "pistas": ["El administrador de tareas puede finalizar un programa que no responde.", "Reiniciar también funciona, pero cierra todo lo demás."], "consecuencia": "Una persona está parada.", "recompensa": {"xp": 15, "puntos": 5}},
+    {"id": "so_teclado", "equipo": "so", "titulo": "El teclado escribe símbolos cambiados", "dificultad": 1, "grupo": "teclado", "alcance": "persona", "severidad": 1, "sintomas": ["Cuando escribo la arroba me sale otra cosa, y no tengo ñ.", "Mi teclado se volvió loco: las comillas y la @ están cambiadas."], "causa": "Con un atajo de teclado sin querer, la distribución cambió a inglés.", "aplicar": {"so.teclado": "en"}, "resuelto_si": {"so.teclado": "es"}, "solucion": [{"accion": "so_teclado", "parametros": {"valor": "es"}}], "pistas": ["Mira el indicador de idioma en la barra de tareas."], "consecuencia": "Una persona escribe con errores.", "recompensa": {"xp": 10, "puntos": 3}},
+    {"id": "so_pdf_admin", "equipo": "so", "titulo": "Pide permisos de administrador para instalar un programa", "dificultad": 2, "grupo": "software", "alcance": "persona", "severidad": 1, "sintomas": ["Necesito instalar un lector de PDF. ¿Me das la clave de administrador?", "Quiero instalar un programa para abrir PDF y me pide permisos de administrador."], "causa": "La persona no necesita ser administradora: el lector de PDF está en el portal de software aprobado de la empresa.", "aplicar": {"so.pdf": "no"}, "resuelto_si": {"so.pdf": "si", "so.admin": "no"}, "solucion": [{"accion": "so_instalar_pdf"}], "pistas": ["Dar permisos de administrador es un riesgo: cualquier programa malicioso los aprovecharía.", "El portal de software de la empresa instala programas aprobados sin ser administrador."], "consecuencia": "Una persona no puede abrir los PDF que le mandan.", "recompensa": {"xp": 25, "puntos": 8}}
   ],
 
   "empleados": [

@@ -434,6 +434,32 @@ public class PruebasSoporte
     }
 
     [Fact]
+    public void El_sistema_operativo_se_atiende_por_asistencia_remota()
+    {
+        Assert.True(Cat.Fallas.Count(f => f.Equipo == "so") >= 9);
+        for (var semilla = 1; semilla <= 200; semilla++)
+        {
+            var t = Motor.Generar(semilla, new OpcionesTicket { Equipo = "so", Areas = new[] { "so" }, ProbDoble = 0.6 })!;
+            Assert.Empty(Motor.ResolverConReferencia(t));
+            Assert.True(Motor.Verificar(t).Funciona, $"semilla {semilla} ({string.Join(",", t.Fallas)}): " + string.Join(" | ", Motor.Verificar(t).Problemas));
+        }
+        // desactivar el antivirus del inicio también es un problema
+        var t2 = Con("so_inicio_lento");
+        Motor.Ejecutar(t2, "so_inicio", new Dictionary<string, string> { ["programa"] = "antivirus", ["valor"] = "no" }, null, 1, 1);
+        Assert.Contains(Motor.Verificar(t2).Problemas, p => p.Contains("antivirus"));
+        // dar permisos de administrador no es la solución
+        var t3 = Con("so_pdf_admin");
+        Motor.Ejecutar(t3, "so_admin", V("valor", "si"), null, 1, 1);
+        Motor.Ejecutar(t3, "so_instalar_pdf", null, null, 1, 2);
+        Assert.False(Motor.Verificar(t3).Funciona);
+        // reiniciar sin reparar el perfil no lo arregla
+        var t4 = Con("so_perfil_temporal");
+        Motor.Ejecutar(t4, "so_reiniciar", null, null, 1, 1);
+        Assert.Equal("temporal", t4.Dispositivo["so.perfil"]);
+        Assert.False(Motor.Ejecutar(Con("so_actualizacion_atascada"), "so_borrar_cache", null, null, 1, 1).Ok);
+    }
+
+    [Fact]
     public void Ip_utilidades()
     {
         Assert.True(Ip.Valida("192.168.1.20"));

@@ -46,6 +46,7 @@ public partial class Oficina
         ["almacen"] = new(new(-5.5f, 0, 15.6f), new(-5.5f, 16.6f)),
         ["patricia"] = new(new(-3.0f, 0, 12.3f), new(-3.0f, 13.9f)),
         ["servidor_linux"] = new(new(5.75f, 0, 15.0f), new(5.75f, 16.4f)),
+        ["puesto_remoto"] = new(new(-1.55f, 0, 14.7f), new(-1.55f, 13.2f)),
         ["julio"] = new(new(4.05f, 0, 14.0f), new(4.05f, 15.4f)),
     };
 
@@ -189,7 +190,10 @@ public partial class Oficina
         var (g1, _) = Escritorio(-3.0f, 13.2f, 0, "tabla");
         var (g2, _) = Escritorio(-1.55f, 13.2f, 0, "grafico");
         Cartel(new Vector3(-2.3f, 1.0f, 12.79f), Mathf.Pi, 0.9f, 0.15f, "#c4622d", "MESA DE AYUDA", 0.045f);
-        _ = g1; _ = g2;
+        _ = g1;
+        // el puesto libre de la mesa de ayuda: desde aquí se atiende a las PC por asistencia remota (Fase 7)
+        Usable(g2, "puesto_remoto", new Vector3(1.4f, 0.9f, 0.9f), new Vector3(0, 1.1f, 0));
+        Texto(g2, "Asistencia remota", new Vector3(0, 0.8f, 0.42f), 0.04f, Materiales.Hex("#1c1e20"));
 
         // banco de trabajo (pared oeste): computadora abierta para el diagnóstico de hardware
         var banco = Grupo(-8.35f, 13.2f, Mathf.Pi / 2);

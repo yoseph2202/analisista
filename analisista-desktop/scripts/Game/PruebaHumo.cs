@@ -79,11 +79,12 @@ public partial class PruebaHumo : Node
         m.Hud.MostrarEntrar(false);
         m.Yo.Activo = true;
         await Captura("01_entrada");
-        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); await ProbarAlas(m); await ProbarServidor(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); await ProbarAlas(m); await ProbarServidor(m); await ProbarSO(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-piso4")) { await ProbarPiso4(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-servidor")) { await ProbarServidor(m); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--solo-deptos")) { await ProbarDepartamentos(m); await ProbarAlas(m); await ProbarServidor(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
+        if (OS.GetCmdlineUserArgs().Contains("--solo-so")) { await ProbarServidor(m); await ProbarSO(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-deptos")) { await ProbarDepartamentos(m); await ProbarAlas(m); await ProbarServidor(m); await ProbarSO(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
 
         // 2. colisiones: caminar 3 s contra el ventanal norte
         m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
@@ -229,6 +230,7 @@ public partial class PruebaHumo : Node
         await ProbarDepartamentos(m);
         await ProbarAlas(m);
         await ProbarServidor(m);
+        await ProbarSO(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -809,6 +811,72 @@ public partial class PruebaHumo : Node
         await Cuadros(3);
         await Captura("32_servidor_reparado");
         Comprobar(motor.Verificar(t2).Funciona, "Liberando espacio, activando logrotate y levantando los servicios se resuelve el disco lleno");
+        m.Taller.CerrarTicket();
+        m.Taller.Cerrar();
+        await Cuadros(3);
+    }
+
+    /// <summary>Fase 7: asistencia remota al sistema operativo de las PC (Patricia abre el área tras el primer ticket cerrado).</summary>
+    async Task ProbarSO(Main m)
+    {
+        GD.Print("Fase 7: sistema operativo (asistencia remota)");
+        if (!m.Mesa.Activa) m.Mesa.Empezar();
+        var s = MesaAyuda.Datos;
+        var motor = MesaAyuda.Motor;
+        foreach (var t in s.Abiertos.ToList()) { t.Cerrado = true; t.Estado = EstadoTicket.Resuelto; }
+        Comprobar(s.Tickets.Any(t => t.Cerrado) && !s.Areas.Contains("so"), "Con un ticket cerrado, Patricia tiene algo nuevo");
+        await Apuntar(m, "patricia", -0.3f);
+        Comprobar(m.Yo.Apuntado == "patricia", $"Puedo hablar con Patricia (apunta: '{m.Yo.Apuntado}')");
+        await Usar(m);
+        await Cuadros(10);
+        Comprobar(m.Dialogo.Abierto, "Patricia presenta la asistencia remota");
+        await CerrarDialogos(m);
+        var t1 = m.Mesa.TicketEn("puesto_remoto");
+        Comprobar(s.Areas.Contains("so") && t1 is not null && t1.Fallas.SequenceEqual(new[] { "so_disco_lleno" }), $"Patricia pasa el primer caso de asistencia remota ({t1?.Id})");
+        await Apuntar(m, "puesto_remoto", -0.3f);
+        Comprobar(m.Yo.Apuntado == "puesto_remoto", $"Puedo sentarme en el puesto remoto (apunta: '{m.Yo.Apuntado}')");
+        await Captura("33_puesto_remoto");
+        await Usar(m);
+        await Cuadros(4);
+        Comprobar(m.Ahora == Main.Modo.Taller && m.Taller.Vista is UI.VistaSO, "Se abre el escritorio remoto");
+        await Cuadros(2);
+        await Captura("33b_so_guia");
+        m.Taller.MostrarGuia(false);
+        var v = (UI.VistaSO)m.Taller.Vista!;
+        Comprobar(v.UsarZona("Este equipo"), "Se mira el almacenamiento desde el escritorio");
+        Comprobar(t1!.Historial.Any(h => h.Texto.Contains("Almacenamiento")), "Mirar el disco queda en la bitácora");
+        await Cuadros(2);
+        await Captura("34_so_disco_lleno");
+        Comprobar(v.UsarZona("Almacenamiento"), "Se libera espacio con clic");
+        await Cuadros(2);
+        Comprobar(motor.Verificar(t1).Funciona, "Con espacio libre, la persona puede guardar");
+        m.Taller.CerrarTicket();
+        Comprobar(t1.Cerrado && s.Xp.GetValueOrDefault("sistemas") > 0, $"Se cierra el caso remoto (+{t1.GanadoXp} XP de sistemas)");
+        m.Taller.Cerrar();
+        await Cuadros(3);
+
+        // actualizaciones trabadas + perfil temporal: la caché no se borra con el servicio corriendo
+        var t2 = Jornada.NuevoTicket(s, motor, new OpcionesTicket { Fallas = new() { "so_actualizacion_atascada", "so_perfil_temporal" }, Lugar = "puesto_remoto" })!;
+        m.AbrirTaller(t2);
+        await Cuadros(4);
+        v = (UI.VistaSO)m.Taller.Vista!;
+        await Captura("35_so_perfil_temporal");
+        await Cuadros(1);
+        Comprobar(!v.UsarZona("Actualizaciones", 2) || t2.Dispositivo["so.actualizacion"] == "atascada", "Con el servicio corriendo, la caché no se borra");
+        v.UsarZona("Actualizaciones", 1);   // detener
+        await Cuadros(1);
+        v.UsarZona("Actualizaciones", 2);   // borrar caché
+        await Cuadros(1);
+        v.UsarZona("Actualizaciones", 1);   // iniciar
+        await Cuadros(1);
+        v.UsarZona("Actualizaciones", 0);   // buscar
+        await Cuadros(1);
+        v.UsarZona("Cuenta y perfil", 0);   // reparar perfil
+        await Cuadros(1);
+        m.Taller.Hacer("so_reiniciar");
+        await Cuadros(3);
+        await Captura("36_so_reparado");
+        Comprobar(motor.Verificar(t2).Funciona, "Servicio, caché, búsqueda, perfil y reinicio resuelven las dos fallas: " + string.Join(" | ", motor.Verificar(t2).Problemas));
         m.Taller.CerrarTicket();
         m.Taller.Cerrar();
         await Cuadros(3);

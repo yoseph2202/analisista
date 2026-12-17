@@ -22,13 +22,15 @@ public partial class Main
             if (s is not { VioIntro: true } || Guia is not null) return null;
             if (ReunionPendiente(s)) return "reunion";
             if (AscensoPendiente(s)) return "elena";
+            if (RemotoPendiente(s) && !s.Abiertos.Any()) return "patricia";
             return null;
         }
     }
 
     static bool ReunionPendiente(DatosSoporte s) => s.Dia >= 2 && s.ReunionDia < s.Dia && s.Minuto < 120;
     static bool AscensoPendiente(DatosSoporte s) => s.NivelGeneral > s.NivelFelicitado;
-    bool _avisoAscenso;
+    static bool RemotoPendiente(DatosSoporte s) => !s.Areas.Contains("so") && s.Tickets.Any(t => t.Cerrado);
+    bool _avisoAscenso, _avisoRemoto;
 
     /// <summary>Se llama cuando cambia algo de la mesa de ayuda: avisa un ascenso una sola vez.</summary>
     void RevisarDepartamentos()
@@ -41,6 +43,11 @@ public partial class Main
             var cargo = DatosSoporte.Niveles[s.NivelGeneral].nombre;
             if (Pc.Abierto) Pc.Avisar("¡Subiste de nivel!", $"Ya eres {cargo}. Elena, la gerente, quiere verte en el piso 4.");
             else Hud.Notificar("¡Subiste de nivel!", $"Ya eres {cargo}. Elena, la gerente, quiere verte en el piso 4.");
+        }
+        if (RemotoPendiente(s) && !_avisoRemoto && !s.Abiertos.Any())
+        {
+            _avisoRemoto = true;
+            Hud.Notificar("Patricia quiere hablar contigo", "Tiene algo nuevo para ti en soporte técnico: la asistencia remota.");
         }
         PintarIndicadores();
         PintarReunion();
@@ -84,6 +91,19 @@ public partial class Main
                     new Linea("julio", "En un servidor no se adivina: systemctl --failed para ver qué servicio no corre, df -h para el disco, top para la CPU, y journalctl para leer el porqué."),
                     new Linea("julio", "Y justo ahora nadie puede abrir la carpeta compartida. Conéctate al servidor del rack A4 y revísalo. Desde hoy te llegan casos de servidores."),
                 }, "julio", () => AbrirArea("servidores", "srv_samba_detenido", "servidor_linux"));
+                return true;
+            case "patricia" when activa && RemotoPendiente(s!):
+                Decir(new[]
+                {
+                    new Linea("patricia", $"¡Buen trabajo con ese ticket, {n}! Te cuento algo más: muchos casos no son de hardware sino del sistema de la PC."),
+                    new Linea("patricia", "Disco lleno, arranque lento, actualizaciones trabadas, un perfil que no carga... Eso lo atendemos sin movernos, por asistencia remota."),
+                    new Linea("patricia", "El puesto libre de aquí al lado, el de «Asistencia remota», se conecta a la PC de la persona. Primero mira su escritorio y el visor de eventos; después arreglas."),
+                    new Linea("patricia", "Y una regla: nunca le des permisos de administrador a nadie para que instale algo. Para eso está el portal de software."),
+                    new Linea("patricia", "Justo ahora alguien no puede guardar: dice que su disco está lleno. Atiéndelo desde el puesto remoto."),
+                }, "patricia", () => AbrirArea("so", "so_disco_lleno", "puesto_remoto"));
+                return true;
+            case "puesto_remoto" when activa && Mesa.TicketEn("puesto_remoto") is null:
+                Decir(new[] { new Linea("yo", s!.Areas.Contains("so") ? "No hay ninguna PC esperando asistencia remota. Cuando alguien tenga un problema con su sistema, llegará al Help Desk." : "El puesto de asistencia remota. Patricia sabrá cuándo empezar a usarlo.") }, null, null);
                 return true;
             case "servidor_linux" when activa && Mesa.TicketEn("servidor_linux") is null:
                 Decir(new[] { new Linea("yo", s!.Areas.Contains("servidores") ? "El servidor está sano: todos los servicios en verde. Cuando falle algo, el caso llega al Help Desk." : "El servidor Linux del rack A4. Julio sabrá si hay algo que revisar.") }, null, null);

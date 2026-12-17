@@ -41,6 +41,10 @@ Se llega por el **ascensor** del pasillo (al fondo, a la derecha). El piso 3 no 
 
 Al hablar con **Julio** (con la mesa de ayuda ya activa) se abre el área de servidores y llega el primer caso. En el rack A4 está **srv-archivos01**: monitoreo de servicios (nginx, smbd, postgresql, reportes-api), CPU, disco y respaldo, y una **terminal SSH** que entiende comandos reales (`systemctl`, `journalctl -u`, `df -h`, `du`, `top`, `kill`, `nginx -t`, `certbot`, `mount -a`, `ls -l`, `chmod`, `timedatectl`). 9 casos (`SimServidor`): Samba detenido, disco lleno por logs, error de sintaxis en nginx, certificado vencido, respaldo fallido por NAS desmontado, proceso que se come la CPU, permisos de la carpeta compartida, hora desfasada (Kerberos) y conexiones de PostgreSQL agotadas. Reiniciar sin corregir la causa vuelve a fallar, y matar el proceso equivocado tumba la base de datos. En modo aprendizaje, «Herramientas» muestra también los arreglos frecuentes.
 
+## Sistema operativo de las PC (asistencia remota)
+
+Después del primer ticket cerrado, **Patricia** presenta la asistencia remota y abre el área «so» (especialidad «Sistemas operativos»). El puesto libre de la mesa de ayuda («Asistencia remota») muestra el **escritorio de la persona** tal como lo ve ella (avisos, programa que no responde, idioma del teclado, pantalla borrosa con el controlador básico, perfil temporal vacío) y un **panel del sistema** con clic: almacenamiento, programas de inicio, actualizaciones y su servicio, cuenta y perfil, pantalla. En «Herramientas» está el **visor de eventos**, que explica qué pasó y cuándo. Es un sistema genérico, sin marca. 9 casos (`SimSO`): disco C: lleno, arranque lento por programas de inicio, actualización que espera reinicio, actualizaciones trabadas en 0 % (detener servicio → borrar caché → iniciar → buscar → reiniciar), perfil temporal, controlador de video genérico, hoja de cálculo que no responde, teclado en inglés y pedido de permisos de administrador (se resuelve con el portal de software, no dando permisos). Quitar el antivirus del inicio o hacer administradora a la persona cuenta como problema nuevo.
+
 ## Recepción y almacén de equipos (piso 3)
 
 Al fondo del pasillo, donde antes había puertas «en remodelación», ahora hay dos alas: la **recepción** (oeste) con **Milagros**, el libro de visitas y la sala de espera, y el **almacén de equipos** (este), donde llegan los repuestos pedidos. Milagros y la tablet del almacén dicen qué pedidos están en camino y qué repuestos quedan pocos.
@@ -51,9 +55,9 @@ La partida pasa a la versión 3 (`Estado.Soporte`). Una partida v2 se migra sola
 
 ## Pruebas
 
-- `dotnet test tests/Analisista.Tests`: 33 pruebas; incluye que **cada falla del catálogo se pueda resolver** con 12 semillas, 800 tickets reproducibles por semilla, fallas dobles, reparaciones incorrectas, reaperturas, escalamiento y migración.
+- `dotnet test tests/Analisista.Tests`: 34 pruebas; incluye que **cada falla del catálogo se pueda resolver** con 12 semillas, 800 tickets reproducibles por semilla, fallas dobles, reparaciones incorrectas, reaperturas, escalamiento y migración.
 - `godot --headless --path . -- --prueba`: recorrido completo (misiones, incidentes, edificio, mesa de ayuda y los tres talleres usados con clics).
-- Atajos: `-- --prueba --solo-edificio`, `--solo-soporte`, `--solo-piso4`, `--solo-deptos` (incluye recepción y almacén) y `--solo-servidor`.
+- Atajos: `-- --prueba --solo-edificio`, `--solo-soporte`, `--solo-piso4`, `--solo-deptos` (incluye recepción y almacén) `--solo-servidor` y `--solo-so` (servidor + asistencia remota).
 
 ## Agregar una falla nueva
 
