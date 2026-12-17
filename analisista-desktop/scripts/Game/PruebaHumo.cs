@@ -70,7 +70,7 @@ public partial class PruebaHumo : Node
         m.IrAOficina();
         await Cuadros(5);
         var personasConEsqueleto = m.Personas.Values.Count(p => p.FindChildren("*", "Skeleton3D", true, false).Count > 0);
-        Comprobar(personasConEsqueleto == m.Personas.Count && m.Personas.Count == 11, $"Las 11 personas tienen cuerpo con esqueleto ({personasConEsqueleto})");
+        Comprobar(personasConEsqueleto == m.Personas.Count && m.Personas.Count == 12, $"Las 12 personas tienen cuerpo con esqueleto ({personasConEsqueleto})");
         var cuerpos = m.Oficina.FindChildren("*", "StaticBody3D", true, false).Count;
         Comprobar(cuerpos > 35, $"La oficina tiene colisiones físicas ({cuerpos} cuerpos)");
         if (m.Ahora == Main.Modo.Conversando) { while (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(2); } }
@@ -79,10 +79,10 @@ public partial class PruebaHumo : Node
         m.Hud.MostrarEntrar(false);
         m.Yo.Activo = true;
         await Captura("01_entrada");
-        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); await ProbarAlas(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-piso4")) { await ProbarPiso4(m); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--solo-deptos")) { await ProbarDepartamentos(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
+        if (OS.GetCmdlineUserArgs().Contains("--solo-deptos")) { await ProbarDepartamentos(m); await ProbarAlas(m); return; }   // atajo para revisar la Fase 7.2-7.4   // atajo para revisar la Fase 7.1
 
         // 2. colisiones: caminar 3 s contra el ventanal norte
         m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
@@ -226,6 +226,7 @@ public partial class PruebaHumo : Node
         await ProbarPiso4(m);
         await ProbarSoporte(m);
         await ProbarDepartamentos(m);
+        await ProbarAlas(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -721,5 +722,42 @@ public partial class PruebaHumo : Node
         Comprobar(e2.Soporte!.Areas.Contains("seguridad") && e2.Soporte.Areas.Contains("desarrollo") && e2.Soporte.ReunionDia == s.ReunionDia, "Las áreas abiertas y la reunión se guardan en la partida");
         await Apuntar(m, "ascensor", -0.1f);   // de vuelta al piso 3
         await Cuadros(4);
+    }
+
+    /// <summary>Fase 7: recepción y almacén de equipos, al fondo del pasillo del piso 3.</summary>
+    async Task ProbarAlas(Main m)
+    {
+        GD.Print("Fase 7: recepción y almacén de equipos");
+        var mapa = m.Oficina.GetWorld3D().NavigationMap;
+        var desde = Oficina.Lugares["pasillo"].Pos;
+        foreach (var k in new[] { "recepcion", "milagros", "almacen_equipos", "inventario" })
+        {
+            var meta = Oficina.Lugares[k].Pos;
+            var ruta = NavigationServer3D.MapGetPath(mapa, desde, meta, true);
+            var fin = ruta.Length > 0 ? ruta[^1] : desde;
+            Comprobar(ruta.Length > 1 && new Vector2(fin.X - meta.X, fin.Z - meta.Z).Length() < 0.5f, $"Hay camino desde el pasillo hasta {k}");
+        }
+        // se entra caminando a la recepción por el vano de la puerta
+        m.Yo.Teletransportar(new Vector3(-Oficina.AN + 1.2f, 0, Oficina.PuertaAlaZ), new Vector2(-Oficina.AN - 3, Oficina.PuertaAlaZ));
+        Input.ActionPress(Entradas.Adelante);
+        await Fisica(90);
+        Input.ActionRelease(Entradas.Adelante);
+        Comprobar(m.Yo.GlobalPosition.X < -Oficina.AN - 0.5f, $"Se entra caminando a la recepción (x={m.Yo.GlobalPosition.X:0.0})");
+        foreach (var (k, pitch) in new[] { ("milagros", -0.3f), ("visitas", -0.6f), ("inventario", -0.55f) })
+        {
+            await Apuntar(m, k, pitch);
+            Comprobar(m.Yo.Apuntado == k, $"Puedo usar {k} (apunta: '{m.Yo.Apuntado}')");
+            if (k == "milagros")
+            {
+                await Usar(m);
+                await Cuadros(8);
+                Comprobar(m.Dialogo.Abierto, "Milagros habla de los pedidos");
+                await CerrarDialogos(m);
+            }
+        }
+        await Apuntar(m, "recepcion", -0.05f);
+        await Captura("29_recepcion");
+        await Apuntar(m, "almacen_equipos", -0.05f);
+        await Captura("30_almacen_equipos");
     }
 }

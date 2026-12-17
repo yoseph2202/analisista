@@ -61,6 +61,8 @@ public partial class Oficina
         Pasillo();
         Soporte();
         Redes();
+        Alas();
+        PuertasAlas();
     }
 
     // ---------- estructura ----------
@@ -84,8 +86,13 @@ public partial class Oficina
     void ParedesAnexo()
     {
         // extremos del pasillo y contorno de los departamentos
-        Pared(-AN, FO, -AN, Sur);
-        Pared(AN, FO, AN, Sur);
+        // al fondo del pasillo, un vano de puerta a cada lado: recepción (oeste) y almacén de equipos (este)
+        foreach (var x in new[] { -AN, AN })
+        {
+            Pared(x, FO, x, PuertaAlaZ - 0.6f);
+            Pared(x, PuertaAlaZ + 0.6f, x, Sur);
+            Pared(x, PuertaAlaZ - 0.6f, x, PuertaAlaZ + 0.6f, 2.2f, ALTO, colision: false);
+        }
         Pared(-AN, Sur, AN, Sur);
         // pared sur del pasillo con dos vanos de puerta (soporte y redes) y un vidrio hacia el centro de redes
         Pared(-AN, PasilloSur, -5.1f, PasilloSur);
@@ -157,20 +164,7 @@ public partial class Oficina
         Cartel(new Vector3(4.5f, 2.42f, PasilloSur - 0.075f), Mathf.Pi, 1.25f, 0.2f, "#23406b", "SERVIDORES Y REDES", 0.05f);
         // directorio del piso
         Cartel(new Vector3(1.4f, 1.55f, FO + 0.075f), 0, 0.9f, 0.78f, "#1c1e20",
-            "DIRECTORIO · PISO 3\n\nAnálisis de datos  ↑\nSoporte técnico  ↓ izquierda\nServidores y redes  ↓ derecha\n\nPiso 4 (ascensor →):\nDesarrollo · Ciberseguridad\nGerencia · Sala de reuniones", 0.034f, "#f2f1ec");
-        // fondo del pasillo: recepción (oeste) y almacén de equipos (este), todavía en remodelación
-        foreach (var (x, rot, texto) in new[] { (-AN + 0.075f, Mathf.Pi / 2, "RECEPCIÓN"), (AN - 0.075f, -Mathf.Pi / 2, "ALMACÉN DE EQUIPOS") })
-        {
-            var g = new Node3D { Position = new Vector3(x, 0, 8.5f), Rotation = new Vector3(0, rot, 0) };
-            AddChild(g);
-            Caja(g, new Vector3(1.1f, 2.15f, 0.05f), new Vector3(0, 1.075f, 0), Materiales.Get("puerta"));
-            Caja(g, new Vector3(0.04f, 0.04f, 0.14f), new Vector3(0.42f, 1.05f, 0.04f), Materiales.Get("metal"));
-            Cartel(new Vector3(0, 2.38f, 0.04f), 0, 1.05f, 0.18f, "#1c1e20", texto, 0.045f, "#f2f1ec").Reparent(g, false);
-            var aviso = Cartel(new Vector3(0, 1.45f, 0.04f), 0, 0.42f, 0.3f, "#ffb000", "EN\nREMODELACIÓN", 0.04f, "#1c1e20");
-            aviso.Reparent(g, false);
-            aviso.Position = new Vector3(0, 1.45f, 0.04f);
-            Usable(g, "en_obras", new Vector3(1.1f, 2.1f, 0.3f), new Vector3(0, 1.05f, 0.1f));
-        }
+            "DIRECTORIO · PISO 3\n\nAnálisis de datos  ↑\nSoporte técnico  ↓ izquierda\nServidores y redes  ↓ derecha\nRecepción  ← · Almacén de equipos  →\n\nPiso 4 (ascensor →):\nDesarrollo · Ciberseguridad\nGerencia · Sala de reuniones", 0.034f, "#f2f1ec");
         // banca, planta y bebedero
         var banca = Grupo(-6.2f, FO + 0.35f);
         Caja(banca, new Vector3(1.6f, 0.05f, 0.4f), new Vector3(0, 0.45f, 0), Materiales.Get("madera"));
@@ -373,7 +367,7 @@ public partial class Oficina
         {
             CellSize = 0.1f, CellHeight = 0.05f, AgentRadius = 0.3f, AgentHeight = 1.75f, AgentMaxClimb = 0.1f, AgentMaxSlope = 20,
             GeometryParsedGeometryType = NavigationMesh.ParsedGeometryType.StaticColliders, GeometryCollisionMask = CapaMundo,
-            FilterBakingAabb = new Aabb(new Vector3(-AN, -0.5f, -FO), new Vector3(AN * 2, AlturaPiso4 + ALTO, Sur + FO)),   // los dos pisos
+            FilterBakingAabb = new Aabb(new Vector3(-AN - AlaAncho, -0.5f, -FO), new Vector3((AN + AlaAncho) * 2, AlturaPiso4 + ALTO, Sur + FO)),   // los dos pisos y las alas
         };
         var fuente = new NavigationMeshSourceGeometryData3D();
         NavigationServer3D.ParseSourceGeometryData(malla, fuente, this);

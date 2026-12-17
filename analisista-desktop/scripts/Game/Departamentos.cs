@@ -93,6 +93,12 @@ public partial class Main
                 PintarIndicadores();
                 Decir(new[] { new Linea("yo", Indicadores(s!).Replace("\n", " · ")) }, null, null);
                 return true;
+            case "milagros" when activa:
+                Decir(new[] { new Linea("milagros", PedidosTexto(s!, true)) }, "milagros", null);
+                return true;
+            case "inventario" when activa:
+                Decir(new[] { new Linea("yo", PedidosTexto(s!, false)) }, null, null);
+                return true;
             case "elena" when activa && AscensoPendiente(s!):
                 Ascenso(s!);
                 return true;
@@ -183,6 +189,21 @@ public partial class Main
             new Linea("elena", $"En total llevas {total} ticket(s) resuelto(s){(total > 0 ? $", {aTiempo * 100 / total} % a tiempo" : "")}. {ev.Nota}"),
             new Linea("elena", sig.nombre is null ? "Ya llegaste al cargo más alto de soporte. ¡Impresionante!" : $"Te faltan {sig.xp - s.Xp.Values.Sum()} XP para {sig.nombre}. Vas bien."),
         }, "elena", null);
+    }
+
+    /// <summary>Lo que dice Milagros (o la tablet del almacén) sobre los pedidos de repuestos.</summary>
+    static string PedidosTexto(DatosSoporte s, bool milagros)
+    {
+        var cat = MesaAyuda.Cat;
+        string Nombre(string item) => cat.Repuestos.GetValueOrDefault(item)?.Nombre ?? item;
+        var pedidos = s.Pedidos.Select(p => $"{Nombre(p.Item)} (llega {(p.LlegaDia > s.Dia ? "mañana" : "hoy")} a las {Jornada.Hora(p.LlegaMin)})").ToList();
+        if (milagros)
+            return pedidos.Count == 0
+                ? $"Hola, {Juego.I.NombreJugador}. Hoy no esperamos paquetes. Si soporte pide un repuesto desde el Help Desk, el proveedor lo trae aquí y yo lo paso al almacén."
+                : $"Hola, {Juego.I.NombreJugador}. Esperamos {pedidos.Count} paquete(s): {string.Join("; ", pedidos)}. Cuando llegue, lo dejo en el almacén y te aviso.";
+        var poco = s.Inventario.Where(x => x.Value <= 1).Select(x => $"{Nombre(x.Key)}: {x.Value}").ToList();
+        return (pedidos.Count == 0 ? "No hay pedidos en camino." : "En camino: " + string.Join("; ", pedidos) + ".")
+            + (poco.Count == 0 ? " El stock de repuestos está bien." : " Queda poco de: " + string.Join(", ", poco) + ". Se pide desde el Help Desk o desde el taller.");
     }
 
     static string Indicadores(DatosSoporte s)

@@ -30,6 +30,7 @@ public partial class Persona : Node3D
         // piso 4: desarrollo, ciberseguridad y gerencia
         ["valeria"] = new("persona_mujer", new(1.05f, 0.92f, 0.84f), "Hair_Long", "#120d0a", "#2d6a4f", "#2b2f3a", "#141414", 1.63f),
         ["andres"] = new("persona_hombre", new(1.2f, 1.06f, 0.96f), "Hair_Buzzed", "#201812", "#3c096c", "#22252c", "#121212", 1.75f),
+        ["milagros"] = new("persona_mujer", new(1.0f, 0.88f, 0.8f), "Hair_Long", "#0e0a08", "#c4622d", "#22252c", "#141414", 1.57f),
         ["elena"] = new("persona_mujer", new(1.4f, 1.25f, 1.15f), "Hair_Buns", "#5a4030", "#1c1e20", "#1c1e20", "#2a1a12", 1.66f),
     };
 

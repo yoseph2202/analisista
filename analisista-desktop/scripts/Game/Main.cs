@@ -54,6 +54,7 @@ public partial class Main : Node3D
                      ("patricia", new Vector3(-3.0f, 0, 13.9f), 0f, true),
                      ("marco", new Vector3(-7.45f, 0, 13.2f), Mathf.Pi / 2, false),
                      ("julio", new Vector3(4.05f, 0, 15.4f), Mathf.Pi, false),
+                     ("milagros", new Vector3(-Oficina.AN - 3.3f, 0, 10.4f), -Mathf.Pi / 2, true),
                  })
         {
             var p = Persona.Crear(clave, pos, rot, sentado);
@@ -426,7 +427,7 @@ public partial class Main : Node3D
         var nombres = new Dictionary<string, string> { ["carla"] = "Carla", ["diego"] = "Diego", ["pc"] = "Mi computadora", ["servidor"] = "Servidor", ["router"] = "Router", ["zona"] = "Zona segura", ["salida"] = "Salida",
             ["soporte"] = "Soporte técnico", ["redes"] = "Servidores y redes", ["banco_pc"] = "Banco de pruebas", ["rack_red"] = "Rack de red", ["impresora_soporte"] = "Impresora de soporte", ["impresora_datos"] = "Impresora de datos", ["patricia"] = "Patricia", ["julio"] = "Julio",
             ["ascensor"] = "Ascensor", ["ascensor4"] = "Ascensor", ["desarrollo"] = "Desarrollo", ["ciberseguridad"] = "Ciberseguridad", ["gerencia"] = "Gerencia", ["reuniones"] = "Sala de reuniones",
-            ["reunion"] = "Reunión diaria", ["elena"] = "Elena (gerencia)", ["valeria"] = "Valeria", ["andres"] = "Andrés", ["dev_puesto"] = "Puesto de desarrollo", ["soc_consola"] = "Consola del SOC" };
+            ["reunion"] = "Reunión diaria", ["elena"] = "Elena (gerencia)", ["valeria"] = "Valeria", ["andres"] = "Andrés", ["dev_puesto"] = "Puesto de desarrollo", ["recepcion"] = "Recepción", ["milagros"] = "Milagros", ["almacen_equipos"] = "Almacén de equipos", ["inventario"] = "Pedidos e inventario", ["soc_consola"] = "Consola del SOC" };
         Hud.Flecha(true, -ang, $"{nombres.GetValueOrDefault(k, k)} · {d:0} m");
     }
 }

@@ -31,14 +31,14 @@ public static class Conversaciones
         ["valeria"] = "Hablar con Valeria", ["andres"] = "Hablar con Andrés", ["elena"] = "Hablar con la gerente",
         ["sprint"] = "Mirar el tablero del sprint", ["soc_muro"] = "Mirar el muro de monitoreo", ["firewall"] = "Mirar el firewall",
         ["indicadores"] = "Mirar los indicadores", ["reunion"] = "Mirar la pantalla de la sala",
-        ["dev_puesto"] = "Sentarme en el puesto de desarrollo", ["soc_consola"] = "Usar la consola del SOC",
+        ["dev_puesto"] = "Sentarme en el puesto de desarrollo", ["milagros"] = "Hablar con Milagros", ["visitas"] = "Mirar el libro de visitas", ["inventario"] = "Revisar pedidos e inventario", ["soc_consola"] = "Usar la consola del SOC",
     };
 
     public static readonly Dictionary<string, string> Nombres = new()
     {
         ["carla"] = "Carla", ["diego"] = "Diego", ["rosa"] = "Rosa", ["luis"] = "Luis", ["ana"] = "Ana",
         ["patricia"] = "Patricia", ["marco"] = "Marco", ["julio"] = "Julio",
-        ["valeria"] = "Valeria", ["andres"] = "Andrés", ["elena"] = "Elena",
+        ["valeria"] = "Valeria", ["andres"] = "Andrés", ["elena"] = "Elena", ["milagros"] = "Milagros",
     };
 
     public static Conversacion? Interactuar(string k, Estado e, IReadOnlyList<Caso> casos)
@@ -98,6 +98,9 @@ public static class Conversaciones
             case "firewall": return Conversacion.Yo("El firewall del piso: todo el tráfico de internet pasa por aquí y se filtra con reglas.");
             case "indicadores": return Conversacion.Yo("Los indicadores de la empresa: tickets por área, tiempos de respuesta y satisfacción.");
             case "reunion": return Conversacion.Yo("La pantalla de la sala de reuniones, con la agenda del día.");
+            case "milagros": return new() { Lineas = { new("milagros", $"¡Hola, {n}! Soy Milagros, de recepción. Aquí registramos a las visitas y recibimos los paquetes."), new("milagros", "Si soporte pide repuestos, llegan al almacén de equipos, al otro lado del pasillo.") } };
+            case "visitas": return Conversacion.Yo("El libro de visitas: nombre, empresa, hora de entrada y a quién vienen a ver. Cada visita lleva credencial.");
+            case "inventario": return Conversacion.Yo("La tablet del almacén: lista de equipos nuevos y de los pedidos que están por llegar.");
             case "dev_puesto": return Conversacion.Yo("Un puesto libre de Desarrollo, con dos monitores y el editor de código abierto.");
             case "soc_consola": return Conversacion.Yo("La consola de turno del SOC: correo, cuentas, firewall y antivirus en una sola pantalla.");
         }

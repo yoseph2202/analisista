@@ -37,6 +37,10 @@ Se llega por el **ascensor** del pasillo (al fondo, a la derecha). El piso 3 no 
 - **Gerencia**: la pantalla muestra los **indicadores reales** de la partida (resueltos, % a tiempo, reaperturas, satisfacción por área, cargo). Al subir de nivel, **Elena** te llama para el **ascenso**; si no, te da tu evaluación.
 - Las áreas abiertas, la última reunión y el último ascenso se guardan en `Estado.Soporte` (`areas`, `reunion_dia`, `nivel_felicitado`); una partida anterior los recibe vacíos.
 
+## Recepción y almacén de equipos (piso 3)
+
+Al fondo del pasillo, donde antes había puertas «en remodelación», ahora hay dos alas: la **recepción** (oeste) con **Milagros**, el libro de visitas y la sala de espera, y el **almacén de equipos** (este), donde llegan los repuestos pedidos. Milagros y la tablet del almacén dicen qué pedidos están en camino y qué repuestos quedan pocos.
+
 ## Partida
 
 La partida pasa a la versión 3 (`Estado.Soporte`). Una partida v2 se migra sola sin perder nada (prueba `Migra_v2_a_v3_y_vuelve` en `tests/Analisista.Tests/PruebasSoporte.cs`).
@@ -45,7 +49,7 @@ La partida pasa a la versión 3 (`Estado.Soporte`). Una partida v2 se migra sola
 
 - `dotnet test tests/Analisista.Tests`: 32 pruebas; incluye que **cada falla del catálogo se pueda resolver** con 12 semillas, 800 tickets reproducibles por semilla, fallas dobles, reparaciones incorrectas, reaperturas, escalamiento y migración.
 - `godot --headless --path . -- --prueba`: recorrido completo (misiones, incidentes, edificio, mesa de ayuda y los tres talleres usados con clics).
-- Atajos: `-- --prueba --solo-edificio`, `--solo-soporte`, `--solo-piso4` y `--solo-deptos`.
+- Atajos: `-- --prueba --solo-edificio`, `--solo-soporte`, `--solo-piso4` y `--solo-deptos` (incluye recepción y almacén).
 
 ## Agregar una falla nueva
 
