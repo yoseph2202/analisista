@@ -91,8 +91,11 @@ Requisitos una sola vez (la clave privada se crea en la PC de Yoseph y nunca sal
    `build_velopack.py` se niega a firmar si la privada no corresponde a esa pública.
 
 1. Sube los cambios y espera a que "Analisista escritorio" termine en verde (incluye la prueba en Windows).
-2. Actions → **Analisista publicar** → Run workflow: canal, versión (o vacío para la de `project.godot`),
-   novedades, y escribe `PUBLICAR`.
+2. Una de dos:
+   - Actions → **Analisista publicar** → Run workflow: canal, versión (o vacío para la de `project.godot`),
+     novedades, y escribe `PUBLICAR`. (GitHub muestra este botón solo cuando el flujo está en la rama principal.)
+   - O una etiqueta `vX.Y.Z` (estable) o `vX.Y.Z-experimental` en el commit probado; las novedades salen de
+     `notas/X.Y.Z.md`. Claude la crea solo cuando Yoseph lo pide.
 3. El flujo comprueba que las pruebas de ese commit pasaron, arma el juego, descarga la versión anterior del
    canal para el delta, empaqueta, firma y sube a GitHub Releases. Los launchers la ven al abrirse.
 

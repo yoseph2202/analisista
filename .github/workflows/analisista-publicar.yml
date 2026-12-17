@@ -1,13 +1,19 @@
 # Publica una versión de Analisista en GitHub Releases para que el launcher la descargue.
-# SOLO se ejecuta a mano (Actions > "Analisista publicar" > Run workflow) y exige:
-#   1. escribir PUBLICAR en el campo de confirmación (autorización explícita de Yoseph),
-#   2. que la corrida de pruebas "Analisista escritorio" de ESE MISMO commit haya terminado en verde
+# Se ejecuta SOLO de dos formas, ambas con autorización explícita de Yoseph:
+#   a) a mano (Actions > "Analisista publicar" > Run workflow), escribiendo PUBLICAR
+#      (GitHub muestra ese botón solo cuando el archivo está en la rama principal), o
+#   b) al subir una etiqueta vX.Y.Z (estable) o vX.Y.Z-experimental, que se crea solo cuando él lo pide.
+#      Las novedades salen de analisista-desktop/notas/X.Y.Z.md.
+# Además exige:
+#   1. que la corrida de pruebas "Analisista escritorio" de ESE MISMO commit haya terminado en verde
 #      (incluye la prueba de actualización en Windows real),
-#   3. el secreto ANALISISTA_FIRMA_PRIVADA (clave con la que el launcher verifica la autenticidad).
+#   2. el secreto ANALISISTA_FIRMA_PRIVADA (clave con la que el launcher verifica la autenticidad).
 # No usa servicios de pago: runners de GitHub y GitHub Releases.
 name: Analisista publicar
 
 on:
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       canal:
@@ -19,8 +25,8 @@ on:
         description: "Versión (vacío = la de project.godot). Ej.: 0.6.1"
         required: false
       notas:
-        description: "Novedades que verá el jugador (Markdown, una línea por punto)"
-        required: true
+        description: "Novedades que verá el jugador (vacío = notas/<versión>.md)"
+        required: false
       confirmar:
         description: "Escribe PUBLICAR para autorizar la publicación"
         required: true
@@ -51,13 +57,26 @@ jobs:
       run:
         working-directory: analisista-desktop
     steps:
-      - name: Autorización
+      - name: Autorización y datos de la versión
         working-directory: .
         env:
           CONFIRMAR: ${{ inputs.confirmar }}
           HAY_CLAVE: ${{ secrets.ANALISISTA_FIRMA_PRIVADA != '' }}
+          EVENTO: ${{ github.event_name }}
+          ETIQUETA: ${{ github.ref_name }}
+          CANAL_IN: ${{ inputs.canal }}
+          VERSION_IN: ${{ inputs.version }}
         run: |
-          if [ "$CONFIRMAR" != "PUBLICAR" ]; then echo "Falta la autorización (escribe PUBLICAR)."; exit 1; fi
+          if [ "$EVENTO" = "push" ]; then
+            echo "$ETIQUETA" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-experimental)?$' || { echo "Etiqueta no válida: $ETIQUETA"; exit 1; }
+            V="${ETIQUETA#v}"; CANAL=estable
+            case "$V" in *-experimental) V="${V%-experimental}"; CANAL=experimental;; esac
+          else
+            if [ "$CONFIRMAR" != "PUBLICAR" ]; then echo "Falta la autorización (escribe PUBLICAR)."; exit 1; fi
+            V="$VERSION_IN"; CANAL="$CANAL_IN"
+          fi
+          echo "CANAL=$CANAL" >> "$GITHUB_ENV"
+          echo "VERSION_PEDIDA=$V" >> "$GITHUB_ENV"
           if [ "$HAY_CLAVE" != "true" ]; then echo "Falta el secreto ANALISISTA_FIRMA_PRIVADA."; exit 1; fi
       - name: Las pruebas de este commit pasaron
         working-directory: .
@@ -115,28 +134,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p build/velopack/Releases
-          PRE=""; [ "${{ inputs.canal }}" = "experimental" ] && PRE="--pre"
-          vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" --channel "${{ inputs.canal }}" $PRE -o build/velopack/Releases || echo "Primera versión del canal: sin delta."
+          PRE=""; [ "$CANAL" = "experimental" ] && PRE="--pre"
+          vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" --channel "$CANAL" $PRE -o build/velopack/Releases || echo "Primera versión del canal: sin delta."
           ls -la build/velopack/Releases
       - name: Empaquetar y firmar
         env:
           ANALISISTA_FIRMA_PRIVADA: ${{ secrets.ANALISISTA_FIRMA_PRIVADA }}
           NOTAS: ${{ inputs.notas }}
-          VERSION_PEDIDA: ${{ inputs.version }}
         run: |
           V="$VERSION_PEDIDA"; echo "$V" | grep -Eq '^([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)?$' || { echo "Versión no válida"; exit 1; }; [ -z "$V" ] && V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
           echo "V=$V" >> "$GITHUB_ENV"
-          printf '%s\n' "$NOTAS" > notas.md
-          python tools/build_velopack.py --version "$V" --canal "${{ inputs.canal }}" --notas notas.md
-          test -f "build/velopack/Releases/releases.${{ inputs.canal }}.json.sig"
+          if [ -n "$NOTAS" ]; then printf '%s\n' "$NOTAS" > notas.md
+          elif [ -f "notas/$V.md" ]; then cp "notas/$V.md" notas.md
+          else echo "Faltan las novedades (notas/$V.md)"; exit 1; fi
+          python tools/build_velopack.py --version "$V" --canal "$CANAL" --notas notas.md
+          test -f "build/velopack/Releases/releases.$CANAL.json.sig"
       - name: Subir a GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v$V"; [ "${{ inputs.canal }}" = "experimental" ] && TAG="v$V-experimental"
-          PRE=""; [ "${{ inputs.canal }}" = "experimental" ] && PRE="--pre"
-          vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" --channel "${{ inputs.canal }}" $PRE \
-            -o build/velopack/Releases --tag "$TAG" --releaseName "Analisista $V (${{ inputs.canal }})" --targetCommitish "${{ github.sha }}"
-          gh release upload "$TAG" "build/velopack/Releases/releases.${{ inputs.canal }}.json.sig" --repo "${{ github.repository }}" --clobber
+          TAG="v$V"; [ "$CANAL" = "experimental" ] && TAG="v$V-experimental"
+          PRE=""; [ "$CANAL" = "experimental" ] && PRE="--pre"
+          vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" --channel "$CANAL" $PRE \
+            -o build/velopack/Releases --tag "$TAG" --releaseName "Analisista $V ($CANAL)" --targetCommitish "${{ github.sha }}"
+          gh release upload "$TAG" "build/velopack/Releases/releases.$CANAL.json.sig" --repo "${{ github.repository }}" --clobber
           gh release edit "$TAG" --draft=false --repo "${{ github.repository }}"
           echo "Publicada $TAG"
