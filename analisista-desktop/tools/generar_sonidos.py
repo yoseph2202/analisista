@@ -36,6 +36,13 @@ def pasabajos_rapido(x, corte):
         return pasabajos(x, corte)
 
 
+def suave(x, corte, orden=4):
+    """Pasabajos Butterworth en frecuencia (sin scipy): corta el siseo, que suena a estática."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(X / np.sqrt(1 + (f / corte) ** (2 * orden)), len(x))
+
+
 def pasaaltos(x, corte):
     return x - pasabajos_rapido(x, corte)
 
@@ -66,20 +73,20 @@ def guardar(nombre, x):
 
 
 def aire_acondicionado(seg=12):
+    # rumor grave y suave (sin siseo): ruido marrón + soplo filtrado con pendiente fuerte + zumbido
     n = int((seg + 1) * SR)
-    marron = np.cumsum(rng.normal(0, 1, n))
-    marron = pasaaltos(marron, 20)
-    soplo = pasabajos_rapido(rng.normal(0, 1, n), 900) * 0.6
+    marron = pasaaltos(np.cumsum(rng.normal(0, 1, n)), 25)
+    soplo = suave(rng.normal(0, 1, n), 380) * 0.5
     t = np.arange(n) / SR
-    zumbido = 0.05 * np.sin(2 * np.pi * 120 * t) + 0.02 * np.sin(2 * np.pi * 240 * t)
-    x = normal(marron, 0.5) + soplo + zumbido
-    return normal(bucle(x), 0.35)
+    zumbido = 0.04 * np.sin(2 * np.pi * 120 * t) + 0.015 * np.sin(2 * np.pi * 240 * t)
+    x = suave(normal(marron, 0.5) + normal(soplo, 0.35), 600) + zumbido
+    return normal(bucle(x), 0.3)
 
 
 def ciudad(seg=20):
     n = int((seg + 1) * SR)
     t = np.arange(n) / SR
-    rumor = pasabajos_rapido(rng.normal(0, 1, n), 250)
+    rumor = suave(rng.normal(0, 1, n), 220)
     rumor *= 1 + 0.35 * np.sin(2 * np.pi * t / 7.0)
     x = normal(rumor, 0.6)
     # bocinas lejanas y motos que pasan
@@ -94,7 +101,7 @@ def ciudad(seg=20):
         fase = np.cumsum(2 * np.pi * f / SR)
         env = np.sin(np.linspace(0, np.pi, d)) ** 3
         x[i:i + d] += pasabajos_rapido(np.sign(np.sin(fase)) * env * 0.12, 600)
-    return normal(bucle(x), 0.4)
+    return normal(bucle(suave(x, 1800, 3)), 0.4)
 
 
 def clic(dur=0.03, tono=None):
@@ -119,16 +126,17 @@ def teclado(seg=8):
         i = int(t * SR)
         x[i:i + len(c)] += c
         t += rng.uniform(0.07, 0.2)
-    return normal(x, 0.5)
+    return normal(suave(x, 4500, 2), 0.45)
 
 
 def servidor(seg=10):
+    # ventiladores: soplo grave con pendiente fuerte y tonos de motor (antes tenía mucho siseo agudo)
     n = int((seg + 1) * SR)
     t = np.arange(n) / SR
-    ventilador = pasabajos_rapido(rng.normal(0, 1, n), 3000) - pasabajos_rapido(rng.normal(0, 1, n), 300)
-    tonos = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((180, 0.06), (362, 0.03), (1450, 0.012)))
-    x = normal(ventilador, 0.4) + tonos
-    return normal(bucle(x), 0.4)
+    ventilador = suave(rng.normal(0, 1, n), 650) - suave(rng.normal(0, 1, n), 120) * 0.5
+    tonos = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((120, 0.05), (180, 0.05), (362, 0.025), (725, 0.008)))
+    x = normal(ventilador, 0.35) + tonos
+    return normal(bucle(suave(x, 1500)), 0.35)
 
 
 def paso(variante):

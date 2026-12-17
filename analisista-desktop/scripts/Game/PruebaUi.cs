@@ -76,13 +76,15 @@ public partial class PruebaUi : Node
                          ("vista_general", new Vector3(-7.6f, 0, 5.4f), new Vector2(2, -4), -0.08f),
                          ("vista_ventanal", new Vector3(7.5f, 0, -1.0f), new Vector2(-2, -5), -0.12f),
                          ("vista_escritorios", new Vector3(-2.6f, 0, 0.9f), new Vector2(1.2f, -1.6f), -0.35f),
-                         ("vista_servidores", new Vector3(4.6f, 0, 4.2f), new Vector2(1, 0.6f), -0.05f),
+                         ("vista_servidores", new Vector3(4.6f, 0, 4.2f), new Vector2(8.3f, 5.4f), -0.05f),
+                         ("vista_puerta_servidores", new Vector3(3.6f, 0, 3.4f), new Vector2(8f, 3.7f), -0.05f),
                      })
             {
                 m.Yo.Teletransportar(pos, mira, pitch);
                 await Cuadros(20);
                 await Captura(n);
             }
+            if (OS.GetCmdlineUserArgs().Contains("--solo-vistas")) { GD.Print("VISTAS OK"); GetTree().Quit(); return; }
             m.Hud.Visible = true;
             Juego.I.Graficos.Nivel = Graficos.Calidad.Bajo;
             m.AplicarAjustes();

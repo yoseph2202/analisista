@@ -93,6 +93,19 @@ public partial class PruebaHumo : Node
         Input.ActionRelease(Entradas.Adelante);
         z = m.Yo.GlobalPosition.Z;
         Comprobar(z > -0.85f, $"No se atraviesa un escritorio: z={z:0.00}");
+        // se puede entrar caminando al cuarto de servidores (puerta en x=6, entre z=3 y z=4,2)
+        m.Yo.Teletransportar(new Vector3(4.8f, 0, 3.6f), new Vector2(8f, 3.6f));
+        Input.ActionPress(Entradas.Adelante);
+        await Fisica(150);
+        Input.ActionRelease(Entradas.Adelante);
+        var xs = m.Yo.GlobalPosition.X;
+        Comprobar(xs > 6.8f, $"Se entra caminando al cuarto de servidores: x={xs:0.00} (puerta en x=6)");
+        // ningún objeto de la oficina es más alto que el techo (modelos con otra unidad de medida)
+        var gigantes = m.Oficina.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+            .Select(mi => (mi, bb: mi.GlobalTransform * mi.GetAabb())).Where(t => Mathf.Abs(t.bb.GetCenter().X) < Oficina.AN && Mathf.Abs(t.bb.GetCenter().Z) < Oficina.FO)   // lo de afuera (ciudad) no cuenta
+            .Where(t => t.bb.Size.Y > 3.1f || t.bb.Size.X > 20f || t.bb.Size.Z > 16f)
+            .Select(t => $"{t.mi.GetParent().Name}/{t.mi.Name} {t.bb.Size}").ToList();
+        Comprobar(gigantes.Count == 0, "Ningún mueble atraviesa paredes ni techo por su tamaño" + (gigantes.Count > 0 ? ": " + string.Join(", ", gigantes) : ""));
         // aceleración progresiva
         m.Yo.Teletransportar(new Vector3(0, 0, 4.5f), new Vector2(-4, 4.5f));
         Input.ActionPress(Entradas.Adelante);

@@ -71,6 +71,15 @@
   firma ECDSA de la lista + SHA-256 de cada paquete, migración desde Inno Setup. Detalle: `docs/fase6-launcher.md`.
 - Inno Setup queda retirado (solo para la prueba de migración). Publicar: `analisista-publicar.yml`, a mano.
 
+## 0.6.1 · Arreglos tras probar la 0.6.0 en Windows (2026-12-17)
+- Cuarto de servidores: el modelo `steel_frame_shelves_01.glb` viene en otra unidad (21 de alto) y aparecía como un
+  mostrador gigante que atravesaba la pared y bloqueaba la entrada. Ahora se escala a 1,9 m.
+  Pruebas nuevas en `--prueba`: se entra caminando al cuarto y ningún mueble supera el tamaño de la oficina.
+  Comparación: `docs/capturas/comparacion_cuarto_servidores.png`.
+- Sonido: los fondos (aire acondicionado, ciudad, servidores) tenían mucho siseo agudo (17–42 % de la energía sobre
+  2 kHz) que sonaba a estática. Se regeneraron con filtros de pendiente fuerte (0 % sobre 2 kHz), algo más bajos, y
+  todos los sonidos se importan sin compresión.
+
 ## Pendiente
 - Probar en un PC con Windows y GPU real (ver `docs/limitaciones-gpu.md`): rendimiento, sombras y sonido.
 - Firmar el instalador (requiere un certificado de pago; no se contrató). Sin firma, Windows SmartScreen

@@ -12,6 +12,7 @@ namespace Analisista.Game;
 ///  - ventiladores del cuarto de servidores (posicional)
 ///  - tic del reloj de pared y pasos del jugador
 /// El volumen general sale de Opciones (bus Master). En la computadora se atenúa la oficina.
+/// Los fondos no llevan siseo agudo (sonaba a estática) y se importan sin compresión.
 /// </summary>
 public partial class Sonidos : Node
 {
@@ -55,17 +56,17 @@ public partial class Sonidos : Node
     {
         if (DisplayServer.GetName() == "headless") return;   // pruebas sin sonido
         _rng.Seed = 7;
-        _aire = new AudioStreamPlayer { Stream = Cargar("aire_acondicionado.wav", true), VolumeDb = -20, Autoplay = true };
+        _aire = new AudioStreamPlayer { Stream = Cargar("aire_acondicionado.wav", true), VolumeDb = -22, Autoplay = true };
         AddChild(_aire);
         // ventanal (pared norte)
-        En(o, new Vector3(-4f, 1.6f, -Oficina.FO + 0.3f), "ciudad.wav", -15, 12);
-        En(o, new Vector3(4f, 1.6f, -Oficina.FO + 0.3f), "ciudad.wav", -15, 12, 9.3f);
+        En(o, new Vector3(-4f, 1.6f, -Oficina.FO + 0.3f), "ciudad.wav", -17, 12);
+        En(o, new Vector3(4f, 1.6f, -Oficina.FO + 0.3f), "ciudad.wav", -17, 12, 9.3f);
         // teclados de quienes están sentados (cada uno en otro punto del bucle)
         var k = 0f;
         foreach (var p in personas.Values)
-            if (p.Sentado) { En(p, new Vector3(0, 0.8f, -0.35f), "teclado.wav", -21, 6, k); k += 2.7f; }
+            if (p.Sentado) { En(p, new Vector3(0, 0.8f, -0.35f), "teclado.wav", -24, 6, k); k += 2.7f; }
         // cuarto de servidores y reloj
-        if (Oficina.Lugares.TryGetValue("servidor", out var srv)) En(o, new Vector3(srv.Mira.X, 1.2f, srv.Mira.Y), "servidor.wav", -13, 7);
+        if (Oficina.Lugares.TryGetValue("servidor", out var srv)) En(o, new Vector3(srv.Mira.X, 1.2f, srv.Mira.Y), "servidor.wav", -15, 7);
         En(o, new Vector3(Oficina.AN - 0.1f, 2.2f, -2.5f), "reloj.wav", -26, 4);
 
         for (var i = 0; i < 4; i++) _pasos[i] = Cargar($"paso_{i + 1}.wav", false);
@@ -112,6 +113,6 @@ public partial class Sonidos : Node
     {
         var tw = CreateTween().SetParallel();
         foreach (var p in _oficina3D) tw.TweenProperty(p, "volume_db", p.VolumeDb + (si ? -8 : 8), 0.6);
-        if (_aire is not null) tw.TweenProperty(_aire, "volume_db", si ? -27 : -20, 0.6);
+        if (_aire is not null) tw.TweenProperty(_aire, "volume_db", si ? -29 : -22, 0.6);
     }
 }

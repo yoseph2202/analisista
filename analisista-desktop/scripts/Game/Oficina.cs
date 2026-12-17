@@ -468,7 +468,8 @@ public partial class Oficina : Node3D
         Modelo("modern_arm_chair_01", -3.65f, 0, 5.2f, -Mathf.Pi / 2, 0, null, true);
         Modelo("drawer_cabinet", -AN + 0.3f, 0, -3.6f, Mathf.Pi / 2, 0, null, true);
         Modelo("drawer_cabinet", 6.6f, 0, -6.7f, 0, 0, null, true);
-        Modelo("steel_frame_shelves_01", AN - 0.3f, 0, 3.75f, -Mathf.Pi / 2, 0, null, true);
+        // el .glb viene en otra unidad (21 de alto): se escala a 1,9 m para que no atraviese el cuarto de servidores
+        Modelo("steel_frame_shelves_01", AN - 0.3f, 0, 3.75f, -Mathf.Pi / 2, 1.9f, null, true);
         Modelo("WetFloorSign_01", -7.7f, 0, 3.4f, 0.5f, 0, null, true);
     }
 
