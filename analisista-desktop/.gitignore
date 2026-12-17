@@ -1,0 +1,12 @@
+.godot/
+.mono/
+bin/
+obj/
+*.translation
+export/
+build/
+python_runtime/
+tests/**/bin/
+tests/**/obj/
+__pycache__/
+.pytest_cache/

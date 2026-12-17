@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Analisista</RootNamespace>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Las pruebas y el worker de Python no son parte del juego -->
+    <Compile Remove="tests/**" />
+    <Compile Remove="python_worker/**" />
+    <Compile Remove="launcher/**" />
+  </ItemGroup>
+</Project>

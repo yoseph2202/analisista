@@ -1,0 +1,30 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/Game/Jugador.cs" id="1_jug"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_jug"]
+radius = 0.28
+height = 1.7
+
+[node name="Jugador" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 0.2
+script = ExtResource("1_jug")
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_jug")
+
+[node name="Camara" type="Camera3D" parent="."]
+top_level = true
+physics_interpolation_mode = 2
+current = true
+fov = 72.0
+near = 0.05
+far = 80.0
+
+[node name="Mira" type="RayCast3D" parent="Camara"]
+target_position = Vector3(0, 0, -2.6)
+collision_mask = 3
+collide_with_areas = true

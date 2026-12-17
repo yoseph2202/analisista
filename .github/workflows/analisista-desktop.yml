@@ -1,0 +1,431 @@
+# Pruebas y paquete de Windows de la versión de escritorio (carpeta analisista-desktop/).
+#  - linux:          pruebas de C#, del worker de Python y recorrido completo dentro del juego (headless)
+#  - build-windows:  arma el paquete portable (Godot exporta desde Linux; Python incluido con huellas)
+#  - test-windows:   en Windows real: verifica el Python incluido, corre las pruebas del worker con ese
+#                    Python y juega el recorrido completo con el .exe exportado, sin Python del sistema
+#  - paquete-velopack:     launcher + juego en paquetes de Velopack (v1 y v2 con delta), lista firmada con una
+#                          clave de PRUEBA creada en la corrida (la clave real solo se usa al publicar)
+#  - actualizacion-windows: en Windows real: migra desde el instalador anterior (Inno 0.5), instala con Velopack,
+#                          actualiza con delta, vuelve atrás, rechaza paquetes alterados o sin firma y conserva
+#                          el progreso. No publica nada (eso lo hace publicar.yml, a mano y con autorización).
+name: Analisista escritorio
+
+on:
+  push:
+    branches: [main]
+    paths: ["analisista-desktop/**", ".github/workflows/analisista-desktop.yml"]
+  pull_request:
+    paths: ["analisista-desktop/**", ".github/workflows/analisista-desktop.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: analisista-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_EDITOR_ZIP: Godot_v4.8-stable_mono_linux_x86_64.zip
+  GODOT_EDITOR_SHA512: 1f1c74707951bb597000bdeaabf5b2ce3df30db558abb5c6a8acd626893bd2cce17b53bca544e1f5ef7431e24670195220e77c236cf4c6eb84e07b0dd337ca6c
+  GODOT_TEMPLATES: Godot_v4.8-stable_mono_export_templates.tpz
+  GODOT_TEMPLATES_SHA512: 50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Dependencias de Python (solo para desarrollo/pruebas en Linux)
+        run: python -m pip install -r python_worker/requirements.txt pytest
+      - name: Pruebas de la lógica (C#)
+        run: dotnet test tests/Analisista.Tests
+      - name: Pruebas del launcher (firma, descargas, un solo botón, sin conexión, volver atrás)
+        env:
+          AVALONIA_TELEMETRY_OPTOUT: "1"
+          ANALISISTA_CAPTURAS: ${{ github.workspace }}/analisista-desktop/capturas-launcher
+        run: dotnet test launcher/Analisista.Launcher.Tests
+      - name: Pruebas del worker de Python
+        run: python -m pytest -q python_worker/tests
+      - name: Godot (caché)
+        uses: actions/cache@v5
+        with:
+          path: ~/godot
+          key: godot-editor-${{ env.GODOT_EDITOR_SHA512 }}
+      - name: Descargar Godot 4.8 .NET
+        working-directory: .
+        run: |
+          if [ ! -x ~/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64 ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -sSL -o editor.zip "$GODOT_URL/$GODOT_EDITOR_ZIP"
+            echo "$GODOT_EDITOR_SHA512  editor.zip" | sha512sum -c
+            unzip -q editor.zip && rm editor.zip
+          fi
+          echo "GODOT=$HOME/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Importar y compilar
+        run: |
+          dotnet build Analisista.csproj
+          "$GODOT" --headless --path . --import || true
+      - name: Recorrido completo dentro del juego (headless)
+        run: timeout 600 "$GODOT" --headless --path . -- --prueba
+      - name: Interfaz en 720p, 1080p y 1440p, al 100 % y 150 % (ventana real con Vulkan por software)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers > /dev/null
+          xvfb-run -a -s "-screen 0 2560x1440x24" timeout 900 "$GODOT" --path . --rendering-driver vulkan -- --prueba-ui --capturas=capturas-ui | tee ui.txt
+          grep -q "PRUEBA UI OK" ui.txt
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: capturas-interfaz
+          path: |
+            analisista-desktop/capturas-ui
+            analisista-desktop/capturas-launcher
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build-windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Godot y plantillas de exportación (caché)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/4.8.stable.mono
+          key: godot-export-${{ env.GODOT_EDITOR_SHA512 }}-${{ env.GODOT_TEMPLATES_SHA512 }}
+      - name: Descargas de Python incluido (caché, se verifican con el lock)
+        uses: actions/cache@v5
+        with:
+          path: analisista-desktop/build/cache
+          key: python-runtime-${{ hashFiles('analisista-desktop/python_worker/runtime-windows.lock.json') }}
+      - name: Descargar Godot 4.8 .NET y plantillas
+        working-directory: .
+        run: |
+          if [ ! -x ~/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64 ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -sSL -o editor.zip "$GODOT_URL/$GODOT_EDITOR_ZIP"
+            echo "$GODOT_EDITOR_SHA512  editor.zip" | sha512sum -c
+            unzip -q editor.zip && rm editor.zip
+          fi
+          T=~/.local/share/godot/export_templates/4.8.stable.mono
+          if [ ! -f "$T/windows_release_x86_64.exe" ]; then
+            mkdir -p ~/.local/share/godot/export_templates && cd ~/.local/share/godot/export_templates
+            curl -sSL -o t.tpz "$GODOT_URL/$GODOT_TEMPLATES"
+            echo "$GODOT_TEMPLATES_SHA512  t.tpz" | sha512sum -c
+            unzip -q t.tpz && rm t.tpz && rm -rf 4.8.stable.mono && mv templates 4.8.stable.mono
+            cd 4.8.stable.mono && rm -f android* ios.zip macos.zip *arm* *x86_32* linux_*
+          fi
+          echo "GODOT=$HOME/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Armar paquete portable
+        run: python tools/build_windows.py --godot "$GODOT" --sin-zip
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Analisista-win64
+          path: analisista-desktop/build/Analisista-win64
+          retention-days: 14
+          compression-level: 6
+
+  test-windows:
+    needs: build-windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: Analisista-win64
+          path: analisista-desktop/build/Analisista-win64
+      - name: Verificar huellas del Python incluido (con el propio Python incluido)
+        run: |
+          & build\Analisista-win64\python\python.exe -I tools\verify_python_runtime.py build\Analisista-win64\python
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Versiones del Python incluido
+        run: |
+          & build\Analisista-win64\python\python.exe -I -c "import sys, pandas, numpy, matplotlib; print(sys.version); print(sys.executable); print('pandas', pandas.__version__, 'numpy', numpy.__version__, 'matplotlib', matplotlib.__version__)"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      # pytest corre con el Python del runner, pero cada worker que lanza es el Python incluido
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Pruebas del worker con el Python incluido (5 misiones, gráficos, protecciones)
+        run: |
+          python -m pip install pytest
+          $env:ANALISISTA_TEST_PYTHON = (Resolve-Path build\Analisista-win64\python\python.exe).Path
+          python -m pytest -q python_worker/tests
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Recorrido completo con el .exe y SOLO el Python incluido
+        run: |
+          $p = Start-Process -FilePath build\Analisista-win64\Analisista.console.exe -ArgumentList '--headless','--','--prueba','--solo-python-incluido' -NoNewWindow -PassThru -RedirectStandardOutput salida.txt -RedirectStandardError errores.txt
+          if (-not $p.WaitForExit(900000)) { $p.Kill(); Get-Content salida.txt; throw "tiempo agotado" }
+          Get-Content salida.txt
+          Get-Content errores.txt
+          if ($p.ExitCode -ne 0) { throw "la prueba falló (código $($p.ExitCode))" }
+          if (-not (Select-String -Path salida.txt -Pattern 'PRUEBA OK' -Quiet)) { throw "no terminó con PRUEBA OK" }
+      - name: Interfaz con las fuentes y el texto de Windows (100 % y 150 %)
+        run: |
+          $p = Start-Process -FilePath build\Analisista-win64\Analisista.console.exe -ArgumentList '--headless','--','--prueba-ui' -NoNewWindow -PassThru -RedirectStandardOutput ui.txt -RedirectStandardError ui-err.txt
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "tiempo agotado" }
+          Get-Content ui.txt -Tail 30
+          if (-not (Select-String -Path ui.txt -Pattern 'PRUEBA UI OK' -Quiet)) { throw "la prueba de interfaz falló" }
+      - name: Sin procesos de Python huérfanos ni temporales
+        run: |
+          Start-Sleep -Seconds 3
+          $huerfanos = Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*Analisista-win64*' }
+          if ($huerfanos) { $huerfanos | Format-Table Id, Path; throw "quedaron procesos de Python del juego" }
+          $tmp = Join-Path $env:APPDATA 'Analisista\runtime\tmp'
+          if ((Test-Path $tmp) -and (Get-ChildItem $tmp -Recurse -File)) { Get-ChildItem $tmp -Recurse; throw "quedaron temporales" }
+          "OK: sin procesos ni temporales"
+      - name: Intento con gráficos reales (D3D12/WARP; puede no estar disponible en el runner)
+        continue-on-error: true
+        run: |
+          $p = Start-Process -FilePath build\Analisista-win64\Analisista.console.exe -ArgumentList '--rendering-driver','d3d12','--resolution','1280x720','--','--prueba','--solo-python-incluido',"--capturas=$PWD\capturas" -NoNewWindow -PassThru -RedirectStandardOutput graf.txt -RedirectStandardError graf-err.txt
+          if (-not $p.WaitForExit(1200000)) { $p.Kill() }
+          Get-Content graf.txt -Tail 60
+          Get-Content graf-err.txt -Tail 30
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: windows-registros-y-capturas
+          path: |
+            analisista-desktop/salida.txt
+            analisista-desktop/errores.txt
+            analisista-desktop/graf.txt
+            analisista-desktop/graf-err.txt
+            analisista-desktop/capturas
+          if-no-files-found: ignore
+
+  paquete-velopack:
+    needs: build-windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/download-artifact@v5
+        with:
+          name: Analisista-win64
+          path: analisista-desktop/build/Analisista-win64
+      - name: Herramientas (vpk de Velopack, zstd para los deltas)
+        run: |
+          sudo apt-get install -y -qq zstd > /dev/null
+          dotnet tool install -g vpk --version 1.2.161
+      - name: Clave de prueba (solo existe en esta corrida)
+        run: |
+          openssl ecparam -name prime256v1 -genkey -noout -out "$RUNNER_TEMP/prueba.pem"
+          openssl ec -in "$RUNNER_TEMP/prueba.pem" -pubout -out "$RUNNER_TEMP/prueba.pub.pem"
+      - name: Versión 1 y versión 2 (con delta)
+        env:
+          AVALONIA_TELEMETRY_OPTOUT: "1"
+        run: |
+          V1=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          V2=$(echo "$V1" | awk -F. '{print $1"."$2"."$3+1}')
+          echo "V1=$V1  V2=$V2"
+          echo "$V1" > v1.txt; echo "$V2" > v2.txt
+          python tools/build_velopack.py --version "$V1" --clave "$RUNNER_TEMP/prueba.pem" --clave-publica-prueba "$RUNNER_TEMP/prueba.pub.pem"
+          mkdir -p build/prueba && mv build/velopack/Releases/Analisista-estable-Setup.exe build/prueba/Setup-v1.exe
+          echo "Contenido nuevo de la versión $V2 (simula un modelo, sonido o misión actualizada)." > novedad.txt
+          printf '## Versión %s\n\n- Prueba automática de actualización.\n' "$V2" > notas.md
+          python tools/build_velopack.py --version "$V2" --sin-launcher --notas notas.md --extra novedad.txt=juego/novedad-prueba.txt --clave "$RUNNER_TEMP/prueba.pem" --clave-publica-prueba "$RUNNER_TEMP/prueba.pub.pem"
+          ls -la build/velopack/Releases
+          test -f build/velopack/Releases/Analisista-$V2-estable-delta.nupkg
+          mkdir -p build/prueba/feed
+          cp build/velopack/Releases/*.nupkg build/velopack/Releases/releases.estable.json build/velopack/Releases/releases.estable.json.sig build/prueba/feed/
+          cp v1.txt v2.txt build/prueba/
+      - uses: actions/upload-artifact@v5
+        with:
+          name: velopack-prueba
+          path: analisista-desktop/build/prueba
+          retention-days: 7
+          compression-level: 0
+
+  actualizacion-windows:
+    needs: [build-windows, paquete-velopack]
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: analisista-desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: Analisista-win64
+          path: analisista-desktop/build/Analisista-win64
+      - uses: actions/download-artifact@v5
+        with:
+          name: velopack-prueba
+          path: analisista-desktop/build/prueba
+      - name: Instalar la versión anterior (Inno Setup 0.5) y dejar progreso guardado
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc /Q "/DVersion=0.5.0" installer\analisista.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $p = Start-Process "build\instalador\Analisista-Setup-0.5.0.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "no se pudo instalar la versión anterior" }
+          $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4691C479-3A0E-5D96-B2F6-EA394A185691}_is1'
+          if (-not (Test-Path $k)) { throw "no quedó registrada la versión anterior" }
+          $dir = (Get-ItemProperty $k).InstallLocation
+          "INNO_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $datos = Join-Path $env:APPDATA 'Analisista'
+          New-Item -ItemType Directory -Force $datos | Out-Null
+          'progreso-de-prueba' | Out-File (Join-Path $datos 'marca-prueba.txt')
+          "OK: versión anterior instalada en $dir"
+      - name: Instalar con Velopack (migra y quita la versión anterior)
+        run: |
+          $p = Start-Process build\prueba\Setup-v1.exe -ArgumentList '--silent' -Wait -PassThru
+          "Setup terminó con código $($p.ExitCode)"
+          Start-Sleep -Seconds 20
+          Get-Process Analisista -ErrorAction SilentlyContinue | Stop-Process -Force
+          $inst = Join-Path $env:LOCALAPPDATA 'Analisista'
+          "INST=$inst" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          foreach ($f in 'current\Analisista.exe','current\juego\Analisista.exe','current\juego\Analisista.pck','current\juego\python\python.exe','Update.exe') { if (-not (Test-Path (Join-Path $inst $f))) { Get-ChildItem $inst -Recurse -Depth 2 | Select-Object -First 60; throw "falta $f" } }
+          if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4691C479-3A0E-5D96-B2F6-EA394A185691}_is1') { throw "la versión anterior sigue instalada (migración)" }
+          if (Test-Path (Join-Path $env:INNO_DIR 'Analisista.exe')) { throw "quedaron archivos de la versión anterior" }
+          if (-not (Test-Path (Join-Path $env:APPDATA 'Analisista\marca-prueba.txt'))) { throw "se perdió el progreso en la migración" }
+          Get-Content (Join-Path $env:APPDATA 'Analisista\launcher.json')
+          "OK: un solo sistema instalado, progreso conservado"
+      - name: Buscar, descargar con delta y aplicar la versión 2
+        run: |
+          $v1 = (Get-Content build\prueba\v1.txt).Trim(); $v2 = (Get-Content build\prueba\v2.txt).Trim()
+          $feed = (Resolve-Path build\prueba\feed).Path
+          $exe = Join-Path $env:INST 'current\Analisista.exe'
+          function Prueba($nombre, $extra) {
+            $sal = Join-Path $PWD "$nombre.json"
+            $p = Start-Process $exe -ArgumentList (@('--prueba-actualizacion',"--fuente=$feed","--salida=$sal") + $extra) -Wait -PassThru
+            Get-Content $sal | Write-Host
+            return (Get-Content $sal -Raw | ConvertFrom-Json)
+          }
+          $r = Prueba 'r1-buscar' @()
+          if (-not $r.ok -or $r.version -ne $v1 -or $r.nueva -ne $v2 -or -not $r.delta) { throw "esperaba $v1 -> $v2 con delta" }
+          $r = Prueba 'r2-aplicar' @('--aplicar')
+          if (-not $r.ok -or -not $r.aplicando) { throw "no se pudo descargar/aplicar" }
+          $nov = Join-Path $env:INST 'current\juego\novedad-prueba.txt'
+          $t = 0; while (-not (Test-Path $nov) -and $t -lt 180) { Start-Sleep 2; $t += 2 }
+          if (-not (Test-Path $nov)) { throw "la versión 2 no se aplicó" }
+          Start-Sleep 5
+          $r = Prueba 'r3-despues' @()
+          if ($r.version -ne $v2 -or $r.nueva) { throw "después de actualizar esperaba $v2 sin novedades" }
+          if (-not (Test-Path (Join-Path $env:APPDATA 'Analisista\marca-prueba.txt'))) { throw "la actualización borró el progreso" }
+          "OK: actualizó $v1 -> $v2 con delta y conservó el progreso"
+      - name: Volver a la versión anterior (como si la 2 hubiera fallado)
+        run: |
+          $v1 = (Get-Content build\prueba\v1.txt).Trim(); $v2 = (Get-Content build\prueba\v2.txt).Trim()
+          $feed = (Resolve-Path build\prueba\feed).Path
+          $exe = Join-Path $env:INST 'current\Analisista.exe'
+          Start-Process $exe -ArgumentList '--prueba-actualizacion',"--fuente=$feed",'--volver','--aplicar',"--salida=$PWD\r4-volver.json" -Wait | Out-Null
+          Get-Content r4-volver.json
+          $r = Get-Content r4-volver.json -Raw | ConvertFrom-Json
+          if (-not $r.ok -or $r.nueva -ne $v1) { throw "no ofreció volver a $v1" }
+          $nov = Join-Path $env:INST 'current\juego\novedad-prueba.txt'
+          $t = 0; while ((Test-Path $nov) -and $t -lt 180) { Start-Sleep 2; $t += 2 }
+          if (Test-Path $nov) { throw "no volvió a la versión 1" }
+          Start-Sleep 5
+          Start-Process $exe -ArgumentList '--prueba-actualizacion',"--fuente=$feed","--salida=$PWD\r5.json" -Wait | Out-Null
+          Get-Content r5.json
+          $r = Get-Content r5.json -Raw | ConvertFrom-Json
+          if ($r.version -ne $v1) { throw "esperaba $v1" }
+          if ($r.nueva) { throw "volvió a ofrecer la versión que falló" }
+          if (-not (Test-Path (Join-Path $env:APPDATA 'Analisista\marca-prueba.txt'))) { throw "volver atrás borró el progreso" }
+          "OK: volvió a $v1, no insiste con $v2 y conservó el progreso"
+      - name: Rechaza paquetes alterados y listas sin firma o modificadas
+        run: |
+          $exe = Join-Path $env:INST 'current\Analisista.exe'
+          $v2 = (Get-Content build\prueba\v2.txt).Trim()
+          $env:ANALISISTA_DATOS = Join-Path $env:RUNNER_TEMP 'datos-limpios'   # sin la versión descartada
+          # Velopack reutiliza un paquete ya descargado si su SHA-256 coincide con la lista firmada:
+          # se borran las copias locales de la versión 2 para obligar a descargar el paquete alterado.
+          $locales = Get-ChildItem $env:LOCALAPPDATA, $env:TEMP -Recurse -Filter "*$v2*.nupkg" -ErrorAction SilentlyContinue
+          $locales | ForEach-Object { "local: $($_.FullName)" }
+          $locales | Remove-Item -Force
+          function Caso($nombre, [scriptblock]$romper) {
+            $d = Join-Path $env:RUNNER_TEMP $nombre
+            Copy-Item build\prueba\feed $d -Recurse -Force
+            & $romper $d
+            Start-Process $exe -ArgumentList '--prueba-actualizacion',"--fuente=$d","--salida=$PWD\$nombre.json",'--aplicar' -Wait | Out-Null
+            Get-Content "$nombre.json"
+            $r = Get-Content "$nombre.json" -Raw | ConvertFrom-Json
+            if ($r.ok -or $r.aplicando) { throw "$nombre : aceptó algo que debía rechazar" }
+          }
+          function Alterar($f) { $b = [IO.File]::ReadAllBytes($f); $b[$b.Length - 100] = $b[$b.Length - 100] -bxor 0xFF; [IO.File]::WriteAllBytes($f, $b) }
+          Caso 'paquetes-alterados' { param($d) Get-ChildItem $d -Filter "*$v2*.nupkg" | ForEach-Object { "alterado: $($_.Name)"; Alterar $_.FullName } }
+          Caso 'sin-firma' { param($d) Remove-Item (Join-Path $d 'releases.estable.json.sig') }
+          Caso 'lista-modificada' { param($d) $j = Join-Path $d 'releases.estable.json'; (Get-Content $j -Raw) + ' ' | Set-Content $j -NoNewline }
+          Start-Sleep 10
+          if (Test-Path (Join-Path $env:INST 'current\juego\novedad-prueba.txt')) { throw "se aplicó un paquete no confiable" }
+          "OK: nada alterado ni sin firma llega a ejecutarse"
+          # Solo el delta alterado: se descarta y Velopack baja el paquete completo auténtico (verificado).
+          $d = Join-Path $env:RUNNER_TEMP 'delta-alterado'
+          Copy-Item build\prueba\feed $d -Recurse -Force
+          Get-ChildItem $d -Filter "*$v2*delta.nupkg" | ForEach-Object { Alterar $_.FullName }
+          Start-Process $exe -ArgumentList '--prueba-actualizacion',"--fuente=$d","--salida=$PWD\delta-alterado.json",'--descargar' -Wait | Out-Null
+          Get-Content delta-alterado.json | Write-Host
+          $r = Get-Content delta-alterado.json -Raw | ConvertFrom-Json
+          if (-not $r.ok) { throw "con el delta alterado debía usar el paquete completo auténtico" }
+          "OK: delta alterado descartado, se usó el paquete completo verificado"
+      - name: El juego instalado arranca con el Python incluido
+        run: |
+          $j = Start-Process (Join-Path $env:INST 'current\juego\Analisista.console.exe') -ArgumentList '--headless','--quit-after','600','--','--solo-python-incluido' -NoNewWindow -PassThru -RedirectStandardOutput juego.txt -RedirectStandardError juego-err.txt
+          if (-not $j.WaitForExit(240000)) { $j.Kill(); throw "el juego instalado no respondió" }
+          Get-Content juego.txt -Tail 20
+          if ($j.ExitCode -ne 0) { throw "el juego terminó con código $($j.ExitCode)" }
+      - name: Desinstalar conserva el progreso
+        run: |
+          $k = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Get-ItemProperty | Where-Object { $_.DisplayName -like 'Analisista*' } | Select-Object -First 1
+          if (-not $k) { throw "Analisista no aparece en Aplicaciones instaladas de Windows" }
+          $cmd = if ($k.QuietUninstallString) { $k.QuietUninstallString } else { $k.UninstallString + ' --silent' }
+          "Desinstalar: $cmd"
+          $p = Start-Process cmd.exe -ArgumentList '/c', $cmd -Wait -PassThru
+          "Desinstalación: código $($p.ExitCode)"
+          Start-Sleep 10
+          if (Test-Path (Join-Path $env:INST 'current\Analisista.exe')) { throw "la desinstalación dejó el juego" }
+          if (-not (Test-Path (Join-Path $env:APPDATA 'Analisista\marca-prueba.txt'))) { throw "la desinstalación borró el progreso" }
+          "OK"
+      - name: Reunir registros
+        if: always()
+        run: |
+          New-Item -ItemType Directory -Force registros | Out-Null
+          Copy-Item *.json, juego*.txt registros -ErrorAction SilentlyContinue
+          Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Analisista') -Filter *.log -Recurse -Depth 2 -ErrorAction SilentlyContinue | Copy-Item -Destination registros
+          Get-ChildItem $env:TEMP -Filter 'velopack*.log' -ErrorAction SilentlyContinue | Copy-Item -Destination registros
+          Get-ChildItem registros
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: actualizacion-registros
+          path: analisista-desktop/registros
+          if-no-files-found: ignore

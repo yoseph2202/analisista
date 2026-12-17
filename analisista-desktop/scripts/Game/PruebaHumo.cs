@@ -1,0 +1,348 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+
+namespace Analisista.Game;
+
+/// <summary>
+/// Prueba automática del recorrido de la Fase 1 dentro del juego real:
+///   godot --path . -- --prueba [--capturas=CARPETA]
+/// Comprueba colisiones, hablar con Carla, recibir el ticket, sentarse en la PC, ejecutar Python,
+/// revisar el caso 1, cortar un bucle infinito sin congelar el juego y volver a la oficina.
+/// Termina con código 0 si todo pasa y 1 si algo falla.
+/// </summary>
+public partial class PruebaHumo : Node
+{
+    readonly List<string> _fallas = new();
+    string? _capturas;
+    Main M => GetParent<Main>();
+
+    public override async void _Ready()
+    {
+        _capturas = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capturas="))?.Split('=', 2)[1];
+        try { await Correr(); }
+        catch (Exception ex) { _fallas.Add("Excepción: " + ex); }
+        GD.Print(_fallas.Count == 0 ? "PRUEBA OK" : "PRUEBA FALLÓ:\n - " + string.Join("\n - ", _fallas));
+        GetTree().Quit(_fallas.Count == 0 ? 0 : 1);
+    }
+
+    void Comprobar(bool ok, string que)
+    {
+        GD.Print((ok ? "  ✓ " : "  ✗ ") + que);
+        if (!ok) _fallas.Add(que);
+    }
+
+    async Task Cuadros(int n)
+    {
+        for (var i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    async Task Fisica(int n)
+    {
+        for (var i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+    }
+
+    async Task Captura(string nombre)
+    {
+        if (_capturas is null || DisplayServer.GetName() == "headless") return;
+        await Cuadros(3);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        var img = GetViewport().GetTexture().GetImage();
+        System.IO.Directory.CreateDirectory(_capturas);
+        img.SavePng(System.IO.Path.Combine(_capturas, nombre + ".png"));
+        GD.Print("  · captura " + nombre);
+    }
+
+    async Task Correr()
+    {
+        GD.Print("Prueba de humo de Analisista (Fase 1)");
+        var m = M;
+        await Cuadros(5);
+
+        // 1. personaje y oficina
+        Comprobar(m.Ahora == Main.Modo.Personaje, "Sin partida, el juego pide crear el personaje");
+        Juego.I.E.Jugador = new Core.Jugador { Nombre = "Yoseph", Avatar = 2 };
+        Juego.I.Guardar();
+        m.Bienvenida.Visible = false;
+        m.IrAOficina();
+        await Cuadros(5);
+        var personasConEsqueleto = m.Personas.Values.Count(p => p.FindChildren("*", "Skeleton3D", true, false).Count > 0);
+        Comprobar(personasConEsqueleto == 5, $"Las 5 personas tienen cuerpo con esqueleto ({personasConEsqueleto})");
+        var cuerpos = m.Oficina.FindChildren("*", "StaticBody3D", true, false).Count;
+        Comprobar(cuerpos > 35, $"La oficina tiene colisiones físicas ({cuerpos} cuerpos)");
+        if (m.Ahora == Main.Modo.Conversando) { while (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(2); } }
+        await Cuadros(2);
+        Comprobar(m.Ahora == Main.Modo.Oficina, "Después de la narración se puede caminar");
+        m.Hud.MostrarEntrar(false);
+        m.Yo.Activo = true;
+        await Captura("01_entrada");
+
+        // 2. colisiones: caminar 3 s contra el ventanal norte
+        m.Yo.Teletransportar(new Vector3(2.0f, 0, -5.8f), new Vector2(2.0f, -7));
+        Input.ActionPress(Entradas.Adelante);
+        await Fisica(180);
+        Input.ActionRelease(Entradas.Adelante);
+        var z = m.Yo.GlobalPosition.Z;
+        Comprobar(z > -7 + 0.2f && z < -6.3f, $"No se atraviesa la pared: llegó a z={z:0.00} (pared en -7)");
+        // contra un escritorio
+        m.Yo.Teletransportar(new Vector3(-1.45f, 0, 0.6f), new Vector2(-1.45f, -1.2f));
+        Input.ActionPress(Entradas.Adelante);
+        await Fisica(120);
+        Input.ActionRelease(Entradas.Adelante);
+        z = m.Yo.GlobalPosition.Z;
+        Comprobar(z > -0.85f, $"No se atraviesa un escritorio: z={z:0.00}");
+        // se puede entrar caminando al cuarto de servidores (puerta en x=6, entre z=3 y z=4,2)
+        m.Yo.Teletransportar(new Vector3(4.8f, 0, 3.6f), new Vector2(8f, 3.6f));
+        Input.ActionPress(Entradas.Adelante);
+        await Fisica(150);
+        Input.ActionRelease(Entradas.Adelante);
+        var xs = m.Yo.GlobalPosition.X;
+        Comprobar(xs > 6.8f, $"Se entra caminando al cuarto de servidores: x={xs:0.00} (puerta en x=6)");
+        // ningún objeto de la oficina es más alto que el techo (modelos con otra unidad de medida)
+        var gigantes = m.Oficina.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+            .Select(mi => (mi, bb: mi.GlobalTransform * mi.GetAabb())).Where(t => Mathf.Abs(t.bb.GetCenter().X) < Oficina.AN && Mathf.Abs(t.bb.GetCenter().Z) < Oficina.FO)   // lo de afuera (ciudad) no cuenta
+            .Where(t => t.bb.Size.Y > 3.1f || t.bb.Size.X > 20f || t.bb.Size.Z > 16f)
+            .Select(t => $"{t.mi.GetParent().Name}/{t.mi.Name} {t.bb.Size}").ToList();
+        Comprobar(gigantes.Count == 0, "Ningún mueble atraviesa paredes ni techo por su tamaño" + (gigantes.Count > 0 ? ": " + string.Join(", ", gigantes) : ""));
+        // aceleración progresiva
+        m.Yo.Teletransportar(new Vector3(0, 0, 4.5f), new Vector2(-4, 4.5f));
+        Input.ActionPress(Entradas.Adelante);
+        await Fisica(3);
+        var v1 = m.Yo.Velocity.Length();
+        await Fisica(30);
+        var v2 = m.Yo.Velocity.Length();
+        Input.ActionRelease(Entradas.Adelante);
+        Comprobar(v1 < v2 && v2 > 2.4f, $"Acelera suave: {v1:0.00} → {v2:0.00} m/s");
+
+        // 3. hablar con Carla
+        var l = Oficina.Lugares["carla"];
+        m.Yo.Teletransportar(l.Pos, l.Mira, -0.12f);
+        await Fisica(8);
+        await Cuadros(4);
+        Comprobar(m.Yo.Apuntado == "carla", $"Mirando a Carla se ve «E · Hablar con Carla» (apunta: '{m.Yo.Apuntado}')");
+        await Captura("02_carla");
+        Input.ActionPress(Entradas.Usar);
+        m.Yo._UnhandledInput(new InputEventAction { Action = Entradas.Usar, Pressed = true });
+        Input.ActionRelease(Entradas.Usar);
+        await Cuadros(30);
+        Comprobar(m.Dialogo.Abierto, "Se abre la conversación con Carla");
+        Comprobar(m.Personas["carla"].Hablando, "Carla gesticula mientras habla");
+        Comprobar(m.Personas["carla"].EstadoAnimacion == "de_pie" && m.Personas["rosa"].EstadoAnimacion == "sentado",
+            $"Animaciones con AnimationTree: Carla «{m.Personas["carla"].EstadoAnimacion}», Rosa «{m.Personas["rosa"].EstadoAnimacion}»");
+        await Cuadros(60);
+        await Captura("03_dialogo");
+        for (var i = 0; i < 10 && m.Dialogo.Abierto; i++) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(3); }
+        Comprobar(Juego.I.E.Est(1).Ticket, "Carla entregó el ticket del caso 1");
+
+        // 4. ir a la computadora
+        l = Oficina.Lugares["pc"];
+        m.Yo.Teletransportar(l.Pos, l.Mira, -0.35f);
+        await Fisica(8);
+        await Cuadros(4);
+        Comprobar(m.Yo.Apuntado == "pc", $"Mirando el monitor se puede usar la computadora (apunta: '{m.Yo.Apuntado}')");
+        await Captura("04_mi_escritorio");
+        m.Yo._UnhandledInput(new InputEventAction { Action = Entradas.Usar, Pressed = true });
+        for (var i = 0; i < 300 && m.Ahora != Main.Modo.Computadora; i++) await Cuadros(1);
+        Comprobar(m.Ahora == Main.Modo.Computadora && m.Pc.Abierto, "Al sentarse se abre el escritorio nativo");
+        await Cuadros(120);
+        await Captura("05_computadora");
+
+        // 5. Python real: ejecutar y revisar el caso 1
+        await Juego.I.Python.Iniciar();
+        var py = Juego.I.Python.Estado;
+        Comprobar(py == PythonBridge.EstadoPy.Listo, $"Python con pandas disponible ({Juego.I.Python.Detalle})");
+        if (py == PythonBridge.EstadoPy.Listo)
+        {
+            var aviso = await m.Pc.ProbarCodigo(Juego.I.Casos[0].CodigoInicial, false);
+            Comprobar(aviso.Contains("Falta completar"), "El código inicial explica que falta completar el espacio ___");
+            await Cuadros(20);
+            await Captura("06_error_explicado");
+            aviso = await m.Pc.ProbarCodigo(Juego.I.Casos[0].Solucion, true);
+            Comprobar(Juego.I.E.Est(1).Hecho && Juego.I.E.Est(1).Puntos == 110, $"El caso 1 se aprueba a la primera: 100 + 10 de bonus (puntos: {Juego.I.E.Est(1).Puntos}; intentos: {Juego.I.E.Est(1).Intentos})");
+            await Cuadros(40);
+            await Captura("07_caso_resuelto");
+            if (PythonBridge.SoloIncluido)
+                Comprobar(Juego.I.Python.EsIncluido, $"Se usa el Python que viene con el juego ({Juego.I.Python.Ejecutable})");
+            // las 5 misiones con su solución (sin tocar la partida): respuestas correctas y gráficos
+            foreach (var c in Juego.I.Casos)
+            {
+                var r = await Juego.I.Python.Ejecutar(c.Solucion);
+                var items = c.Respuestas.Select(kv => Core.Puntaje.Compara(c, kv.Key, r.Vars.TryGetValue(kv.Key, out var v) ? v : null, kv.Value)).ToList();
+                var imagenes = r.Salidas.Count(x => x.GetProperty("tipo").GetString() == "imagen");
+                var tieneGrafico = c.Solucion.Contains("plot");
+                Comprobar(r.Estado == ResultadoPython.Fin.Listo && r.Error is null && items.All(x => x.Ok) && (!tieneGrafico || imagenes > 0),
+                    $"Misión {c.Id} ({c.Titulo}) se resuelve con Python" + (tieneGrafico ? $" y muestra su gráfico ({imagenes})" : "")
+                    + (r.Error is { } er ? $" · error: {er.Tipo} {er.Mensaje}" : "") + (r.Estado != ResultadoPython.Fin.Listo ? " · " + r.Mensaje : ""));
+            }
+            var g = await Juego.I.Python.Ejecutar("import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv('caso1_ventas_bodega.csv')\ndf.groupby('categoria')['total'].sum().plot(kind='bar')\nplt.title('Ventas')");
+            Comprobar(g.Salidas.Any(x => x.GetProperty("tipo").GetString() == "imagen"), "Un gráfico de matplotlib llega como imagen");
+            var prot = await Juego.I.Python.Ejecutar($"open(r'{System.IO.Path.Combine(Juego.I.Python.CarpetaDatos, "caso1_ventas_bodega.csv")}', 'w')");
+            Comprobar(prot.Error?.Tipo == "PermissionError", "El código no puede tocar los CSV originales del juego");
+            // bucle infinito: el juego sigue dibujando mientras Python está trabado
+            Juego.I.Python.LimiteSegundos = 3;
+            // cuadros por segundo normales de esta máquina (con GPU por software son muy pocos)
+            var b0 = Engine.GetProcessFrames(); var bt = Time.GetTicksMsec();
+            await ToSignal(GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+            var fpsBase = (Engine.GetProcessFrames() - b0) / ((Time.GetTicksMsec() - bt) / 1000.0);
+            var antes = Engine.GetProcessFrames();
+            var t0 = Time.GetTicksMsec();
+            aviso = await m.Pc.ProbarCodigo("while True:\n    pass", false);
+            var cuadros = Engine.GetProcessFrames() - antes;
+            var seg = (Time.GetTicksMsec() - t0) / 1000.0;
+            Comprobar(aviso.Contains("tardó"), "Un bucle infinito se detiene con un mensaje claro");
+            Comprobar(cuadros >= fpsBase * seg * 0.5, $"El juego no se congela mientras Python trabaja ({cuadros} cuadros en {seg:0.0} s; normal: {fpsBase:0.0} por segundo)");
+            await Juego.I.Python.Iniciar();
+            aviso = await m.Pc.ProbarCodigo("print('hola de nuevo')", false);
+            Comprobar(aviso.Contains("funcionó"), "Después del bucle infinito, Python vuelve a funcionar");
+            Juego.I.Python.LimiteSegundos = 15;
+        }
+
+        // 6. volver a la oficina
+        m.Pc.EmitSignal(UI.Escritorio.SignalName.VolverOficina);
+        for (var i = 0; i < 200 && m.Ahora != Main.Modo.Oficina && m.Ahora != Main.Modo.Conversando; i++) await Cuadros(1);
+        Comprobar(m.Ahora is Main.Modo.Oficina or Main.Modo.Conversando, "Se vuelve a la oficina sin recargar la escena");
+        while (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(2); }
+        Comprobar(Juego.I.E.Total() >= 100, $"El marcador conserva los puntos ({Juego.I.E.Total()})");
+        // vista general de la oficina para la captura
+        m.Yo.Teletransportar(new Vector3(-7.6f, 0, 5.4f), new Vector2(2, -4), -0.08f);
+        await Cuadros(30);
+        await Captura("08_oficina_general");
+        m.Yo.Teletransportar(new Vector3(7.5f, 0, -1.0f), new Vector2(-2, -5), -0.12f);
+        await Cuadros(30);
+        await Captura("09_diego_ventanal");
+
+        // 7. Fase 4: incidentes (en modo rápido)
+        await ProbarIncidentes(m);
+        await ProbarRutina(m);
+
+        // 8. guardado: el archivo existe y se puede leer
+        var json = Juego.LeerTexto("user://prueba-partida.json");
+        var e2 = Core.Estado.DesdeJson(json);
+        Comprobar(e2.Est(1).Hecho && e2.Jugador?.Nombre == "Yoseph", "La partida se guardó en disco y se vuelve a leer");
+    }
+
+    async Task CerrarDialogos(Main m, int maxCuadros = 600)
+    {
+        for (var i = 0; i < maxCuadros; i++)
+        {
+            if (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); }
+            await Cuadros(2);
+            if (!m.Dialogo.Abierto && m.Ahora == Main.Modo.Oficina) return;
+        }
+    }
+
+    async Task Esperar(System.Func<bool> cond, Main m, int maxCuadros = 900)
+    {
+        for (var i = 0; i < maxCuadros && !cond(); i++)
+        {
+            if (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); }
+            await Cuadros(2);
+        }
+    }
+
+    async Task ProbarIncidentes(Main m)
+    {
+        var inc = m.Inc;
+        var e = Juego.I.E;
+        inc.Rapido = true;
+        await CerrarDialogos(m);
+        var antes = e.Total();
+
+        // internet
+        inc.EmpezarInternet();
+        Comprobar(e.Inc.GetValueOrDefault("internet") == 1 && Incidentes.SinInternet, "Internet: se cae y queda marcado");
+        await CerrarDialogos(m);
+        Comprobar(m.Guia == "router" && m.Hud.AvisoVisible, "Internet: aviso y flecha hacia el router");
+        m.Yo.Teletransportar(Oficina.Lugares["router"].Pos, Oficina.Lugares["router"].Mira, 0);
+        Comprobar(inc.Usar("router"), "Internet: usar el router lo reinicia");
+        await Esperar(() => e.Inc.GetValueOrDefault("internet") == 2, m);
+        await CerrarDialogos(m);
+        Comprobar(e.Inc.GetValueOrDefault("internet") == 2 && !Incidentes.SinInternet && e.Bonos.GetValueOrDefault("internet") == 15, "Internet: vuelve y da +15");
+
+        // servidor
+        inc.EmpezarServidor();
+        await CerrarDialogos(m);
+        Comprobar(inc.Usar("pc"), "Servidor caído: la PC espera a que se arregle");
+        await CerrarDialogos(m);
+        Comprobar(inc.Usar("servidor"), "Servidor caído: se reinicia desde el rack");
+        await Esperar(() => e.Inc.GetValueOrDefault("servidor") == 2, m);
+        await CerrarDialogos(m);
+        Comprobar(e.Bonos.GetValueOrDefault("servidor") == 15 && !inc.Usar("pc"), "Servidor: vuelve, da +15 y la PC se puede usar");
+        await CerrarDialogos(m);
+
+        // corte de luz
+        var techo0 = m.Oficina.LucesTecho[0].LightEnergy;
+        inc.EmpezarApagon();
+        await Esperar(() => m.Dialogo.Abierto, m, 200);
+        await Cuadros(30);
+        m.Yo.Teletransportar(new Vector3(-1.5f, 0, 2.6f), new Vector2(0.3f, -1), -0.05f);
+        await Captura("10_corte_de_luz");
+        Comprobar(m.Oficina.LucesTecho[0].LightEnergy < techo0 * 0.3f && m.Oficina.LucesEmergencia.Any(l => l.LightEnergy > 0), "Corte de luz: se apagan las luces y prenden las de emergencia");
+        await Esperar(() => e.Inc.GetValueOrDefault("luz") == 2, m);
+        await Cuadros(60);
+        Comprobar(e.Bonos.GetValueOrDefault("luz") == 10 && m.Oficina.LucesTecho[0].LightEnergy > techo0 * 0.8f, "Corte de luz: vuelve con el grupo electrógeno y da +10");
+
+        // sismo: me agacho junto a la columna con letrero de zona segura
+        await CerrarDialogos(m);
+        var col = Oficina.Columnas[0];
+        m.Yo.Teletransportar(new Vector3(col.X + 0.9f, 0, col.Y), new Vector2(-1, 0), 0);
+        inc.EmpezarSismo();
+        Comprobar(inc.FaseSismo == 1 && m.Guia == "zona", "Sismo: empieza y guía a la zona segura");
+        m.Yo.Agachado = true;
+        await Cuadros(20);
+        Comprobar(m.Yo.Temblor > 0, "Sismo: la cámara tiembla");
+        await Captura("11_sismo");
+        Comprobar(inc.Usar("pc"), "Sismo: primero la seguridad (no se puede usar la PC)");
+        await Esperar(() => inc.FaseSismo == 2, m);
+        Comprobar(inc.FaseSismo == 2 && m.Guia == "salida", "Sismo: termina y pide evacuar");
+        await CerrarDialogos(m);
+        var s = Oficina.Lugares["salida"];
+        m.Yo.Teletransportar(new Vector3(s.Mira.X, 0, s.Mira.Y - 0.5f), new Vector2(0, 1), 0);
+        await Esperar(() => e.Inc.GetValueOrDefault("sismo") == 2, m);
+        await CerrarDialogos(m);
+        Comprobar(e.Bonos.GetValueOrDefault("sismo") == 25, $"Sismo: protegerse y evacuar da +25 ({e.Bonos.GetValueOrDefault("sismo")})");
+        Comprobar(e.Total() == antes + 65, $"Incidentes: solo suman puntos ({antes} → {e.Total()})");
+        Comprobar(m.Yo.Temblor == 0 && m.Guia is null, "Incidentes: todo vuelve a la normalidad");
+    }
+
+    async Task ProbarRutina(Main m)
+    {
+        // la ruta no atraviesa muebles ni paredes (cápsula del ancho de una persona)
+        var espacio = m.Oficina.GetWorld3D().DirectSpaceState;
+        var forma = new CapsuleShape3D { Radius = 0.2f, Height = 1.2f };
+        var q = new PhysicsShapeQueryParameters3D { Shape = forma, CollideWithAreas = false };
+        var choques = new List<string>();
+        var r = Rutinas.RutaCafe;
+        for (var i = 0; i + 1 < r.Length; i++)
+            for (var t = 0f; t <= 1f; t += 0.05f)
+            {
+                var p = r[i].Lerp(r[i + 1], t);
+                q.Transform = new Transform3D(Basis.Identity, p + Vector3.Up * 0.95f);
+                foreach (var h in espacio.IntersectShape(q, 4))
+                    if (h["collider"].AsGodotObject() is StaticBody3D sb && sb.GetParent() is not Persona) choques.Add($"{sb.GetParent()?.Name}/{sb.Name} en ({p.X:0.0}, {p.Z:0.0})");
+            }
+        Comprobar(choques.Count == 0, "La ruta de Diego no choca con nada" + (choques.Count > 0 ? ": " + string.Join(", ", choques.Distinct().Take(5)) : ""));
+
+        var ru = m.Rutina;
+        var d = ru.Quien;
+        var casa = d.GlobalPosition;
+        ru.Rapido = true;
+        m.Yo.Teletransportar(new Vector3(0, 0, 5.4f), new Vector2(0, -1), 0);
+        await CerrarDialogos(m);
+        ru.SalirYa();
+        await Esperar(() => ru.Caminando, m, 100);
+        await Cuadros(20);
+        m.Yo.Teletransportar(new Vector3(1.5f, 0, 5.6f), new Vector2(0.5f, -0.9f), -0.05f);
+        await Captura("12_diego_camina");
+        Comprobar(ru.Caminando && d.EstadoAnimacion == "caminar", $"Diego camina con la animación de caminar ({d.EstadoAnimacion})");
+        await Esperar(() => ru.EnCafe, m, 3000);
+        var cafe = Oficina.Lugares["cafe"].Mira;
+        Comprobar(ru.EnCafe && new Vector2(d.GlobalPosition.X - cafe.X, d.GlobalPosition.Z - cafe.Y).Length() < 1.6f, "Diego llega a la cafetera");
+        await Esperar(() => ru.Paseos == 1, m, 3000);
+        Comprobar(ru.Paseos == 1 && d.GlobalPosition.DistanceTo(casa) < 0.05f, "Diego vuelve a su sitio");
+        await Cuadros(60);
+        Comprobar(d.EstadoAnimacion == "de_pie", $"Diego queda de pie al volver ({d.EstadoAnimacion})");
+    }
+}

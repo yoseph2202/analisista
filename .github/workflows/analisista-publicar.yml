@@ -1,0 +1,162 @@
+# Publica una versión de Analisista en GitHub Releases para que el launcher la descargue.
+# Se ejecuta SOLO de dos formas, ambas con autorización explícita de Yoseph:
+#   a) a mano (Actions > "Analisista publicar" > Run workflow), escribiendo PUBLICAR
+#      (GitHub muestra ese botón solo cuando el archivo está en la rama principal), o
+#   b) al subir una etiqueta vX.Y.Z (estable) o vX.Y.Z-experimental, que se crea solo cuando él lo pide.
+#      Las novedades salen de analisista-desktop/notas/X.Y.Z.md.
+# Además exige:
+#   1. que la corrida de pruebas "Analisista escritorio" de ESE MISMO commit haya terminado en verde
+#      (incluye la prueba de actualización en Windows real),
+#   2. el secreto ANALISISTA_FIRMA_PRIVADA (clave con la que el launcher verifica la autenticidad).
+# No usa servicios de pago: runners de GitHub y GitHub Releases.
+name: Analisista publicar
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: "Canal: estable (todos) o experimental (pruebas)"
+        type: choice
+        options: [estable, experimental]
+        default: estable
+      version:
+        description: "Versión (vacío = la de project.godot). Ej.: 0.6.1"
+        required: false
+      notas:
+        description: "Novedades que verá el jugador (vacío = notas/<versión>.md)"
+        required: false
+      confirmar:
+        description: "Escribe PUBLICAR para autorizar la publicación"
+        required: true
+
+concurrency:
+  group: analisista-publicar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_EDITOR_ZIP: Godot_v4.8-stable_mono_linux_x86_64.zip
+  GODOT_EDITOR_SHA512: 1f1c74707951bb597000bdeaabf5b2ce3df30db558abb5c6a8acd626893bd2cce17b53bca544e1f5ef7431e24670195220e77c236cf4c6eb84e07b0dd337ca6c
+  GODOT_TEMPLATES: Godot_v4.8-stable_mono_export_templates.tpz
+  GODOT_TEMPLATES_SHA512: 50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: analisista-desktop
+    steps:
+      - name: Autorización y datos de la versión
+        working-directory: .
+        env:
+          CONFIRMAR: ${{ inputs.confirmar }}
+          HAY_CLAVE: ${{ secrets.ANALISISTA_FIRMA_PRIVADA != '' }}
+          EVENTO: ${{ github.event_name }}
+          ETIQUETA: ${{ github.ref_name }}
+          CANAL_IN: ${{ inputs.canal }}
+          VERSION_IN: ${{ inputs.version }}
+        run: |
+          if [ "$EVENTO" = "push" ]; then
+            echo "$ETIQUETA" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-experimental)?$' || { echo "Etiqueta no válida: $ETIQUETA"; exit 1; }
+            V="${ETIQUETA#v}"; CANAL=estable
+            case "$V" in *-experimental) V="${V%-experimental}"; CANAL=experimental;; esac
+          else
+            if [ "$CONFIRMAR" != "PUBLICAR" ]; then echo "Falta la autorización (escribe PUBLICAR)."; exit 1; fi
+            V="$VERSION_IN"; CANAL="$CANAL_IN"
+          fi
+          echo "CANAL=$CANAL" >> "$GITHUB_ENV"
+          echo "VERSION_PEDIDA=$V" >> "$GITHUB_ENV"
+          if [ "$HAY_CLAVE" != "true" ]; then echo "Falta el secreto ANALISISTA_FIRMA_PRIVADA."; exit 1; fi
+      - name: Las pruebas de este commit pasaron
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ok=$(gh api "repos/${{ github.repository }}/actions/workflows/analisista-desktop.yml/runs?head_sha=${{ github.sha }}&status=success&per_page=1" --jq '.total_count')
+          if [ "$ok" = "0" ]; then echo "No hay una corrida verde de 'Analisista escritorio' para ${{ github.sha }}. Primero deben pasar las pruebas."; exit 1; fi
+          echo "Pruebas en verde para ${{ github.sha }}"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Godot y plantillas de exportación (caché)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/4.8.stable.mono
+          key: godot-export-${{ env.GODOT_EDITOR_SHA512 }}-${{ env.GODOT_TEMPLATES_SHA512 }}
+      - name: Descargas de Python incluido (caché, se verifican con el lock)
+        uses: actions/cache@v5
+        with:
+          path: analisista-desktop/build/cache
+          key: python-runtime-${{ hashFiles('analisista-desktop/python_worker/runtime-windows.lock.json') }}
+      - name: Descargar Godot 4.8 .NET y plantillas
+        working-directory: .
+        run: |
+          if [ ! -x ~/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64 ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -sSL -o editor.zip "$GODOT_URL/$GODOT_EDITOR_ZIP"
+            echo "$GODOT_EDITOR_SHA512  editor.zip" | sha512sum -c
+            unzip -q editor.zip && rm editor.zip
+          fi
+          T=~/.local/share/godot/export_templates/4.8.stable.mono
+          if [ ! -f "$T/windows_release_x86_64.exe" ]; then
+            mkdir -p ~/.local/share/godot/export_templates && cd ~/.local/share/godot/export_templates
+            curl -sSL -o t.tpz "$GODOT_URL/$GODOT_TEMPLATES"
+            echo "$GODOT_TEMPLATES_SHA512  t.tpz" | sha512sum -c
+            unzip -q t.tpz && rm t.tpz && rm -rf 4.8.stable.mono && mv templates 4.8.stable.mono
+            cd 4.8.stable.mono && rm -f android* ios.zip macos.zip *arm* *x86_32* linux_*
+          fi
+          echo "GODOT=$HOME/godot/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Herramientas (vpk, zstd)
+        run: |
+          sudo apt-get install -y -qq zstd > /dev/null
+          dotnet tool install -g vpk --version 1.2.161
+      - name: Juego portable (Godot + Python incluido)
+        run: python tools/build_windows.py --godot "$GODOT" --sin-zip
+      - name: Versión anterior del canal (para el delta)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/velopack/Releases
+          PRE=""; [ "$CANAL" = "experimental" ] && PRE="--pre"
+          vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" --channel "$CANAL" $PRE -o build/velopack/Releases || echo "Primera versión del canal: sin delta."
+          ls -la build/velopack/Releases
+      - name: Empaquetar y firmar
+        env:
+          ANALISISTA_FIRMA_PRIVADA: ${{ secrets.ANALISISTA_FIRMA_PRIVADA }}
+          NOTAS: ${{ inputs.notas }}
+        run: |
+          V="$VERSION_PEDIDA"; echo "$V" | grep -Eq '^([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)?$' || { echo "Versión no válida"; exit 1; }; [ -z "$V" ] && V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          echo "V=$V" >> "$GITHUB_ENV"
+          if [ -n "$NOTAS" ]; then printf '%s\n' "$NOTAS" > notas.md
+          elif [ -f "notas/$V.md" ]; then cp "notas/$V.md" notas.md
+          else echo "Faltan las novedades (notas/$V.md)"; exit 1; fi
+          python tools/build_velopack.py --version "$V" --canal "$CANAL" --notas notas.md
+          test -f "build/velopack/Releases/releases.$CANAL.json.sig"
+      - name: Subir a GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$V"; [ "$CANAL" = "experimental" ] && TAG="v$V-experimental"
+          PRE=""; [ "$CANAL" = "experimental" ] && PRE="--pre"
+          vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" --channel "$CANAL" $PRE \
+            -o build/velopack/Releases --merge --tag "$TAG" --releaseName "Analisista $V ($CANAL)" --targetCommitish "${{ github.sha }}"
+          gh release upload "$TAG" "build/velopack/Releases/releases.$CANAL.json.sig" --repo "${{ github.repository }}" --clobber
+          gh release edit "$TAG" --draft=false --repo "${{ github.repository }}"
+          echo "Publicada $TAG"

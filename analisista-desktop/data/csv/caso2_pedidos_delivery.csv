@@ -1,0 +1,1001 @@
+pedido_id,fecha,ciudad,estado,monto_usd,minutos_entrega
+P-5000,2026-10-27 10:00:00,Santiago,Entregado,34.33,44.0
+P-5001,2026-10-06 17:00:00,Bogotá,Entregado,30.25,38.0
+P-5002,2026-10-27 20:00:00,Lima,Entregado,33.15,44.0
+P-5003,2026-10-28 10:00:00,Buenos Aires,Entregado,33.92,38.0
+P-5004,2026-10-12 20:00:00,Lima,Entregado,50.47,32.0
+P-5005,2026-10-12 11:00:00,Santiago,Entregado,22.34,59.0
+P-5006,2026-10-13 20:00:00,Ciudad de México,Entregado,22.05,63.0
+P-5007,2026-10-28 16:00:00,Bogotá,Entregado,27.09,57.0
+P-5008,2026-10-27 22:00:00,Buenos Aires,Entregado,56.52,38.0
+P-5009,2026-10-28 11:00:00,Buenos Aires,Cancelado,45.76,
+P-5010,2026-10-21 17:00:00,Ciudad de México,Entregado,13.84,27.0
+P-5011,2026-10-25 19:00:00,Santiago,Entregado,9.24,54.0
+P-5012,2026-10-13 18:00:00,Lima,Entregado,30.72,32.0
+P-5013,2026-10-18 18:00:00,Bogotá,Entregado,14.18,33.0
+P-5014,2026-10-25 17:00:00,Santiago,Entregado,53.02,37.0
+P-5015,2026-10-15 12:00:00,Lima,Entregado,25.56,34.0
+P-5016,2026-10-03 13:00:00,Buenos Aires,Entregado,12.95,72.0
+P-5017,2026-10-26 13:00:00,Buenos Aires,Entregado,41.14,26.0
+P-5018,2026-10-01 11:00:00,Ciudad de México,Entregado,28.88,17.0
+P-5019,2026-10-08 22:00:00,Bogotá,Entregado,37.91,49.0
+P-5020,2026-10-05 13:00:00,Santiago,Entregado,25.9,50.0
+P-5021,2026-10-05 13:00:00,Ciudad de México,Entregado,50.71,48.0
+P-5022,2026-10-20 18:00:00,Ciudad de México,Entregado,26.75,30.0
+P-5023,2026-10-12 18:00:00,Lima,Cancelado,22.41,
+P-5024,2026-10-11 19:00:00,Santiago,Cancelado,16.78,
+P-5025,2026-10-12 18:00:00,Buenos Aires,Entregado,26.69,37.0
+P-5026,2026-10-01 22:00:00,Santiago,Entregado,36.39,19.0
+P-5027,2026-10-26 17:00:00,Lima,Entregado,49.15,68.0
+P-5028,2026-10-10 19:00:00,Lima,Entregado,56.23,18.0
+P-5029,2026-10-23 10:00:00,Buenos Aires,Entregado,9.6,16.0
+P-5030,2026-10-29 21:00:00,Lima,Entregado,21.58,62.0
+P-5031,2026-10-14 19:00:00,Bogotá,Entregado,30.98,51.0
+P-5032,2026-10-26 21:00:00,Ciudad de México,Entregado,46.53,26.0
+P-5033,2026-10-02 17:00:00,Lima,Entregado,57.98,31.0
+P-5034,2026-10-03 14:00:00,Lima,Entregado,12.07,34.0
+P-5035,2026-10-19 12:00:00,Buenos Aires,Entregado,10.24,57.0
+P-5036,2026-10-27 10:00:00,Ciudad de México,Entregado,17.7,46.0
+P-5037,2026-10-08 18:00:00,Lima,Entregado,5.24,24.0
+P-5038,2026-10-13 20:00:00,Bogotá,Entregado,53.18,26.0
+P-5039,2026-10-05 20:00:00,Bogotá,Entregado,53.67,67.0
+P-5040,2026-10-09 12:00:00,Buenos Aires,Entregado,14.77,38.0
+P-5041,2026-10-02 22:00:00,Ciudad de México,Entregado,5.71,29.0
+P-5042,2026-10-16 10:00:00,Buenos Aires,Cancelado,34.21,
+P-5043,2026-10-19 22:00:00,Santiago,Entregado,48.63,64.0
+P-5044,2026-10-12 11:00:00,Ciudad de México,Entregado,14.01,42.0
+P-5045,2026-10-28 22:00:00,Bogotá,Entregado,8.15,33.0
+P-5046,2026-10-04 11:00:00,Bogotá,Entregado,28.64,34.0
+P-5047,2026-10-25 11:00:00,Bogotá,Entregado,16.84,74.0
+P-5048,2026-10-22 16:00:00,Ciudad de México,Entregado,37.53,69.0
+P-5049,2026-10-17 20:00:00,Lima,Entregado,55.96,69.0
+P-5050,2026-10-30 18:00:00,Ciudad de México,Entregado,56.95,38.0
+P-5051,2026-10-31 11:00:00,Bogotá,Entregado,52.95,58.0
+P-5052,2026-10-05 19:00:00,Lima,Entregado,14.16,30.0
+P-5053,2026-10-17 14:00:00,Lima,Entregado,36.81,50.0
+P-5054,2026-10-14 11:00:00,Buenos Aires,Entregado,46.92,24.0
+P-5055,2026-10-17 22:00:00,Lima,Entregado,52.24,45.0
+P-5056,2026-10-02 15:00:00,Buenos Aires,Cancelado,51.39,
+P-5057,2026-10-09 17:00:00,Ciudad de México,Entregado,17.27,67.0
+P-5058,2026-10-16 17:00:00,Ciudad de México,Entregado,17.92,36.0
+P-5059,2026-10-23 16:00:00,Santiago,Entregado,58.71,67.0
+P-5060,2026-10-21 11:00:00,Santiago,Entregado,57.51,57.0
+P-5061,2026-10-19 13:00:00,Ciudad de México,Entregado,17.69,31.0
+P-5062,2026-10-17 17:00:00,Lima,Entregado,42.35,57.0
+P-5063,2026-10-04 18:00:00,Lima,Entregado,27.42,17.0
+P-5064,2026-10-19 12:00:00,Lima,Entregado,25.59,30.0
+P-5065,2026-10-10 22:00:00,Ciudad de México,Entregado,16.52,74.0
+P-5066,2026-10-06 18:00:00,Lima,Entregado,55.98,37.0
+P-5067,2026-10-06 19:00:00,Lima,Entregado,32.89,65.0
+P-5068,2026-10-13 15:00:00,Santiago,Entregado,18.12,69.0
+P-5069,2026-10-06 21:00:00,Ciudad de México,Entregado,10.13,51.0
+P-5070,2026-10-25 17:00:00,Santiago,Entregado,29.96,51.0
+P-5071,2026-10-23 10:00:00,Santiago,Entregado,46.25,55.0
+P-5072,2026-10-26 17:00:00,Buenos Aires,Entregado,44.25,58.0
+P-5073,2026-10-03 22:00:00,Bogotá,Entregado,24.37,54.0
+P-5074,2026-10-09 11:00:00,Ciudad de México,Entregado,58.35,51.0
+P-5075,2026-10-01 19:00:00,Buenos Aires,Entregado,14.79,41.0
+P-5076,2026-10-11 13:00:00,Santiago,Entregado,8.47,28.0
+P-5077,2026-10-09 22:00:00,Lima,Entregado,26.53,74.0
+P-5078,2026-10-25 16:00:00,Lima,Entregado,32.64,70.0
+P-5079,2026-10-08 12:00:00,Ciudad de México,Entregado,55.63,73.0
+P-5080,2026-10-29 18:00:00,Buenos Aires,Entregado,42.5,46.0
+P-5081,2026-10-06 22:00:00,Ciudad de México,Entregado,6.37,52.0
+P-5082,2026-10-08 14:00:00,Buenos Aires,Entregado,59.99,31.0
+P-5083,2026-10-06 17:00:00,Santiago,Entregado,26.68,31.0
+P-5084,2026-10-01 19:00:00,Bogotá,Entregado,9.65,19.0
+P-5085,2026-10-24 20:00:00,Bogotá,Entregado,37.39,45.0
+P-5086,2026-10-17 10:00:00,Santiago,Entregado,38.39,41.0
+P-5087,2026-10-15 17:00:00,Buenos Aires,Cancelado,47.71,
+P-5088,2026-10-16 20:00:00,Bogotá,Entregado,47.04,57.0
+P-5089,2026-10-17 13:00:00,Santiago,Entregado,6.17,38.0
+P-5090,2026-10-22 13:00:00,Buenos Aires,Entregado,18.78,68.0
+P-5091,2026-10-13 15:00:00,Ciudad de México,Entregado,9.28,37.0
+P-5092,2026-10-28 21:00:00,Buenos Aires,Cancelado,6.75,
+P-5093,2026-10-01 18:00:00,Ciudad de México,Entregado,43.82,41.0
+P-5094,2026-10-04 11:00:00,Buenos Aires,Entregado,59.74,71.0
+P-5095,2026-10-09 22:00:00,Santiago,Entregado,44.56,19.0
+P-5096,2026-10-19 10:00:00,Ciudad de México,Entregado,39.36,53.0
+P-5097,2026-10-22 15:00:00,Lima,Entregado,20.82,72.0
+P-5098,2026-10-21 12:00:00,Buenos Aires,Entregado,25.43,63.0
+P-5099,2026-10-19 18:00:00,Santiago,Cancelado,33.63,
+P-5100,2026-10-10 16:00:00,Buenos Aires,Cancelado,52.49,
+P-5101,2026-10-24 21:00:00,Santiago,Entregado,17.7,52.0
+P-5102,2026-10-03 15:00:00,Lima,Entregado,53.44,65.0
+P-5103,2026-10-05 22:00:00,Santiago,Entregado,34.54,56.0
+P-5104,2026-10-20 10:00:00,Buenos Aires,Entregado,56.62,29.0
+P-5105,2026-10-05 22:00:00,Lima,Entregado,45.94,60.0
+P-5106,2026-10-19 15:00:00,Ciudad de México,Entregado,45.62,48.0
+P-5107,2026-10-16 22:00:00,Ciudad de México,Entregado,40.17,71.0
+P-5108,2026-10-22 20:00:00,Buenos Aires,Entregado,48.64,32.0
+P-5109,2026-10-05 10:00:00,Buenos Aires,Entregado,32.89,46.0
+P-5110,2026-10-02 17:00:00,Ciudad de México,Entregado,59.95,28.0
+P-5111,2026-10-18 20:00:00,Santiago,Entregado,18.57,66.0
+P-5112,2026-10-09 16:00:00,Santiago,Entregado,26.41,62.0
+P-5113,2026-10-25 19:00:00,Lima,Entregado,51.55,69.0
+P-5114,2026-10-28 17:00:00,Buenos Aires,Entregado,59.92,65.0
+P-5115,2026-10-13 11:00:00,Bogotá,Cancelado,47.77,
+P-5116,2026-10-28 22:00:00,Santiago,Entregado,18.01,21.0
+P-5117,2026-10-23 13:00:00,Lima,Entregado,37.46,18.0
+P-5118,2026-10-30 21:00:00,Bogotá,Entregado,22.72,38.0
+P-5119,2026-10-30 20:00:00,Ciudad de México,Entregado,8.06,27.0
+P-5120,2026-10-06 10:00:00,Lima,Entregado,40.66,49.0
+P-5121,2026-10-19 10:00:00,Ciudad de México,Entregado,15.58,18.0
+P-5122,2026-10-10 16:00:00,Santiago,Entregado,26.47,51.0
+P-5123,2026-10-26 15:00:00,Lima,Entregado,28.65,73.0
+P-5124,2026-10-23 17:00:00,Bogotá,Entregado,53.5,24.0
+P-5125,2026-10-23 12:00:00,Bogotá,Entregado,39.54,53.0
+P-5126,2026-10-09 19:00:00,Lima,Entregado,12.0,53.0
+P-5127,2026-10-25 22:00:00,Lima,Entregado,47.95,48.0
+P-5128,2026-10-24 11:00:00,Ciudad de México,Entregado,36.85,65.0
+P-5129,2026-10-16 16:00:00,Lima,Entregado,30.5,28.0
+P-5130,2026-10-23 21:00:00,Ciudad de México,Entregado,47.9,64.0
+P-5131,2026-10-07 20:00:00,Lima,Entregado,44.54,36.0
+P-5132,2026-10-10 17:00:00,Ciudad de México,Entregado,25.95,41.0
+P-5133,2026-10-27 20:00:00,Santiago,Entregado,42.79,74.0
+P-5134,2026-10-02 18:00:00,Ciudad de México,Entregado,57.53,74.0
+P-5135,2026-10-13 11:00:00,Bogotá,Cancelado,9.51,
+P-5136,2026-10-30 14:00:00,Buenos Aires,Entregado,12.22,74.0
+P-5137,2026-10-18 15:00:00,Bogotá,Entregado,29.25,51.0
+P-5138,2026-10-07 16:00:00,Lima,Entregado,48.24,50.0
+P-5139,2026-10-15 21:00:00,Bogotá,Entregado,54.79,18.0
+P-5140,2026-10-19 18:00:00,Santiago,Cancelado,36.2,
+P-5141,2026-10-11 18:00:00,Ciudad de México,Entregado,17.96,57.0
+P-5142,2026-10-17 19:00:00,Buenos Aires,Entregado,32.19,26.0
+P-5143,2026-10-23 12:00:00,Bogotá,Entregado,57.98,53.0
+P-5144,2026-10-31 10:00:00,Santiago,Cancelado,16.73,
+P-5145,2026-10-31 22:00:00,Bogotá,Entregado,19.62,21.0
+P-5146,2026-10-15 17:00:00,Lima,Entregado,28.02,47.0
+P-5147,2026-10-25 22:00:00,Lima,Entregado,17.95,37.0
+P-5148,2026-10-07 21:00:00,Santiago,Entregado,7.65,17.0
+P-5149,2026-10-25 16:00:00,Buenos Aires,Entregado,13.7,57.0
+P-5150,2026-10-29 18:00:00,Bogotá,Entregado,50.0,62.0
+P-5151,2026-10-20 14:00:00,Lima,Entregado,58.37,59.0
+P-5152,2026-10-10 19:00:00,Bogotá,Entregado,40.31,69.0
+P-5153,2026-10-01 13:00:00,Ciudad de México,Entregado,48.94,59.0
+P-5154,2026-10-05 13:00:00,Buenos Aires,Entregado,21.62,53.0
+P-5155,2026-10-11 19:00:00,Buenos Aires,Entregado,12.79,61.0
+P-5156,2026-10-19 18:00:00,Santiago,Entregado,29.61,30.0
+P-5157,2026-10-22 19:00:00,Santiago,Entregado,36.71,44.0
+P-5158,2026-10-22 18:00:00,Lima,Entregado,50.34,24.0
+P-5159,2026-10-13 13:00:00,Lima,Entregado,25.81,61.0
+P-5160,2026-10-28 15:00:00,Bogotá,Entregado,5.64,51.0
+P-5161,2026-10-17 15:00:00,Santiago,Entregado,51.33,22.0
+P-5162,2026-10-08 13:00:00,Ciudad de México,Entregado,40.02,27.0
+P-5163,2026-10-24 19:00:00,Lima,Entregado,19.8,54.0
+P-5164,2026-10-19 21:00:00,Lima,Entregado,49.43,65.0
+P-5165,2026-10-14 18:00:00,Lima,Entregado,20.68,29.0
+P-5166,2026-10-29 19:00:00,Ciudad de México,Entregado,53.55,60.0
+P-5167,2026-10-27 11:00:00,Ciudad de México,Entregado,55.84,23.0
+P-5168,2026-10-28 13:00:00,Lima,Entregado,37.27,68.0
+P-5169,2026-10-16 18:00:00,Bogotá,Entregado,42.91,64.0
+P-5170,2026-10-05 15:00:00,Ciudad de México,Entregado,43.44,65.0
+P-5171,2026-10-17 20:00:00,Santiago,Entregado,24.56,48.0
+P-5172,2026-10-03 21:00:00,Lima,Entregado,51.26,15.0
+P-5173,2026-10-26 14:00:00,Lima,Entregado,10.86,74.0
+P-5174,2026-10-12 10:00:00,Lima,Entregado,58.66,23.0
+P-5175,2026-10-06 10:00:00,Bogotá,Entregado,8.25,58.0
+P-5176,2026-10-19 18:00:00,Bogotá,Entregado,46.7,24.0
+P-5177,2026-10-24 14:00:00,Buenos Aires,Entregado,21.07,61.0
+P-5178,2026-10-06 18:00:00,Bogotá,Entregado,50.08,20.0
+P-5179,2026-10-01 19:00:00,Lima,Entregado,23.66,34.0
+P-5180,2026-10-28 18:00:00,Santiago,Entregado,12.49,36.0
+P-5181,2026-10-20 21:00:00,Ciudad de México,Entregado,53.36,62.0
+P-5182,2026-10-16 22:00:00,Santiago,Entregado,13.45,35.0
+P-5183,2026-10-29 19:00:00,Bogotá,Entregado,42.63,18.0
+P-5184,2026-10-02 21:00:00,Buenos Aires,Entregado,9.9,29.0
+P-5185,2026-10-20 18:00:00,Ciudad de México,Entregado,32.02,58.0
+P-5186,2026-10-27 18:00:00,Buenos Aires,Entregado,59.05,62.0
+P-5187,2026-10-20 18:00:00,Lima,Entregado,34.95,21.0
+P-5188,2026-10-10 13:00:00,Bogotá,Entregado,12.57,67.0
+P-5189,2026-10-04 16:00:00,Santiago,Entregado,26.86,64.0
+P-5190,2026-10-11 20:00:00,Santiago,Entregado,43.44,55.0
+P-5191,2026-10-22 11:00:00,Buenos Aires,Entregado,17.19,60.0
+P-5192,2026-10-19 17:00:00,Lima,Entregado,14.84,33.0
+P-5193,2026-10-11 12:00:00,Lima,Cancelado,56.61,
+P-5194,2026-10-19 11:00:00,Bogotá,Entregado,38.22,51.0
+P-5195,2026-10-17 19:00:00,Ciudad de México,Entregado,41.59,38.0
+P-5196,2026-10-05 16:00:00,Lima,Entregado,9.42,47.0
+P-5197,2026-10-10 11:00:00,Lima,Entregado,33.78,39.0
+P-5198,2026-10-25 22:00:00,Ciudad de México,Entregado,46.41,38.0
+P-5199,2026-10-21 14:00:00,Lima,Entregado,43.71,37.0
+P-5200,2026-10-06 20:00:00,Lima,Entregado,26.03,58.0
+P-5201,2026-10-10 22:00:00,Lima,Entregado,30.3,40.0
+P-5202,2026-10-31 12:00:00,Buenos Aires,Entregado,42.58,71.0
+P-5203,2026-10-01 20:00:00,Santiago,Entregado,57.55,55.0
+P-5204,2026-10-29 10:00:00,Buenos Aires,Entregado,8.4,57.0
+P-5205,2026-10-09 22:00:00,Lima,Entregado,21.91,68.0
+P-5206,2026-10-27 19:00:00,Bogotá,Entregado,22.75,29.0
+P-5207,2026-10-16 11:00:00,Ciudad de México,Entregado,46.44,23.0
+P-5208,2026-10-23 22:00:00,Lima,Entregado,14.43,30.0
+P-5209,2026-10-25 17:00:00,Bogotá,Entregado,15.48,45.0
+P-5210,2026-10-16 20:00:00,Ciudad de México,Entregado,49.77,69.0
+P-5211,2026-10-28 21:00:00,Ciudad de México,Entregado,31.88,68.0
+P-5212,2026-10-17 19:00:00,Lima,Entregado,35.82,43.0
+P-5213,2026-10-06 14:00:00,Buenos Aires,Entregado,50.11,22.0
+P-5214,2026-10-28 16:00:00,Ciudad de México,Entregado,34.71,47.0
+P-5215,2026-10-31 11:00:00,Santiago,Entregado,11.15,40.0
+P-5216,2026-10-04 15:00:00,Bogotá,Entregado,49.53,35.0
+P-5217,2026-10-10 10:00:00,Ciudad de México,Entregado,27.48,23.0
+P-5218,2026-10-06 12:00:00,Buenos Aires,Entregado,21.36,58.0
+P-5219,2026-10-02 10:00:00,Ciudad de México,Entregado,46.55,53.0
+P-5220,2026-10-15 16:00:00,Bogotá,Entregado,44.06,73.0
+P-5221,2026-10-09 10:00:00,Santiago,Entregado,20.64,35.0
+P-5222,2026-10-13 17:00:00,Bogotá,Entregado,40.51,37.0
+P-5223,2026-10-08 20:00:00,Santiago,Entregado,52.61,72.0
+P-5224,2026-10-29 21:00:00,Buenos Aires,Entregado,59.11,69.0
+P-5225,2026-10-30 18:00:00,Bogotá,Entregado,22.2,70.0
+P-5226,2026-10-06 18:00:00,Buenos Aires,Entregado,20.76,19.0
+P-5227,2026-10-21 12:00:00,Buenos Aires,Cancelado,44.53,
+P-5228,2026-10-28 17:00:00,Buenos Aires,Entregado,15.13,69.0
+P-5229,2026-10-02 17:00:00,Santiago,Entregado,13.28,34.0
+P-5230,2026-10-30 10:00:00,Ciudad de México,Entregado,50.46,70.0
+P-5231,2026-10-23 12:00:00,Buenos Aires,Entregado,37.91,62.0
+P-5232,2026-10-16 20:00:00,Ciudad de México,Cancelado,19.81,
+P-5233,2026-10-08 17:00:00,Lima,Entregado,42.73,41.0
+P-5234,2026-10-17 11:00:00,Ciudad de México,Entregado,17.98,67.0
+P-5235,2026-10-10 13:00:00,Lima,Entregado,17.68,39.0
+P-5236,2026-10-03 14:00:00,Bogotá,Entregado,26.03,39.0
+P-5237,2026-10-25 14:00:00,Santiago,Entregado,8.48,49.0
+P-5238,2026-10-04 22:00:00,Buenos Aires,Entregado,14.96,64.0
+P-5239,2026-10-04 21:00:00,Buenos Aires,Entregado,46.6,72.0
+P-5240,2026-10-11 14:00:00,Lima,Entregado,50.12,16.0
+P-5241,2026-10-20 15:00:00,Santiago,Entregado,27.72,16.0
+P-5242,2026-10-16 14:00:00,Santiago,Entregado,30.24,72.0
+P-5243,2026-10-28 17:00:00,Bogotá,Entregado,39.67,68.0
+P-5244,2026-10-02 10:00:00,Lima,Entregado,20.5,56.0
+P-5245,2026-10-28 17:00:00,Santiago,Entregado,36.55,56.0
+P-5246,2026-10-08 20:00:00,Santiago,Entregado,45.13,32.0
+P-5247,2026-10-03 21:00:00,Ciudad de México,Cancelado,20.45,
+P-5248,2026-10-09 12:00:00,Ciudad de México,Entregado,52.3,28.0
+P-5249,2026-10-23 18:00:00,Lima,Entregado,15.48,15.0
+P-5250,2026-10-15 20:00:00,Bogotá,Entregado,8.34,18.0
+P-5251,2026-10-03 21:00:00,Ciudad de México,Entregado,32.89,50.0
+P-5252,2026-10-30 20:00:00,Santiago,Entregado,54.25,66.0
+P-5253,2026-10-13 18:00:00,Lima,Entregado,12.85,70.0
+P-5254,2026-10-03 20:00:00,Lima,Entregado,27.93,19.0
+P-5255,2026-10-15 11:00:00,Lima,Cancelado,9.84,
+P-5256,2026-10-18 18:00:00,Buenos Aires,Entregado,58.9,58.0
+P-5257,2026-10-18 12:00:00,Buenos Aires,Entregado,43.46,41.0
+P-5258,2026-10-02 10:00:00,Bogotá,Entregado,55.81,47.0
+P-5259,2026-10-12 13:00:00,Buenos Aires,Entregado,35.6,19.0
+P-5260,2026-10-23 15:00:00,Lima,Entregado,48.97,37.0
+P-5261,2026-10-04 19:00:00,Lima,Entregado,20.1,71.0
+P-5262,2026-10-30 12:00:00,Ciudad de México,Entregado,13.75,54.0
+P-5263,2026-10-19 20:00:00,Ciudad de México,Entregado,50.09,64.0
+P-5264,2026-10-17 10:00:00,Lima,Entregado,51.68,39.0
+P-5265,2026-10-08 13:00:00,Bogotá,Entregado,57.72,20.0
+P-5266,2026-10-14 20:00:00,Ciudad de México,Entregado,31.91,44.0
+P-5267,2026-10-27 17:00:00,Santiago,Cancelado,6.99,
+P-5268,2026-10-16 11:00:00,Bogotá,Entregado,17.61,62.0
+P-5269,2026-10-13 20:00:00,Ciudad de México,Entregado,49.68,42.0
+P-5270,2026-10-03 18:00:00,Santiago,Entregado,8.66,54.0
+P-5271,2026-10-09 21:00:00,Lima,Entregado,30.09,21.0
+P-5272,2026-10-07 12:00:00,Lima,Entregado,8.77,36.0
+P-5273,2026-10-15 10:00:00,Bogotá,Cancelado,52.72,
+P-5274,2026-10-03 18:00:00,Santiago,Entregado,22.33,63.0
+P-5275,2026-10-21 16:00:00,Buenos Aires,Entregado,53.51,39.0
+P-5276,2026-10-01 17:00:00,Santiago,Entregado,20.49,56.0
+P-5277,2026-10-07 11:00:00,Ciudad de México,Entregado,22.06,16.0
+P-5278,2026-10-01 19:00:00,Bogotá,Entregado,17.39,53.0
+P-5279,2026-10-19 14:00:00,Buenos Aires,Entregado,17.5,25.0
+P-5280,2026-10-16 13:00:00,Bogotá,Entregado,43.7,36.0
+P-5281,2026-10-15 12:00:00,Lima,Entregado,47.47,29.0
+P-5282,2026-10-07 18:00:00,Lima,Entregado,9.68,15.0
+P-5283,2026-10-22 10:00:00,Lima,Entregado,9.25,35.0
+P-5284,2026-10-31 19:00:00,Santiago,Cancelado,54.69,
+P-5285,2026-10-20 19:00:00,Lima,Entregado,21.55,33.0
+P-5286,2026-10-19 19:00:00,Lima,Entregado,41.86,32.0
+P-5287,2026-10-29 21:00:00,Ciudad de México,Entregado,56.47,16.0
+P-5288,2026-10-04 18:00:00,Ciudad de México,Entregado,50.46,34.0
+P-5289,2026-10-21 12:00:00,Ciudad de México,Entregado,45.71,30.0
+P-5290,2026-10-27 18:00:00,Santiago,Entregado,22.4,21.0
+P-5291,2026-10-06 11:00:00,Ciudad de México,Entregado,16.4,74.0
+P-5292,2026-10-30 18:00:00,Lima,Entregado,53.22,39.0
+P-5293,2026-10-15 22:00:00,Lima,Entregado,43.55,55.0
+P-5294,2026-10-12 17:00:00,Buenos Aires,Entregado,19.72,55.0
+P-5295,2026-10-18 18:00:00,Santiago,Entregado,26.09,69.0
+P-5296,2026-10-31 18:00:00,Lima,Entregado,39.06,72.0
+P-5297,2026-10-08 22:00:00,Lima,Entregado,56.11,24.0
+P-5298,2026-10-10 11:00:00,Bogotá,Entregado,15.65,28.0
+P-5299,2026-10-22 16:00:00,Bogotá,Entregado,17.31,57.0
+P-5300,2026-10-26 18:00:00,Bogotá,Entregado,7.94,52.0
+P-5301,2026-10-19 14:00:00,Lima,Entregado,39.09,45.0
+P-5302,2026-10-14 21:00:00,Buenos Aires,Cancelado,43.2,
+P-5303,2026-10-31 16:00:00,Buenos Aires,Cancelado,11.49,
+P-5304,2026-10-10 13:00:00,Buenos Aires,Entregado,34.9,29.0
+P-5305,2026-10-08 10:00:00,Buenos Aires,Entregado,22.88,29.0
+P-5306,2026-10-20 13:00:00,Ciudad de México,Entregado,28.53,35.0
+P-5307,2026-10-01 21:00:00,Lima,Entregado,14.19,69.0
+P-5308,2026-10-25 10:00:00,Bogotá,Entregado,14.84,49.0
+P-5309,2026-10-25 15:00:00,Bogotá,Entregado,57.96,37.0
+P-5310,2026-10-09 13:00:00,Lima,Entregado,48.76,63.0
+P-5311,2026-10-04 14:00:00,Lima,Entregado,27.11,74.0
+P-5312,2026-10-06 21:00:00,Lima,Entregado,56.03,33.0
+P-5313,2026-10-20 19:00:00,Ciudad de México,Cancelado,14.95,
+P-5314,2026-10-09 10:00:00,Bogotá,Entregado,54.86,61.0
+P-5315,2026-10-09 17:00:00,Ciudad de México,Entregado,51.87,50.0
+P-5316,2026-10-17 16:00:00,Lima,Entregado,10.73,42.0
+P-5317,2026-10-19 10:00:00,Buenos Aires,Entregado,16.16,46.0
+P-5318,2026-10-01 19:00:00,Lima,Entregado,47.28,45.0
+P-5319,2026-10-15 16:00:00,Lima,Entregado,7.44,45.0
+P-5320,2026-10-20 11:00:00,Bogotá,Entregado,19.88,44.0
+P-5321,2026-10-07 15:00:00,Santiago,Entregado,26.97,53.0
+P-5322,2026-10-25 15:00:00,Bogotá,Entregado,59.91,36.0
+P-5323,2026-10-24 22:00:00,Santiago,Entregado,48.99,18.0
+P-5324,2026-10-07 21:00:00,Santiago,Entregado,8.47,71.0
+P-5325,2026-10-03 12:00:00,Buenos Aires,Entregado,31.18,71.0
+P-5326,2026-10-13 16:00:00,Bogotá,Entregado,14.8,53.0
+P-5327,2026-10-14 22:00:00,Lima,Entregado,11.9,66.0
+P-5328,2026-10-17 10:00:00,Bogotá,Entregado,5.18,50.0
+P-5329,2026-10-06 14:00:00,Buenos Aires,Entregado,16.74,25.0
+P-5330,2026-10-25 12:00:00,Lima,Entregado,39.09,62.0
+P-5331,2026-10-31 10:00:00,Ciudad de México,Entregado,20.5,24.0
+P-5332,2026-10-08 10:00:00,Ciudad de México,Entregado,48.5,51.0
+P-5333,2026-10-18 21:00:00,Santiago,Entregado,38.43,28.0
+P-5334,2026-10-25 21:00:00,Bogotá,Entregado,58.41,37.0
+P-5335,2026-10-25 21:00:00,Buenos Aires,Entregado,51.52,30.0
+P-5336,2026-10-08 22:00:00,Santiago,Entregado,56.74,17.0
+P-5337,2026-10-12 20:00:00,Ciudad de México,Entregado,19.77,45.0
+P-5338,2026-10-04 18:00:00,Lima,Entregado,59.22,39.0
+P-5339,2026-10-22 18:00:00,Bogotá,Entregado,59.93,29.0
+P-5340,2026-10-04 18:00:00,Bogotá,Entregado,21.76,44.0
+P-5341,2026-10-14 21:00:00,Bogotá,Cancelado,36.66,
+P-5342,2026-10-19 20:00:00,Bogotá,Entregado,21.98,17.0
+P-5343,2026-10-16 12:00:00,Santiago,Entregado,12.29,27.0
+P-5344,2026-10-15 12:00:00,Ciudad de México,Entregado,24.2,50.0
+P-5345,2026-10-17 18:00:00,Bogotá,Entregado,6.88,56.0
+P-5346,2026-10-22 11:00:00,Santiago,Entregado,43.68,16.0
+P-5347,2026-10-03 11:00:00,Ciudad de México,Entregado,36.45,55.0
+P-5348,2026-10-12 13:00:00,Lima,Entregado,49.26,45.0
+P-5349,2026-10-09 13:00:00,Bogotá,Entregado,31.83,45.0
+P-5350,2026-10-15 21:00:00,Lima,Entregado,51.71,64.0
+P-5351,2026-10-09 19:00:00,Ciudad de México,Entregado,59.33,31.0
+P-5352,2026-10-24 20:00:00,Lima,Entregado,5.69,42.0
+P-5353,2026-10-29 16:00:00,Bogotá,Entregado,46.06,51.0
+P-5354,2026-10-14 12:00:00,Lima,Entregado,12.64,31.0
+P-5355,2026-10-27 13:00:00,Santiago,Entregado,7.59,35.0
+P-5356,2026-10-26 12:00:00,Santiago,Entregado,26.21,61.0
+P-5357,2026-10-03 12:00:00,Santiago,Entregado,31.47,22.0
+P-5358,2026-10-24 20:00:00,Buenos Aires,Entregado,57.57,54.0
+P-5359,2026-10-13 19:00:00,Lima,Entregado,26.18,44.0
+P-5360,2026-10-19 15:00:00,Ciudad de México,Cancelado,5.1,
+P-5361,2026-10-12 21:00:00,Santiago,Entregado,53.92,25.0
+P-5362,2026-10-26 14:00:00,Bogotá,Cancelado,29.29,
+P-5363,2026-10-14 11:00:00,Buenos Aires,Entregado,16.59,31.0
+P-5364,2026-10-23 21:00:00,Ciudad de México,Entregado,36.9,23.0
+P-5365,2026-10-16 14:00:00,Bogotá,Cancelado,37.56,
+P-5366,2026-10-16 15:00:00,Ciudad de México,Entregado,23.04,27.0
+P-5367,2026-10-15 19:00:00,Santiago,Entregado,14.85,41.0
+P-5368,2026-10-29 13:00:00,Lima,Entregado,43.4,69.0
+P-5369,2026-10-05 15:00:00,Lima,Entregado,13.04,54.0
+P-5370,2026-10-06 17:00:00,Buenos Aires,Entregado,25.33,49.0
+P-5371,2026-10-07 13:00:00,Bogotá,Entregado,46.44,27.0
+P-5372,2026-10-06 11:00:00,Buenos Aires,Entregado,18.93,17.0
+P-5373,2026-10-04 21:00:00,Ciudad de México,Entregado,6.58,33.0
+P-5374,2026-10-24 17:00:00,Ciudad de México,Entregado,10.87,63.0
+P-5375,2026-10-22 15:00:00,Buenos Aires,Entregado,53.03,73.0
+P-5376,2026-10-23 22:00:00,Santiago,Entregado,17.06,22.0
+P-5377,2026-10-12 15:00:00,Buenos Aires,Entregado,56.63,33.0
+P-5378,2026-10-07 10:00:00,Lima,Entregado,42.88,63.0
+P-5379,2026-10-03 19:00:00,Ciudad de México,Entregado,45.06,33.0
+P-5380,2026-10-20 12:00:00,Ciudad de México,Entregado,50.87,39.0
+P-5381,2026-10-21 12:00:00,Buenos Aires,Entregado,57.24,72.0
+P-5382,2026-10-18 20:00:00,Buenos Aires,Entregado,31.72,24.0
+P-5383,2026-10-26 18:00:00,Bogotá,Entregado,21.12,24.0
+P-5384,2026-10-07 13:00:00,Bogotá,Entregado,44.33,43.0
+P-5385,2026-10-23 12:00:00,Buenos Aires,Entregado,45.9,30.0
+P-5386,2026-10-21 10:00:00,Lima,Entregado,7.04,65.0
+P-5387,2026-10-26 19:00:00,Santiago,Entregado,22.21,59.0
+P-5388,2026-10-16 12:00:00,Ciudad de México,Entregado,24.98,68.0
+P-5389,2026-10-11 22:00:00,Santiago,Entregado,46.49,52.0
+P-5390,2026-10-12 10:00:00,Lima,Entregado,34.54,17.0
+P-5391,2026-10-16 21:00:00,Santiago,Entregado,51.48,66.0
+P-5392,2026-10-02 18:00:00,Lima,Entregado,30.47,16.0
+P-5393,2026-10-09 20:00:00,Lima,Entregado,33.93,16.0
+P-5394,2026-10-21 12:00:00,Buenos Aires,Entregado,51.67,30.0
+P-5395,2026-10-21 12:00:00,Santiago,Entregado,42.31,71.0
+P-5396,2026-10-29 12:00:00,Lima,Entregado,5.53,22.0
+P-5397,2026-10-03 19:00:00,Lima,Entregado,29.44,51.0
+P-5398,2026-10-10 15:00:00,Ciudad de México,Entregado,27.07,25.0
+P-5399,2026-10-06 19:00:00,Lima,Cancelado,36.3,
+P-5400,2026-10-18 18:00:00,Ciudad de México,Entregado,36.76,23.0
+P-5401,2026-10-14 20:00:00,Buenos Aires,Entregado,32.89,39.0
+P-5402,2026-10-04 18:00:00,Buenos Aires,Entregado,36.47,25.0
+P-5403,2026-10-24 17:00:00,Lima,Entregado,5.42,24.0
+P-5404,2026-10-28 18:00:00,Bogotá,Entregado,27.37,55.0
+P-5405,2026-10-14 18:00:00,Buenos Aires,Entregado,37.38,53.0
+P-5406,2026-10-25 21:00:00,Lima,Entregado,7.73,34.0
+P-5407,2026-10-25 22:00:00,Bogotá,Entregado,20.85,28.0
+P-5408,2026-10-11 21:00:00,Buenos Aires,Entregado,52.97,42.0
+P-5409,2026-10-28 11:00:00,Lima,Entregado,14.41,56.0
+P-5410,2026-10-30 18:00:00,Buenos Aires,Entregado,53.0,41.0
+P-5411,2026-10-30 11:00:00,Bogotá,Entregado,33.46,58.0
+P-5412,2026-10-05 17:00:00,Bogotá,Entregado,40.74,58.0
+P-5413,2026-10-05 11:00:00,Buenos Aires,Entregado,59.44,30.0
+P-5414,2026-10-27 18:00:00,Bogotá,Entregado,16.66,19.0
+P-5415,2026-10-26 11:00:00,Bogotá,Entregado,59.44,26.0
+P-5416,2026-10-29 10:00:00,Bogotá,Entregado,18.35,45.0
+P-5417,2026-10-30 18:00:00,Ciudad de México,Entregado,51.3,26.0
+P-5418,2026-10-02 11:00:00,Lima,Entregado,10.07,24.0
+P-5419,2026-10-10 19:00:00,Santiago,Entregado,21.02,64.0
+P-5420,2026-10-14 10:00:00,Santiago,Entregado,24.13,42.0
+P-5421,2026-10-10 13:00:00,Ciudad de México,Entregado,13.16,69.0
+P-5422,2026-10-09 16:00:00,Ciudad de México,Entregado,20.83,70.0
+P-5423,2026-10-13 22:00:00,Santiago,Entregado,58.05,72.0
+P-5424,2026-10-15 22:00:00,Bogotá,Entregado,45.52,16.0
+P-5425,2026-10-22 10:00:00,Buenos Aires,Entregado,38.67,73.0
+P-5426,2026-10-13 18:00:00,Lima,Entregado,36.64,39.0
+P-5427,2026-10-29 20:00:00,Bogotá,Entregado,50.48,32.0
+P-5428,2026-10-05 22:00:00,Ciudad de México,Entregado,11.93,22.0
+P-5429,2026-10-05 15:00:00,Santiago,Entregado,14.87,59.0
+P-5430,2026-10-01 12:00:00,Lima,Entregado,11.56,34.0
+P-5431,2026-10-07 15:00:00,Buenos Aires,Entregado,23.22,19.0
+P-5432,2026-10-08 10:00:00,Ciudad de México,Entregado,56.1,29.0
+P-5433,2026-10-10 11:00:00,Lima,Entregado,7.04,74.0
+P-5434,2026-10-04 14:00:00,Buenos Aires,Entregado,23.88,73.0
+P-5435,2026-10-13 14:00:00,Buenos Aires,Entregado,37.27,17.0
+P-5436,2026-10-20 18:00:00,Lima,Entregado,22.66,51.0
+P-5437,2026-10-26 11:00:00,Santiago,Entregado,28.13,74.0
+P-5438,2026-10-04 16:00:00,Bogotá,Entregado,12.91,19.0
+P-5439,2026-10-23 21:00:00,Lima,Entregado,19.18,32.0
+P-5440,2026-10-13 22:00:00,Buenos Aires,Entregado,44.63,52.0
+P-5441,2026-10-19 10:00:00,Ciudad de México,Entregado,10.92,72.0
+P-5442,2026-10-31 16:00:00,Ciudad de México,Entregado,55.04,71.0
+P-5443,2026-10-12 15:00:00,Buenos Aires,Cancelado,50.78,
+P-5444,2026-10-02 20:00:00,Bogotá,Entregado,42.18,48.0
+P-5445,2026-10-09 16:00:00,Santiago,Entregado,22.01,40.0
+P-5446,2026-10-12 14:00:00,Ciudad de México,Entregado,25.52,43.0
+P-5447,2026-10-26 14:00:00,Santiago,Entregado,14.99,15.0
+P-5448,2026-10-12 22:00:00,Buenos Aires,Entregado,26.36,30.0
+P-5449,2026-10-07 12:00:00,Ciudad de México,Entregado,27.61,31.0
+P-5450,2026-10-02 17:00:00,Santiago,Entregado,31.77,31.0
+P-5451,2026-10-30 12:00:00,Buenos Aires,Entregado,5.41,47.0
+P-5452,2026-10-30 10:00:00,Santiago,Entregado,12.16,37.0
+P-5453,2026-10-02 17:00:00,Bogotá,Entregado,57.26,19.0
+P-5454,2026-10-07 20:00:00,Lima,Entregado,40.98,56.0
+P-5455,2026-10-27 15:00:00,Buenos Aires,Entregado,36.6,51.0
+P-5456,2026-10-29 13:00:00,Lima,Entregado,8.4,73.0
+P-5457,2026-10-20 22:00:00,Lima,Entregado,27.93,72.0
+P-5458,2026-10-13 14:00:00,Ciudad de México,Cancelado,11.07,
+P-5459,2026-10-15 16:00:00,Bogotá,Cancelado,47.75,
+P-5460,2026-10-22 21:00:00,Santiago,Entregado,43.88,63.0
+P-5461,2026-10-24 22:00:00,Ciudad de México,Cancelado,38.78,
+P-5462,2026-10-24 15:00:00,Buenos Aires,Cancelado,13.94,
+P-5463,2026-10-29 14:00:00,Lima,Entregado,34.3,34.0
+P-5464,2026-10-08 21:00:00,Bogotá,Entregado,49.14,65.0
+P-5465,2026-10-09 20:00:00,Bogotá,Entregado,43.52,42.0
+P-5466,2026-10-16 17:00:00,Buenos Aires,Entregado,48.34,54.0
+P-5467,2026-10-06 20:00:00,Buenos Aires,Entregado,38.49,40.0
+P-5468,2026-10-04 17:00:00,Bogotá,Entregado,57.23,46.0
+P-5469,2026-10-09 15:00:00,Santiago,Entregado,33.36,25.0
+P-5470,2026-10-18 17:00:00,Buenos Aires,Entregado,57.29,64.0
+P-5471,2026-10-07 19:00:00,Buenos Aires,Entregado,25.87,54.0
+P-5472,2026-10-29 15:00:00,Buenos Aires,Entregado,27.94,43.0
+P-5473,2026-10-23 14:00:00,Ciudad de México,Entregado,42.16,68.0
+P-5474,2026-10-18 18:00:00,Ciudad de México,Entregado,22.0,60.0
+P-5475,2026-10-20 14:00:00,Lima,Entregado,12.64,63.0
+P-5476,2026-10-23 19:00:00,Santiago,Entregado,6.79,35.0
+P-5477,2026-10-26 11:00:00,Bogotá,Entregado,37.82,21.0
+P-5478,2026-10-15 22:00:00,Santiago,Entregado,26.24,51.0
+P-5479,2026-10-04 16:00:00,Bogotá,Entregado,47.55,58.0
+P-5480,2026-10-03 15:00:00,Ciudad de México,Entregado,41.81,24.0
+P-5481,2026-10-06 17:00:00,Ciudad de México,Entregado,33.92,60.0
+P-5482,2026-10-12 14:00:00,Ciudad de México,Entregado,51.99,64.0
+P-5483,2026-10-01 14:00:00,Bogotá,Entregado,42.78,25.0
+P-5484,2026-10-15 19:00:00,Lima,Entregado,20.18,18.0
+P-5485,2026-10-09 20:00:00,Ciudad de México,Entregado,40.58,31.0
+P-5486,2026-10-25 14:00:00,Bogotá,Entregado,51.35,22.0
+P-5487,2026-10-30 16:00:00,Santiago,Entregado,47.78,51.0
+P-5488,2026-10-08 11:00:00,Bogotá,Entregado,31.75,63.0
+P-5489,2026-10-13 16:00:00,Bogotá,Entregado,9.89,22.0
+P-5490,2026-10-17 22:00:00,Lima,Entregado,14.57,29.0
+P-5491,2026-10-13 18:00:00,Buenos Aires,Entregado,19.51,66.0
+P-5492,2026-10-09 18:00:00,Buenos Aires,Entregado,22.64,21.0
+P-5493,2026-10-07 21:00:00,Lima,Entregado,35.99,47.0
+P-5494,2026-10-25 11:00:00,Santiago,Entregado,39.14,21.0
+P-5495,2026-10-04 22:00:00,Buenos Aires,Entregado,11.08,49.0
+P-5496,2026-10-08 22:00:00,Ciudad de México,Entregado,27.92,57.0
+P-5497,2026-10-21 15:00:00,Lima,Entregado,36.7,24.0
+P-5498,2026-10-29 19:00:00,Buenos Aires,Entregado,9.88,28.0
+P-5499,2026-10-08 19:00:00,Lima,Entregado,40.49,24.0
+P-5500,2026-10-28 17:00:00,Ciudad de México,Entregado,23.43,28.0
+P-5501,2026-10-27 17:00:00,Ciudad de México,Entregado,43.63,62.0
+P-5502,2026-10-06 18:00:00,Ciudad de México,Entregado,46.05,23.0
+P-5503,2026-10-02 22:00:00,Bogotá,Entregado,32.87,19.0
+P-5504,2026-10-19 13:00:00,Ciudad de México,Entregado,45.07,41.0
+P-5505,2026-10-03 14:00:00,Lima,Entregado,35.61,57.0
+P-5506,2026-10-05 18:00:00,Santiago,Entregado,37.79,69.0
+P-5507,2026-10-10 13:00:00,Bogotá,Entregado,44.43,20.0
+P-5508,2026-10-06 17:00:00,Buenos Aires,Entregado,16.66,36.0
+P-5509,2026-10-01 10:00:00,Ciudad de México,Entregado,41.58,32.0
+P-5510,2026-10-26 19:00:00,Lima,Entregado,6.89,46.0
+P-5511,2026-10-18 11:00:00,Santiago,Entregado,13.61,33.0
+P-5512,2026-10-19 12:00:00,Buenos Aires,Entregado,7.79,29.0
+P-5513,2026-10-08 10:00:00,Buenos Aires,Cancelado,55.41,
+P-5514,2026-10-21 22:00:00,Bogotá,Entregado,17.55,24.0
+P-5515,2026-10-12 16:00:00,Bogotá,Entregado,51.72,51.0
+P-5516,2026-10-24 22:00:00,Ciudad de México,Entregado,28.89,48.0
+P-5517,2026-10-08 12:00:00,Ciudad de México,Entregado,58.03,53.0
+P-5518,2026-10-02 20:00:00,Lima,Entregado,33.03,38.0
+P-5519,2026-10-05 14:00:00,Bogotá,Entregado,11.76,15.0
+P-5520,2026-10-14 13:00:00,Ciudad de México,Entregado,27.67,32.0
+P-5521,2026-10-26 14:00:00,Bogotá,Entregado,40.45,47.0
+P-5522,2026-10-31 15:00:00,Ciudad de México,Entregado,27.03,31.0
+P-5523,2026-10-08 16:00:00,Buenos Aires,Entregado,56.95,49.0
+P-5524,2026-10-22 12:00:00,Ciudad de México,Entregado,35.71,15.0
+P-5525,2026-10-09 15:00:00,Bogotá,Entregado,31.73,64.0
+P-5526,2026-10-23 14:00:00,Ciudad de México,Entregado,31.97,51.0
+P-5527,2026-10-14 15:00:00,Bogotá,Entregado,41.23,34.0
+P-5528,2026-10-29 10:00:00,Ciudad de México,Entregado,23.32,31.0
+P-5529,2026-10-26 13:00:00,Lima,Entregado,17.3,46.0
+P-5530,2026-10-30 19:00:00,Bogotá,Entregado,40.2,31.0
+P-5531,2026-10-11 14:00:00,Ciudad de México,Entregado,57.28,73.0
+P-5532,2026-10-11 20:00:00,Lima,Entregado,15.34,70.0
+P-5533,2026-10-26 21:00:00,Lima,Cancelado,34.37,
+P-5534,2026-10-30 20:00:00,Santiago,Entregado,39.97,68.0
+P-5535,2026-10-09 19:00:00,Lima,Entregado,51.62,17.0
+P-5536,2026-10-29 17:00:00,Santiago,Entregado,39.24,30.0
+P-5537,2026-10-16 20:00:00,Lima,Entregado,7.42,26.0
+P-5538,2026-10-01 14:00:00,Ciudad de México,Entregado,50.73,31.0
+P-5539,2026-10-13 14:00:00,Bogotá,Entregado,24.01,26.0
+P-5540,2026-10-15 20:00:00,Buenos Aires,Entregado,55.69,15.0
+P-5541,2026-10-31 17:00:00,Lima,Cancelado,37.96,
+P-5542,2026-10-05 20:00:00,Ciudad de México,Entregado,30.06,18.0
+P-5543,2026-10-18 14:00:00,Santiago,Entregado,16.06,63.0
+P-5544,2026-10-13 14:00:00,Lima,Entregado,8.18,64.0
+P-5545,2026-10-25 12:00:00,Buenos Aires,Cancelado,10.13,
+P-5546,2026-10-03 15:00:00,Bogotá,Entregado,53.38,62.0
+P-5547,2026-10-20 12:00:00,Bogotá,Entregado,43.45,28.0
+P-5548,2026-10-09 10:00:00,Ciudad de México,Entregado,53.09,42.0
+P-5549,2026-10-28 17:00:00,Santiago,Cancelado,20.1,
+P-5550,2026-10-11 20:00:00,Bogotá,Entregado,29.61,28.0
+P-5551,2026-10-09 18:00:00,Buenos Aires,Entregado,6.22,28.0
+P-5552,2026-10-16 19:00:00,Buenos Aires,Entregado,23.09,17.0
+P-5553,2026-10-05 22:00:00,Ciudad de México,Entregado,9.58,32.0
+P-5554,2026-10-20 14:00:00,Bogotá,Entregado,46.45,68.0
+P-5555,2026-10-24 22:00:00,Ciudad de México,Cancelado,56.41,
+P-5556,2026-10-22 14:00:00,Ciudad de México,Entregado,24.2,39.0
+P-5557,2026-10-30 20:00:00,Bogotá,Entregado,16.88,34.0
+P-5558,2026-10-20 19:00:00,Bogotá,Entregado,7.59,66.0
+P-5559,2026-10-11 14:00:00,Santiago,Entregado,49.01,34.0
+P-5560,2026-10-06 16:00:00,Santiago,Entregado,14.49,53.0
+P-5561,2026-10-01 10:00:00,Lima,Entregado,55.23,61.0
+P-5562,2026-10-10 21:00:00,Buenos Aires,Cancelado,10.74,
+P-5563,2026-10-11 13:00:00,Lima,Entregado,51.47,26.0
+P-5564,2026-10-12 20:00:00,Bogotá,Entregado,20.5,71.0
+P-5565,2026-10-30 16:00:00,Buenos Aires,Entregado,45.97,64.0
+P-5566,2026-10-16 13:00:00,Santiago,Entregado,16.58,43.0
+P-5567,2026-10-04 17:00:00,Bogotá,Entregado,39.49,24.0
+P-5568,2026-10-11 15:00:00,Ciudad de México,Entregado,58.85,37.0
+P-5569,2026-10-09 17:00:00,Santiago,Entregado,22.06,53.0
+P-5570,2026-10-22 15:00:00,Bogotá,Entregado,41.82,71.0
+P-5571,2026-10-04 13:00:00,Lima,Entregado,25.23,27.0
+P-5572,2026-10-06 12:00:00,Ciudad de México,Entregado,56.65,24.0
+P-5573,2026-10-14 11:00:00,Lima,Entregado,29.41,34.0
+P-5574,2026-10-16 13:00:00,Santiago,Entregado,43.82,38.0
+P-5575,2026-10-08 14:00:00,Lima,Cancelado,26.2,
+P-5576,2026-10-10 18:00:00,Bogotá,Entregado,16.95,58.0
+P-5577,2026-10-12 20:00:00,Bogotá,Entregado,7.88,25.0
+P-5578,2026-10-29 12:00:00,Lima,Entregado,37.44,43.0
+P-5579,2026-10-22 12:00:00,Bogotá,Entregado,19.07,71.0
+P-5580,2026-10-03 14:00:00,Bogotá,Entregado,53.09,15.0
+P-5581,2026-10-31 15:00:00,Ciudad de México,Entregado,42.81,18.0
+P-5582,2026-10-02 22:00:00,Lima,Entregado,15.76,25.0
+P-5583,2026-10-26 15:00:00,Lima,Entregado,5.57,20.0
+P-5584,2026-10-20 14:00:00,Lima,Entregado,13.54,64.0
+P-5585,2026-10-24 20:00:00,Ciudad de México,Entregado,30.84,49.0
+P-5586,2026-10-27 15:00:00,Buenos Aires,Entregado,35.48,66.0
+P-5587,2026-10-13 15:00:00,Lima,Entregado,9.91,55.0
+P-5588,2026-10-31 15:00:00,Santiago,Entregado,22.46,27.0
+P-5589,2026-10-07 20:00:00,Santiago,Entregado,23.53,66.0
+P-5590,2026-10-10 21:00:00,Lima,Entregado,24.35,39.0
+P-5591,2026-10-08 19:00:00,Santiago,Entregado,38.65,64.0
+P-5592,2026-10-09 13:00:00,Bogotá,Entregado,17.11,49.0
+P-5593,2026-10-11 21:00:00,Santiago,Entregado,16.34,67.0
+P-5594,2026-10-01 21:00:00,Santiago,Entregado,19.77,18.0
+P-5595,2026-10-16 13:00:00,Lima,Entregado,52.62,72.0
+P-5596,2026-10-28 17:00:00,Bogotá,Cancelado,44.89,
+P-5597,2026-10-05 21:00:00,Buenos Aires,Entregado,45.72,36.0
+P-5598,2026-10-12 22:00:00,Buenos Aires,Entregado,39.32,43.0
+P-5599,2026-10-12 17:00:00,Ciudad de México,Entregado,12.03,39.0
+P-5600,2026-10-26 12:00:00,Santiago,Entregado,17.6,54.0
+P-5601,2026-10-27 12:00:00,Ciudad de México,Entregado,27.31,35.0
+P-5602,2026-10-10 18:00:00,Santiago,Cancelado,6.54,
+P-5603,2026-10-10 18:00:00,Ciudad de México,Entregado,55.99,47.0
+P-5604,2026-10-04 16:00:00,Ciudad de México,Entregado,52.48,40.0
+P-5605,2026-10-04 10:00:00,Ciudad de México,Entregado,36.8,30.0
+P-5606,2026-10-18 14:00:00,Lima,Entregado,9.07,33.0
+P-5607,2026-10-08 17:00:00,Bogotá,Entregado,15.34,15.0
+P-5608,2026-10-20 14:00:00,Ciudad de México,Entregado,42.12,67.0
+P-5609,2026-10-24 20:00:00,Ciudad de México,Entregado,21.31,40.0
+P-5610,2026-10-01 20:00:00,Buenos Aires,Cancelado,21.42,
+P-5611,2026-10-20 18:00:00,Buenos Aires,Entregado,50.98,23.0
+P-5612,2026-10-27 12:00:00,Bogotá,Cancelado,45.59,
+P-5613,2026-10-30 19:00:00,Buenos Aires,Cancelado,47.62,
+P-5614,2026-10-25 14:00:00,Santiago,Entregado,53.92,70.0
+P-5615,2026-10-18 15:00:00,Bogotá,Entregado,5.79,65.0
+P-5616,2026-10-19 22:00:00,Bogotá,Cancelado,28.18,
+P-5617,2026-10-30 11:00:00,Buenos Aires,Entregado,16.9,37.0
+P-5618,2026-10-09 22:00:00,Santiago,Entregado,50.85,48.0
+P-5619,2026-10-17 11:00:00,Santiago,Entregado,45.92,44.0
+P-5620,2026-10-21 22:00:00,Bogotá,Entregado,29.1,21.0
+P-5621,2026-10-04 11:00:00,Bogotá,Entregado,57.88,15.0
+P-5622,2026-10-01 10:00:00,Bogotá,Entregado,24.89,16.0
+P-5623,2026-10-03 20:00:00,Lima,Entregado,18.89,69.0
+P-5624,2026-10-16 18:00:00,Ciudad de México,Entregado,55.59,61.0
+P-5625,2026-10-05 17:00:00,Ciudad de México,Entregado,23.02,50.0
+P-5626,2026-10-13 16:00:00,Lima,Entregado,26.58,44.0
+P-5627,2026-10-11 20:00:00,Lima,Entregado,57.57,48.0
+P-5628,2026-10-28 21:00:00,Buenos Aires,Entregado,28.59,40.0
+P-5629,2026-10-10 14:00:00,Ciudad de México,Entregado,49.75,33.0
+P-5630,2026-10-01 18:00:00,Ciudad de México,Entregado,58.42,55.0
+P-5631,2026-10-17 12:00:00,Ciudad de México,Entregado,21.43,67.0
+P-5632,2026-10-14 16:00:00,Bogotá,Entregado,7.19,25.0
+P-5633,2026-10-31 15:00:00,Ciudad de México,Entregado,49.6,56.0
+P-5634,2026-10-26 13:00:00,Bogotá,Entregado,48.96,55.0
+P-5635,2026-10-15 22:00:00,Bogotá,Cancelado,9.27,
+P-5636,2026-10-11 18:00:00,Bogotá,Entregado,26.45,57.0
+P-5637,2026-10-12 19:00:00,Ciudad de México,Entregado,37.33,49.0
+P-5638,2026-10-14 12:00:00,Ciudad de México,Entregado,54.69,69.0
+P-5639,2026-10-27 11:00:00,Lima,Entregado,40.0,47.0
+P-5640,2026-10-31 15:00:00,Santiago,Entregado,59.51,35.0
+P-5641,2026-10-20 16:00:00,Bogotá,Entregado,46.8,72.0
+P-5642,2026-10-04 14:00:00,Bogotá,Entregado,34.03,26.0
+P-5643,2026-10-29 13:00:00,Ciudad de México,Entregado,40.71,39.0
+P-5644,2026-10-14 18:00:00,Bogotá,Entregado,17.17,52.0
+P-5645,2026-10-01 17:00:00,Lima,Entregado,14.64,67.0
+P-5646,2026-10-04 14:00:00,Bogotá,Entregado,54.48,62.0
+P-5647,2026-10-15 22:00:00,Santiago,Entregado,48.47,28.0
+P-5648,2026-10-08 20:00:00,Lima,Entregado,22.6,71.0
+P-5649,2026-10-20 18:00:00,Ciudad de México,Entregado,8.92,23.0
+P-5650,2026-10-05 20:00:00,Buenos Aires,Entregado,25.37,58.0
+P-5651,2026-10-01 11:00:00,Buenos Aires,Entregado,14.04,17.0
+P-5652,2026-10-05 19:00:00,Santiago,Entregado,19.73,46.0
+P-5653,2026-10-24 12:00:00,Lima,Entregado,43.52,47.0
+P-5654,2026-10-09 17:00:00,Santiago,Entregado,19.52,41.0
+P-5655,2026-10-03 10:00:00,Ciudad de México,Entregado,21.84,17.0
+P-5656,2026-10-24 11:00:00,Bogotá,Entregado,42.66,39.0
+P-5657,2026-10-02 22:00:00,Buenos Aires,Cancelado,53.94,
+P-5658,2026-10-27 20:00:00,Ciudad de México,Cancelado,37.49,
+P-5659,2026-10-26 15:00:00,Bogotá,Cancelado,9.05,
+P-5660,2026-10-30 18:00:00,Ciudad de México,Cancelado,39.28,
+P-5661,2026-10-19 12:00:00,Lima,Entregado,12.03,66.0
+P-5662,2026-10-12 21:00:00,Lima,Entregado,30.48,49.0
+P-5663,2026-10-27 22:00:00,Ciudad de México,Entregado,9.04,17.0
+P-5664,2026-10-19 19:00:00,Lima,Entregado,5.47,39.0
+P-5665,2026-10-01 16:00:00,Buenos Aires,Entregado,47.01,40.0
+P-5666,2026-10-19 22:00:00,Buenos Aires,Cancelado,15.13,
+P-5667,2026-10-01 12:00:00,Ciudad de México,Entregado,8.04,25.0
+P-5668,2026-10-13 12:00:00,Ciudad de México,Entregado,28.55,33.0
+P-5669,2026-10-26 15:00:00,Santiago,Entregado,28.77,59.0
+P-5670,2026-10-18 11:00:00,Santiago,Entregado,35.56,21.0
+P-5671,2026-10-26 21:00:00,Buenos Aires,Entregado,59.5,47.0
+P-5672,2026-10-02 14:00:00,Buenos Aires,Entregado,19.51,62.0
+P-5673,2026-10-11 15:00:00,Lima,Entregado,28.95,45.0
+P-5674,2026-10-01 14:00:00,Bogotá,Entregado,58.49,18.0
+P-5675,2026-10-04 20:00:00,Bogotá,Entregado,18.51,39.0
+P-5676,2026-10-18 11:00:00,Buenos Aires,Entregado,56.19,71.0
+P-5677,2026-10-12 15:00:00,Buenos Aires,Entregado,32.24,33.0
+P-5678,2026-10-25 13:00:00,Bogotá,Entregado,21.21,54.0
+P-5679,2026-10-02 14:00:00,Lima,Entregado,19.92,41.0
+P-5680,2026-10-07 18:00:00,Lima,Entregado,20.38,73.0
+P-5681,2026-10-12 21:00:00,Ciudad de México,Entregado,30.24,23.0
+P-5682,2026-10-24 19:00:00,Ciudad de México,Entregado,39.06,52.0
+P-5683,2026-10-17 14:00:00,Ciudad de México,Entregado,50.55,29.0
+P-5684,2026-10-12 19:00:00,Ciudad de México,Entregado,51.81,19.0
+P-5685,2026-10-19 19:00:00,Buenos Aires,Entregado,36.93,18.0
+P-5686,2026-10-15 20:00:00,Ciudad de México,Entregado,53.11,28.0
+P-5687,2026-10-16 18:00:00,Bogotá,Cancelado,57.19,
+P-5688,2026-10-27 21:00:00,Santiago,Entregado,26.87,26.0
+P-5689,2026-10-07 10:00:00,Lima,Entregado,6.67,56.0
+P-5690,2026-10-01 12:00:00,Ciudad de México,Entregado,22.24,36.0
+P-5691,2026-10-05 10:00:00,Lima,Entregado,55.96,29.0
+P-5692,2026-10-28 13:00:00,Bogotá,Entregado,14.6,33.0
+P-5693,2026-10-15 10:00:00,Lima,Entregado,50.66,39.0
+P-5694,2026-10-25 17:00:00,Buenos Aires,Entregado,49.42,39.0
+P-5695,2026-10-03 16:00:00,Ciudad de México,Entregado,19.36,52.0
+P-5696,2026-10-05 15:00:00,Santiago,Entregado,38.54,35.0
+P-5697,2026-10-25 14:00:00,Lima,Entregado,10.0,28.0
+P-5698,2026-10-27 19:00:00,Buenos Aires,Entregado,9.84,31.0
+P-5699,2026-10-03 13:00:00,Ciudad de México,Entregado,58.47,16.0
+P-5700,2026-10-20 19:00:00,Buenos Aires,Entregado,17.62,54.0
+P-5701,2026-10-07 16:00:00,Ciudad de México,Entregado,26.55,15.0
+P-5702,2026-10-01 14:00:00,Bogotá,Cancelado,19.93,
+P-5703,2026-10-29 10:00:00,Lima,Entregado,57.41,58.0
+P-5704,2026-10-07 11:00:00,Bogotá,Entregado,59.58,20.0
+P-5705,2026-10-02 19:00:00,Lima,Cancelado,19.73,
+P-5706,2026-10-22 20:00:00,Buenos Aires,Entregado,14.09,62.0
+P-5707,2026-10-25 20:00:00,Santiago,Entregado,16.18,73.0
+P-5708,2026-10-02 10:00:00,Ciudad de México,Entregado,14.42,16.0
+P-5709,2026-10-31 12:00:00,Bogotá,Entregado,16.97,72.0
+P-5710,2026-10-06 13:00:00,Santiago,Entregado,51.42,21.0
+P-5711,2026-10-03 13:00:00,Santiago,Entregado,56.94,16.0
+P-5712,2026-10-07 21:00:00,Santiago,Entregado,22.32,61.0
+P-5713,2026-10-22 18:00:00,Bogotá,Entregado,57.8,19.0
+P-5714,2026-10-12 14:00:00,Bogotá,Entregado,47.35,55.0
+P-5715,2026-10-18 21:00:00,Lima,Entregado,42.34,73.0
+P-5716,2026-10-02 10:00:00,Ciudad de México,Entregado,35.25,71.0
+P-5717,2026-10-27 13:00:00,Ciudad de México,Entregado,58.0,67.0
+P-5718,2026-10-21 15:00:00,Santiago,Entregado,42.8,25.0
+P-5719,2026-10-18 15:00:00,Lima,Entregado,33.15,72.0
+P-5720,2026-10-17 12:00:00,Buenos Aires,Entregado,22.23,58.0
+P-5721,2026-10-22 15:00:00,Santiago,Entregado,27.5,56.0
+P-5722,2026-10-15 21:00:00,Ciudad de México,Entregado,22.12,28.0
+P-5723,2026-10-26 18:00:00,Santiago,Entregado,59.13,23.0
+P-5724,2026-10-17 20:00:00,Buenos Aires,Cancelado,40.82,
+P-5725,2026-10-21 14:00:00,Ciudad de México,Entregado,37.82,29.0
+P-5726,2026-10-23 17:00:00,Lima,Entregado,59.37,58.0
+P-5727,2026-10-31 14:00:00,Ciudad de México,Entregado,36.33,51.0
+P-5728,2026-10-29 12:00:00,Bogotá,Entregado,15.19,46.0
+P-5729,2026-10-21 20:00:00,Santiago,Cancelado,48.63,
+P-5730,2026-10-31 17:00:00,Lima,Entregado,47.99,24.0
+P-5731,2026-10-10 14:00:00,Bogotá,Entregado,37.08,44.0
+P-5732,2026-10-19 14:00:00,Bogotá,Entregado,29.15,43.0
+P-5733,2026-10-18 22:00:00,Santiago,Entregado,8.58,23.0
+P-5734,2026-10-30 17:00:00,Lima,Entregado,18.32,54.0
+P-5735,2026-10-13 22:00:00,Ciudad de México,Entregado,47.32,29.0
+P-5736,2026-10-15 10:00:00,Santiago,Cancelado,50.03,
+P-5737,2026-10-17 15:00:00,Ciudad de México,Entregado,30.31,30.0
+P-5738,2026-10-16 11:00:00,Santiago,Entregado,23.0,42.0
+P-5739,2026-10-13 18:00:00,Bogotá,Entregado,19.35,63.0
+P-5740,2026-10-03 15:00:00,Ciudad de México,Entregado,37.52,59.0
+P-5741,2026-10-13 19:00:00,Ciudad de México,Entregado,19.56,22.0
+P-5742,2026-10-02 22:00:00,Ciudad de México,Entregado,6.89,19.0
+P-5743,2026-10-29 21:00:00,Lima,Entregado,59.65,40.0
+P-5744,2026-10-20 17:00:00,Lima,Cancelado,46.26,
+P-5745,2026-10-18 19:00:00,Buenos Aires,Entregado,59.71,30.0
+P-5746,2026-10-02 21:00:00,Bogotá,Entregado,31.18,58.0
+P-5747,2026-10-07 21:00:00,Ciudad de México,Entregado,30.98,63.0
+P-5748,2026-10-01 13:00:00,Lima,Entregado,47.52,53.0
+P-5749,2026-10-22 15:00:00,Lima,Entregado,9.29,40.0
+P-5750,2026-10-21 15:00:00,Buenos Aires,Entregado,56.19,18.0
+P-5751,2026-10-06 19:00:00,Buenos Aires,Entregado,15.95,33.0
+P-5752,2026-10-25 22:00:00,Lima,Entregado,32.8,31.0
+P-5753,2026-10-27 16:00:00,Ciudad de México,Entregado,32.73,24.0
+P-5754,2026-10-06 20:00:00,Bogotá,Entregado,35.68,40.0
+P-5755,2026-10-14 16:00:00,Buenos Aires,Cancelado,5.25,
+P-5756,2026-10-11 22:00:00,Lima,Entregado,52.07,63.0
+P-5757,2026-10-01 10:00:00,Santiago,Entregado,25.64,46.0
+P-5758,2026-10-08 19:00:00,Santiago,Entregado,44.73,66.0
+P-5759,2026-10-29 16:00:00,Santiago,Entregado,33.72,37.0
+P-5760,2026-10-23 10:00:00,Lima,Entregado,11.77,64.0
+P-5761,2026-10-14 10:00:00,Bogotá,Entregado,29.28,53.0
+P-5762,2026-10-08 17:00:00,Buenos Aires,Entregado,20.77,17.0
+P-5763,2026-10-13 20:00:00,Buenos Aires,Entregado,32.36,31.0
+P-5764,2026-10-02 17:00:00,Santiago,Entregado,59.82,21.0
+P-5765,2026-10-05 11:00:00,Santiago,Entregado,32.11,47.0
+P-5766,2026-10-15 19:00:00,Bogotá,Entregado,47.17,50.0
+P-5767,2026-10-20 20:00:00,Ciudad de México,Entregado,35.37,20.0
+P-5768,2026-10-16 20:00:00,Buenos Aires,Entregado,29.22,69.0
+P-5769,2026-10-10 14:00:00,Bogotá,Entregado,46.25,52.0
+P-5770,2026-10-28 12:00:00,Bogotá,Entregado,58.68,28.0
+P-5771,2026-10-12 21:00:00,Santiago,Entregado,52.54,47.0
+P-5772,2026-10-03 13:00:00,Lima,Entregado,59.07,62.0
+P-5773,2026-10-29 10:00:00,Ciudad de México,Entregado,52.61,51.0
+P-5774,2026-10-10 20:00:00,Ciudad de México,Entregado,13.53,61.0
+P-5775,2026-10-15 17:00:00,Bogotá,Cancelado,58.13,
+P-5776,2026-10-04 12:00:00,Buenos Aires,Entregado,19.75,24.0
+P-5777,2026-10-30 20:00:00,Bogotá,Entregado,35.26,27.0
+P-5778,2026-10-19 22:00:00,Buenos Aires,Entregado,59.51,67.0
+P-5779,2026-10-30 20:00:00,Ciudad de México,Entregado,16.21,28.0
+P-5780,2026-10-12 22:00:00,Lima,Entregado,31.76,42.0
+P-5781,2026-10-25 14:00:00,Lima,Entregado,17.15,33.0
+P-5782,2026-10-14 10:00:00,Bogotá,Entregado,20.4,44.0
+P-5783,2026-10-09 17:00:00,Lima,Entregado,44.89,57.0
+P-5784,2026-10-04 10:00:00,Ciudad de México,Entregado,48.68,17.0
+P-5785,2026-10-27 17:00:00,Lima,Entregado,39.68,42.0
+P-5786,2026-10-04 22:00:00,Buenos Aires,Entregado,52.2,38.0
+P-5787,2026-10-04 12:00:00,Bogotá,Entregado,55.98,22.0
+P-5788,2026-10-10 22:00:00,Buenos Aires,Cancelado,46.94,
+P-5789,2026-10-16 22:00:00,Bogotá,Cancelado,35.04,
+P-5790,2026-10-12 17:00:00,Lima,Entregado,37.15,50.0
+P-5791,2026-10-21 17:00:00,Santiago,Entregado,44.13,18.0
+P-5792,2026-10-20 22:00:00,Santiago,Cancelado,15.39,
+P-5793,2026-10-21 15:00:00,Bogotá,Entregado,13.01,22.0
+P-5794,2026-10-27 19:00:00,Lima,Entregado,22.03,65.0
+P-5795,2026-10-17 15:00:00,Buenos Aires,Entregado,37.15,33.0
+P-5796,2026-10-19 11:00:00,Lima,Entregado,57.13,37.0
+P-5797,2026-10-30 21:00:00,Bogotá,Entregado,35.3,54.0
+P-5798,2026-10-15 21:00:00,Buenos Aires,Entregado,31.29,56.0
+P-5799,2026-10-17 14:00:00,Lima,Entregado,44.28,40.0
+P-5800,2026-10-04 17:00:00,Bogotá,Entregado,33.34,52.0
+P-5801,2026-10-16 19:00:00,Lima,Entregado,37.74,36.0
+P-5802,2026-10-17 11:00:00,Santiago,Entregado,35.54,18.0
+P-5803,2026-10-14 10:00:00,Lima,Entregado,45.97,67.0
+P-5804,2026-10-13 20:00:00,Santiago,Entregado,57.34,49.0
+P-5805,2026-10-16 18:00:00,Santiago,Entregado,44.66,54.0
+P-5806,2026-10-08 21:00:00,Santiago,Entregado,12.04,46.0
+P-5807,2026-10-16 15:00:00,Ciudad de México,Cancelado,59.38,
+P-5808,2026-10-28 22:00:00,Bogotá,Entregado,27.96,71.0
+P-5809,2026-10-04 21:00:00,Bogotá,Entregado,10.64,18.0
+P-5810,2026-10-21 15:00:00,Lima,Entregado,48.77,59.0
+P-5811,2026-10-18 13:00:00,Bogotá,Entregado,34.12,28.0
+P-5812,2026-10-18 16:00:00,Santiago,Entregado,15.91,52.0
+P-5813,2026-10-13 10:00:00,Bogotá,Cancelado,27.78,
+P-5814,2026-10-23 22:00:00,Bogotá,Entregado,54.85,54.0
+P-5815,2026-10-21 12:00:00,Lima,Entregado,6.76,50.0
+P-5816,2026-10-09 10:00:00,Bogotá,Entregado,29.74,30.0
+P-5817,2026-10-28 16:00:00,Bogotá,Entregado,36.07,56.0
+P-5818,2026-10-03 20:00:00,Bogotá,Entregado,20.75,64.0
+P-5819,2026-10-01 10:00:00,Ciudad de México,Entregado,29.73,58.0
+P-5820,2026-10-18 16:00:00,Buenos Aires,Entregado,25.01,15.0
+P-5821,2026-10-07 20:00:00,Santiago,Entregado,38.96,30.0
+P-5822,2026-10-31 11:00:00,Ciudad de México,Entregado,39.69,23.0
+P-5823,2026-10-20 13:00:00,Ciudad de México,Entregado,57.5,54.0
+P-5824,2026-10-16 13:00:00,Bogotá,Entregado,8.97,50.0
+P-5825,2026-10-25 10:00:00,Bogotá,Entregado,23.1,54.0
+P-5826,2026-10-28 12:00:00,Ciudad de México,Entregado,18.68,63.0
+P-5827,2026-10-26 12:00:00,Ciudad de México,Entregado,10.83,20.0
+P-5828,2026-10-19 11:00:00,Bogotá,Entregado,42.35,52.0
+P-5829,2026-10-02 18:00:00,Ciudad de México,Entregado,52.02,17.0
+P-5830,2026-10-20 10:00:00,Bogotá,Entregado,47.66,50.0
+P-5831,2026-10-31 11:00:00,Ciudad de México,Entregado,16.77,51.0
+P-5832,2026-10-27 21:00:00,Santiago,Entregado,42.89,37.0
+P-5833,2026-10-05 19:00:00,Lima,Entregado,17.78,54.0
+P-5834,2026-10-22 17:00:00,Santiago,Entregado,38.54,24.0
+P-5835,2026-10-27 15:00:00,Buenos Aires,Cancelado,58.86,
+P-5836,2026-10-28 10:00:00,Bogotá,Cancelado,25.49,
+P-5837,2026-10-07 16:00:00,Ciudad de México,Entregado,9.37,27.0
+P-5838,2026-10-03 16:00:00,Lima,Entregado,20.57,21.0
+P-5839,2026-10-16 12:00:00,Lima,Entregado,34.77,36.0
+P-5840,2026-10-05 21:00:00,Bogotá,Entregado,27.76,20.0
+P-5841,2026-10-23 10:00:00,Bogotá,Entregado,41.86,21.0
+P-5842,2026-10-25 15:00:00,Buenos Aires,Entregado,31.76,67.0
+P-5843,2026-10-08 12:00:00,Buenos Aires,Entregado,36.48,60.0
+P-5844,2026-10-20 22:00:00,Ciudad de México,Entregado,49.11,50.0
+P-5845,2026-10-21 18:00:00,Santiago,Entregado,16.3,70.0
+P-5846,2026-10-22 11:00:00,Ciudad de México,Entregado,16.64,74.0
+P-5847,2026-10-14 10:00:00,Buenos Aires,Entregado,10.56,41.0
+P-5848,2026-10-10 18:00:00,Buenos Aires,Entregado,41.37,24.0
+P-5849,2026-10-20 10:00:00,Buenos Aires,Entregado,18.62,70.0
+P-5850,2026-10-20 14:00:00,Lima,Entregado,21.39,56.0
+P-5851,2026-10-05 22:00:00,Buenos Aires,Entregado,49.82,55.0
+P-5852,2026-10-13 17:00:00,Buenos Aires,Cancelado,48.7,
+P-5853,2026-10-21 15:00:00,Buenos Aires,Entregado,44.63,46.0
+P-5854,2026-10-23 12:00:00,Lima,Entregado,54.37,42.0
+P-5855,2026-10-15 18:00:00,Bogotá,Entregado,42.8,61.0
+P-5856,2026-10-09 15:00:00,Lima,Entregado,57.18,18.0
+P-5857,2026-10-02 14:00:00,Bogotá,Entregado,8.43,27.0
+P-5858,2026-10-23 20:00:00,Ciudad de México,Entregado,42.9,24.0
+P-5859,2026-10-27 20:00:00,Buenos Aires,Entregado,34.18,37.0
+P-5860,2026-10-03 21:00:00,Lima,Entregado,33.91,65.0
+P-5861,2026-10-24 12:00:00,Ciudad de México,Entregado,39.95,54.0
+P-5862,2026-10-12 16:00:00,Lima,Entregado,6.75,51.0
+P-5863,2026-10-02 16:00:00,Buenos Aires,Entregado,31.8,55.0
+P-5864,2026-10-07 14:00:00,Ciudad de México,Entregado,39.31,34.0
+P-5865,2026-10-03 21:00:00,Ciudad de México,Entregado,34.04,27.0
+P-5866,2026-10-25 10:00:00,Ciudad de México,Entregado,35.0,62.0
+P-5867,2026-10-18 21:00:00,Buenos Aires,Entregado,42.25,34.0
+P-5868,2026-10-21 14:00:00,Bogotá,Entregado,23.01,68.0
+P-5869,2026-10-02 12:00:00,Lima,Cancelado,24.96,
+P-5870,2026-10-30 18:00:00,Lima,Entregado,11.66,56.0
+P-5871,2026-10-17 14:00:00,Buenos Aires,Cancelado,42.25,
+P-5872,2026-10-01 22:00:00,Lima,Entregado,8.37,52.0
+P-5873,2026-10-12 16:00:00,Santiago,Entregado,59.84,51.0
+P-5874,2026-10-06 10:00:00,Santiago,Entregado,49.37,18.0
+P-5875,2026-10-04 22:00:00,Ciudad de México,Entregado,40.12,19.0
+P-5876,2026-10-13 14:00:00,Santiago,Entregado,54.53,56.0
+P-5877,2026-10-14 17:00:00,Buenos Aires,Cancelado,26.26,
+P-5878,2026-10-20 11:00:00,Ciudad de México,Cancelado,50.59,
+P-5879,2026-10-27 19:00:00,Santiago,Entregado,32.52,41.0
+P-5880,2026-10-28 15:00:00,Bogotá,Entregado,18.54,16.0
+P-5881,2026-10-08 13:00:00,Lima,Entregado,27.88,49.0
+P-5882,2026-10-06 18:00:00,Ciudad de México,Entregado,19.1,36.0
+P-5883,2026-10-24 15:00:00,Santiago,Entregado,43.94,27.0
+P-5884,2026-10-30 12:00:00,Ciudad de México,Entregado,32.42,74.0
+P-5885,2026-10-26 17:00:00,Buenos Aires,Cancelado,31.31,
+P-5886,2026-10-07 22:00:00,Ciudad de México,Cancelado,12.06,
+P-5887,2026-10-09 20:00:00,Lima,Entregado,26.68,38.0
+P-5888,2026-10-19 15:00:00,Santiago,Entregado,44.33,23.0
+P-5889,2026-10-23 16:00:00,Ciudad de México,Entregado,8.74,55.0
+P-5890,2026-10-31 15:00:00,Buenos Aires,Cancelado,10.05,
+P-5891,2026-10-06 20:00:00,Ciudad de México,Entregado,24.98,66.0
+P-5892,2026-10-20 22:00:00,Ciudad de México,Entregado,51.63,32.0
+P-5893,2026-10-25 14:00:00,Lima,Entregado,29.11,54.0
+P-5894,2026-10-15 18:00:00,Lima,Entregado,6.13,35.0
+P-5895,2026-10-17 14:00:00,Bogotá,Entregado,40.81,62.0
+P-5896,2026-10-27 21:00:00,Buenos Aires,Entregado,46.47,44.0
+P-5897,2026-10-10 17:00:00,Ciudad de México,Entregado,12.1,55.0
+P-5898,2026-10-09 16:00:00,Santiago,Entregado,43.35,71.0
+P-5899,2026-10-06 20:00:00,Bogotá,Entregado,30.2,32.0
+P-5900,2026-10-01 16:00:00,Lima,Entregado,39.18,67.0
+P-5901,2026-10-10 17:00:00,Ciudad de México,Entregado,29.41,67.0
+P-5902,2026-10-23 20:00:00,Lima,Entregado,33.89,67.0
+P-5903,2026-10-25 14:00:00,Lima,Entregado,31.49,22.0
+P-5904,2026-10-23 15:00:00,Santiago,Entregado,53.95,49.0
+P-5905,2026-10-04 22:00:00,Santiago,Entregado,14.14,21.0
+P-5906,2026-10-17 17:00:00,Santiago,Cancelado,41.2,
+P-5907,2026-10-19 12:00:00,Ciudad de México,Entregado,26.52,23.0
+P-5908,2026-10-31 19:00:00,Bogotá,Entregado,10.6,24.0
+P-5909,2026-10-07 13:00:00,Ciudad de México,Entregado,55.58,53.0
+P-5910,2026-10-29 21:00:00,Lima,Entregado,25.47,24.0
+P-5911,2026-10-23 19:00:00,Santiago,Entregado,38.0,30.0
+P-5912,2026-10-28 10:00:00,Lima,Entregado,42.21,64.0
+P-5913,2026-10-16 10:00:00,Santiago,Entregado,15.66,56.0
+P-5914,2026-10-16 19:00:00,Lima,Entregado,35.03,21.0
+P-5915,2026-10-02 12:00:00,Bogotá,Entregado,13.6,54.0
+P-5916,2026-10-04 18:00:00,Buenos Aires,Entregado,14.61,67.0
+P-5917,2026-10-02 13:00:00,Bogotá,Entregado,23.58,53.0
+P-5918,2026-10-13 13:00:00,Ciudad de México,Entregado,38.34,71.0
+P-5919,2026-10-17 11:00:00,Buenos Aires,Entregado,58.95,58.0
+P-5920,2026-10-24 19:00:00,Buenos Aires,Entregado,57.56,16.0
+P-5921,2026-10-31 14:00:00,Lima,Cancelado,23.79,
+P-5922,2026-10-27 20:00:00,Ciudad de México,Entregado,59.08,60.0
+P-5923,2026-10-25 19:00:00,Buenos Aires,Entregado,21.06,52.0
+P-5924,2026-10-30 18:00:00,Lima,Cancelado,55.75,
+P-5925,2026-10-21 21:00:00,Santiago,Entregado,41.89,57.0
+P-5926,2026-10-15 13:00:00,Buenos Aires,Entregado,49.48,70.0
+P-5927,2026-10-22 16:00:00,Bogotá,Entregado,6.66,45.0
+P-5928,2026-10-23 12:00:00,Ciudad de México,Entregado,36.53,62.0
+P-5929,2026-10-11 18:00:00,Bogotá,Entregado,38.0,72.0
+P-5930,2026-10-01 21:00:00,Bogotá,Entregado,42.44,69.0
+P-5931,2026-10-22 12:00:00,Santiago,Entregado,26.74,50.0
+P-5932,2026-10-11 18:00:00,Santiago,Entregado,47.08,56.0
+P-5933,2026-10-17 20:00:00,Bogotá,Entregado,52.53,15.0
+P-5934,2026-10-10 18:00:00,Bogotá,Entregado,22.7,18.0
+P-5935,2026-10-14 19:00:00,Buenos Aires,Entregado,17.22,20.0
+P-5936,2026-10-31 19:00:00,Buenos Aires,Entregado,55.7,70.0
+P-5937,2026-10-18 21:00:00,Ciudad de México,Entregado,48.42,57.0
+P-5938,2026-10-24 12:00:00,Ciudad de México,Entregado,27.5,42.0
+P-5939,2026-10-06 10:00:00,Ciudad de México,Entregado,34.71,72.0
+P-5940,2026-10-19 14:00:00,Santiago,Entregado,37.44,35.0
+P-5941,2026-10-31 16:00:00,Lima,Entregado,52.77,67.0
+P-5942,2026-10-17 22:00:00,Lima,Entregado,21.43,36.0
+P-5943,2026-10-24 11:00:00,Santiago,Entregado,38.17,31.0
+P-5944,2026-10-21 12:00:00,Buenos Aires,Entregado,24.89,34.0
+P-5945,2026-10-26 13:00:00,Bogotá,Cancelado,19.06,
+P-5946,2026-10-24 21:00:00,Santiago,Entregado,22.78,47.0
+P-5947,2026-10-14 18:00:00,Lima,Entregado,51.66,56.0
+P-5948,2026-10-02 16:00:00,Buenos Aires,Entregado,28.55,53.0
+P-5949,2026-10-29 19:00:00,Santiago,Entregado,10.43,52.0
+P-5950,2026-10-18 18:00:00,Bogotá,Entregado,53.62,65.0
+P-5951,2026-10-04 18:00:00,Buenos Aires,Entregado,59.26,33.0
+P-5952,2026-10-07 12:00:00,Lima,Cancelado,50.0,
+P-5953,2026-10-09 19:00:00,Ciudad de México,Entregado,58.19,56.0
+P-5954,2026-10-28 21:00:00,Ciudad de México,Entregado,11.97,63.0
+P-5955,2026-10-05 11:00:00,Santiago,Entregado,28.67,56.0
+P-5956,2026-10-01 16:00:00,Ciudad de México,Cancelado,15.92,
+P-5957,2026-10-26 22:00:00,Bogotá,Entregado,21.84,41.0
+P-5958,2026-10-16 20:00:00,Lima,Entregado,6.63,74.0
+P-5959,2026-10-28 10:00:00,Lima,Entregado,46.05,18.0
+P-5960,2026-10-01 18:00:00,Buenos Aires,Entregado,40.94,36.0
+P-5961,2026-10-30 19:00:00,Ciudad de México,Entregado,14.43,25.0
+P-5962,2026-10-08 17:00:00,Lima,Cancelado,52.19,
+P-5963,2026-10-03 16:00:00,Buenos Aires,Entregado,52.62,70.0
+P-5964,2026-10-06 22:00:00,Ciudad de México,Entregado,40.42,71.0
+P-5965,2026-10-04 13:00:00,Santiago,Entregado,9.63,60.0
+P-5966,2026-10-27 20:00:00,Ciudad de México,Entregado,50.92,36.0
+P-5967,2026-10-27 15:00:00,Buenos Aires,Entregado,17.43,43.0
+P-5968,2026-10-27 18:00:00,Lima,Entregado,6.61,42.0
+P-5969,2026-10-25 19:00:00,Lima,Entregado,37.49,50.0
+P-5970,2026-10-25 17:00:00,Lima,Cancelado,11.19,
+P-5971,2026-10-07 18:00:00,Bogotá,Entregado,10.04,73.0
+P-5972,2026-10-07 12:00:00,Lima,Entregado,11.19,59.0
+P-5973,2026-10-01 17:00:00,Buenos Aires,Entregado,43.65,21.0
+P-5974,2026-10-04 11:00:00,Ciudad de México,Entregado,22.29,74.0
+P-5975,2026-10-22 12:00:00,Santiago,Entregado,23.96,29.0
+P-5976,2026-10-17 20:00:00,Santiago,Entregado,29.98,18.0
+P-5977,2026-10-28 12:00:00,Buenos Aires,Entregado,22.55,19.0
+P-5978,2026-10-27 15:00:00,Ciudad de México,Entregado,10.81,20.0
+P-5979,2026-10-27 17:00:00,Bogotá,Entregado,39.08,20.0
+P-5980,2026-10-07 12:00:00,Bogotá,Entregado,18.79,55.0
+P-5981,2026-10-13 15:00:00,Bogotá,Entregado,41.7,45.0
+P-5982,2026-10-13 22:00:00,Lima,Entregado,40.37,17.0
+P-5983,2026-10-05 16:00:00,Ciudad de México,Entregado,6.34,62.0
+P-5984,2026-10-08 13:00:00,Buenos Aires,Entregado,29.56,56.0
+P-5985,2026-10-23 14:00:00,Ciudad de México,Entregado,44.29,62.0
+P-5986,2026-10-06 20:00:00,Ciudad de México,Entregado,41.04,32.0
+P-5987,2026-10-09 17:00:00,Buenos Aires,Entregado,42.66,15.0
+P-5988,2026-10-05 12:00:00,Santiago,Entregado,14.77,74.0
+P-5989,2026-10-22 15:00:00,Bogotá,Entregado,28.81,74.0
+P-5990,2026-10-19 22:00:00,Lima,Entregado,6.55,15.0
+P-5991,2026-10-28 11:00:00,Bogotá,Entregado,34.47,44.0
+P-5992,2026-10-12 19:00:00,Lima,Entregado,22.65,22.0
+P-5993,2026-10-07 13:00:00,Santiago,Entregado,29.8,56.0
+P-5994,2026-10-16 15:00:00,Ciudad de México,Cancelado,17.5,
+P-5995,2026-10-12 10:00:00,Lima,Entregado,21.57,43.0
+P-5996,2026-10-04 21:00:00,Santiago,Cancelado,29.64,
+P-5997,2026-10-26 18:00:00,Ciudad de México,Entregado,25.84,19.0
+P-5998,2026-10-18 20:00:00,Bogotá,Entregado,49.16,39.0
+P-5999,2026-10-08 17:00:00,Ciudad de México,Entregado,43.64,46.0
