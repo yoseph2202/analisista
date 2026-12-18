@@ -73,7 +73,7 @@ public partial class MenuPausa : CanvasLayer
         var fila = new HFlowContainer();
         fila.AddThemeConstantOverride("h_separation", 8);
         fila.AddThemeConstantOverride("v_separation", 8);
-        foreach (var (k, t) in new[] { ("carla", "Con Carla"), ("diego", "Con Diego"), ("pc", "A mi computadora"), ("cafe", "A la cafetera"), ("servidor", "Cuarto de servidores"), ("salida", "A la salida") })
+        foreach (var (k, t) in new[] { ("carla", "Con Carla"), ("diego", "Con Diego"), ("pc", "A mi computadora"), ("cafe", "A la cafetera"), ("servidor", "Cuarto de servidores"), ("soporte", "Soporte técnico"), ("redes", "Servidores y redes"), ("recepcion", "Recepción"), ("almacen_equipos", "Almacén de equipos"), ("desarrollo", "Desarrollo (piso 4)"), ("ciberseguridad", "Ciberseguridad (piso 4)"), ("gerencia", "Gerencia (piso 4)"), ("reuniones", "Sala de reuniones (piso 4)"), ("salida", "A la salida") })
         {
             var b = new Button { Text = t };
             var clave = k;

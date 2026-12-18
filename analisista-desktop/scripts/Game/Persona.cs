@@ -23,6 +23,15 @@ public partial class Persona : Node3D
         ["rosa"] = new("persona_mujer", new(1.3f, 1.16f, 1.08f), "Hair_Buns", "#3a2416", "#e6e0d2", "#3b3f4a", "#1a1a1a", 1.58f),
         ["luis"] = new("persona_hombre", new(0.78f, 0.7f, 0.66f), "Hair_Buzzed", "#1a1410", "#465a3a", "#2a2d35", "#151515", 1.7f, MangaCorta: true),
         ["ana"] = new("persona_mujer", new(1.55f, 1.4f, 1.32f), "Hair_Long", "#7a5232", "#6a4c8c", "#2b2f3a", "#2a1a12", 1.6f),
+        // Fase 7: soporte técnico y redes
+        ["patricia"] = new("persona_mujer", new(1.25f, 1.1f, 1.0f), "Hair_Buns", "#1e1612", "#2f3b55", "#22252c", "#121212", 1.62f),
+        ["marco"] = new("persona_hombre", new(1.3f, 1.15f, 1.05f), "Hair_Buzzed", "#2b2018", "#c4622d", "#2f3540", "#3a2a1c", 1.72f, MangaCorta: true),
+        ["julio"] = new("persona_hombre", new(0.95f, 0.84f, 0.78f), "Hair_SimpleParted", "#141010", "#23406b", "#3b3a36", "#151515", 1.77f, Barba: true),
+        // piso 4: desarrollo, ciberseguridad y gerencia
+        ["valeria"] = new("persona_mujer", new(1.05f, 0.92f, 0.84f), "Hair_Long", "#120d0a", "#2d6a4f", "#2b2f3a", "#141414", 1.63f),
+        ["andres"] = new("persona_hombre", new(1.2f, 1.06f, 0.96f), "Hair_Buzzed", "#201812", "#3c096c", "#22252c", "#121212", 1.75f),
+        ["milagros"] = new("persona_mujer", new(1.0f, 0.88f, 0.8f), "Hair_Long", "#0e0a08", "#c4622d", "#22252c", "#141414", 1.57f),
+        ["elena"] = new("persona_mujer", new(1.4f, 1.25f, 1.15f), "Hair_Buns", "#5a4030", "#1c1e20", "#1c1e20", "#2a1a12", 1.66f),
     };
 
     static readonly Dictionary<string, string> Ropa = new();

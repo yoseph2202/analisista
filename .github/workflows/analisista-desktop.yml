@@ -37,7 +37,7 @@ env:
 jobs:
   linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: analisista-desktop
@@ -84,7 +84,7 @@ jobs:
       - name: Interfaz en 720p, 1080p y 1440p, al 100 % y 150 % (ventana real con Vulkan por software)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers > /dev/null
-          xvfb-run -a -s "-screen 0 2560x1440x24" timeout 900 "$GODOT" --path . --rendering-driver vulkan -- --prueba-ui --capturas=capturas-ui | tee ui.txt
+          xvfb-run -a -s "-screen 0 2560x1440x24" timeout 1800 "$GODOT" --path . --rendering-driver vulkan -- --prueba-ui --capturas=capturas-ui | tee ui.txt
           grep -q "PRUEBA UI OK" ui.txt
       - uses: actions/upload-artifact@v5
         if: always()

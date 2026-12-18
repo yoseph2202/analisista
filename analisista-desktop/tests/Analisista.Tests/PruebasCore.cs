@@ -104,7 +104,7 @@ public class PruebasCore
     {
         const string html = "{\"actual\":3,\"casos\":{\"1\":{\"intentos\":1,\"pistas\":0,\"hecho\":true,\"puntos\":110,\"codigo\":null,\"ticket\":true,\"narr\":true,\"paso\":3},\"2\":{\"intentos\":2,\"pistas\":1,\"hecho\":true,\"puntos\":100,\"codigo\":\"x\",\"ticket\":true}},\"vioBienvenida\":true,\"jugador\":{\"nombre\":\"Yoseph\",\"avatar\":2},\"inc\":{\"internet\":2},\"bonos\":{\"internet\":15}}";
         var e = Estado.DesdeJson(html);
-        Assert.Equal(2, e.Version);
+        Assert.Equal(Estado.VersionActual, e.Version);   // HTML (v1) → migra a la actual
         Assert.Equal(225, e.Total());
         Assert.Equal(3, e.Pendiente(Casos)!.Id);
         var otra = Estado.DesdeJson(e.AJson());

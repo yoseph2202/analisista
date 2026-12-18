@@ -86,6 +86,7 @@ public partial class Escritorio : CanvasLayer
         CrearCorreo();
         CrearDatos();
         CrearGlosario();
+        CrearHelpDesk();
         BarraTareas();
         Dialogos();
         _area.Resized += Acomodar;
@@ -99,7 +100,7 @@ public partial class Escritorio : CanvasLayer
     {
         var v = new VBoxContainer { Position = new Vector2(14, 14) };
         v.AddThemeConstantOverride("separation", 8);
-        foreach (var (k, t, c) in new[] { ("correo", "Correo", "#ff2e7e"), ("datos", "Datos del caso", "#0f7b4f"), ("glosario", "Glosario", "#ffb44d"), ("oficina", "Volver a la oficina", "#7a5cff") })
+        foreach (var (k, t, c) in new[] { ("correo", "Correo", "#ff2e7e"), ("datos", "Datos del caso", "#0f7b4f"), ("glosario", "Glosario", "#ffb44d"), ("helpdesk", "Help Desk", "#c4622d"), ("oficina", "Volver a la oficina", "#7a5cff") })
         {
             var b = new Button { Text = t, CustomMinimumSize = new Vector2(96, 0), IconAlignment = HorizontalAlignment.Center, VerticalIconAlignment = VerticalAlignment.Top, AutowrapMode = TextServer.AutowrapMode.WordSmart };
             b.Icon = Icono(c);
@@ -203,6 +204,7 @@ public partial class Escritorio : CanvasLayer
         Acomodar();
         if (app == "datos") CargarDatos();
         if (app == "correo") _tareas["correo"].Text = "Correo";
+        if (app == "helpdesk") HD.Pintar();
         PintarTareas();
     }
 
@@ -905,6 +907,26 @@ public partial class Escritorio : CanvasLayer
         return filas;
     }
 
+    /// <summary>Fase 7.2: la app Help Desk (mesa de ayuda).</summary>
+    public HelpDesk HD { get; private set; } = null!;
+
+    void CrearHelpDesk()
+    {
+        var w = NuevaVentana("helpdesk", "Help Desk · Mesa de ayuda de Andes Data", "#c4622d", true);
+        w.Visible = false;
+        w.Size = new Vector2(1000, 620);
+        w.Position = new Vector2(40, 20);
+        HD = new HelpDesk();
+        w.Cuerpo.AddChild(HD);
+    }
+
+    /// <summary>Aviso emergente (abajo a la derecha) desde fuera del escritorio, por ejemplo un ticket nuevo.</summary>
+    public void Avisar(string titulo, string texto)
+    {
+        Notificar(titulo, texto);
+        if (_v["helpdesk"].Visible) HD.Pintar();
+    }
+
     void CrearGlosario()
     {
         var w = NuevaVentana("glosario", "Glosario", "#ffb44d", true);
@@ -934,20 +956,20 @@ public partial class Escritorio : CanvasLayer
         inicio.AddThemeColorOverride("font_color", Colors.White);
         _menuInicio = new PopupMenu();
         _menuInicio.AddThemeFontSizeOverride("font_size", 16);
-        foreach (var (i, t) in new[] { (0, "Correo"), (1, "Dato, el asistente"), (2, "Editor de Python"), (3, "Visor de datos"), (4, "Glosario"), (5, "Mi personaje"), (6, "Volver a la oficina") }) _menuInicio.AddItem(t, i);
+        foreach (var (i, t) in new[] { (0, "Correo"), (1, "Dato, el asistente"), (2, "Editor de Python"), (3, "Visor de datos"), (4, "Glosario"), (7, "Help Desk · Mesa de ayuda"), (5, "Mi personaje"), (6, "Volver a la oficina") }) _menuInicio.AddItem(t, i);
         _menuInicio.IdPressed += id =>
         {
             switch (id)
             {
                 case 0: Abrir("correo"); break; case 1: Abrir("chat"); break; case 2: Abrir("editor"); break;
-                case 3: Abrir("datos"); break; case 4: Abrir("glosario"); break;
+                case 3: Abrir("datos"); break; case 4: Abrir("glosario"); break; case 7: Abrir("helpdesk"); break;
                 case 5: EmitSignal(SignalName.MiPersonaje); break; case 6: EmitSignal(SignalName.VolverOficina); break;
             }
         };
         inicio.AddChild(_menuInicio);
-        inicio.Pressed += () => _menuInicio.Popup(new Rect2I((int)inicio.GlobalPosition.X, (int)inicio.GlobalPosition.Y - 260, 260, 250));
+        inicio.Pressed += () => _menuInicio.Popup(new Rect2I((int)inicio.GlobalPosition.X, (int)inicio.GlobalPosition.Y - 290, 280, 280));
         h.AddChild(inicio);
-        foreach (var (k, t) in new[] { ("chat", "Dato"), ("editor", "Editor"), ("correo", "Correo"), ("datos", "Datos"), ("glosario", "Glosario") })
+        foreach (var (k, t) in new[] { ("chat", "Dato"), ("editor", "Editor"), ("correo", "Correo"), ("datos", "Datos"), ("glosario", "Glosario"), ("helpdesk", "Help Desk") })
         {
             var b = new Button { Text = t };
             foreach (var n in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" }) b.AddThemeColorOverride(n, Colors.White);
@@ -1089,7 +1111,7 @@ public partial class Escritorio : CanvasLayer
         _toastSub = Tema.Parrafo("", 14, null, Tema.Suave);
         tv.AddChild(_toastTit); tv.AddChild(_toastSub);
         _toast.AddChild(tv);
-        _toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { _toast.Visible = false; if (_toastTit.Text.Contains("correo")) Abrir("correo"); } };
+        _toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { _toast.Visible = false; if (_toastTit.Text.Contains("correo")) Abrir("correo"); else if (_toastTit.Text.Contains("HD-") || _toastTit.Text.Contains("ticket") || _toastTit.Text.Contains("repuesto")) Abrir("helpdesk"); } };
         _raiz.AddChild(_toast);
     }
 

@@ -157,6 +157,13 @@ jobs:
           PRE=""; [ "$CANAL" = "experimental" ] && PRE="--pre"
           vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" --channel "$CANAL" $PRE \
             -o build/velopack/Releases --merge --tag "$TAG" --releaseName "Analisista $V ($CANAL)" --targetCommitish "${{ github.sha }}"
-          gh release upload "$TAG" "build/velopack/Releases/releases.$CANAL.json.sig" --repo "${{ github.repository }}" --clobber
+          # vpk upload reescribe releases.<canal>.json con solo los paquetes de este release, así que la firma
+          # ya no calzaría: se vuelve a subir la lista que se firmó (con todas las versiones) junto a su firma.
+          gh release upload "$TAG" "build/velopack/Releases/releases.$CANAL.json" "build/velopack/Releases/releases.$CANAL.json.sig" --repo "${{ github.repository }}" --clobber
+          # comprobar con la clave pública del launcher lo que de verdad quedó publicado
+          rm -rf /tmp/publicado && mkdir -p /tmp/publicado
+          gh release download "$TAG" --repo "${{ github.repository }}" --dir /tmp/publicado --pattern "releases.$CANAL.json" --pattern "releases.$CANAL.json.sig"
+          openssl dgst -sha256 -verify launcher/Analisista.Launcher/Recursos/clave-publica.pem -signature "/tmp/publicado/releases.$CANAL.json.sig" "/tmp/publicado/releases.$CANAL.json" \
+            || { echo "La lista publicada no calza con su firma: el launcher la rechazaría."; exit 1; }
           gh release edit "$TAG" --draft=false --repo "${{ github.repository }}"
           echo "Publicada $TAG"

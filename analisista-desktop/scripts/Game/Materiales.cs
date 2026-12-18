@@ -118,6 +118,44 @@ public static class Materiales
             case "verde_seguridad": return Base("#0a8f3c", 0.6f);
             case "puerta": return Base("#6e5a47", 0.55f);
             case "rack": return Base("#1c1f22", 0.5f, 0.6f);
+            // Fase 7: pasillo, soporte técnico y centro de redes
+            case "vinilo":
+            {
+                // piso vinílico tipo loseta, mate: no refleja los paneles del techo
+                var m = Base("#b7b2a8", 0.82f);
+                m.AlbedoTexture = Ruido(0.9f, false, 1f, FastNoiseLite.NoiseTypeEnum.Simplex, 256, 11);
+                m.AlbedoColor = Hex("#c9c3b8");
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(0.5f, 0.5f, 0.5f);
+                return m;
+            }
+            case "piso_tecnico":
+            {
+                // piso elevado de cuarto de datos: losetas de 60 cm con junta oscura
+                var m = Base("#9aa1a6", 0.6f, 0.15f);
+                m.AlbedoTexture = TexturaLosetas();
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(1 / 1.2f, 1 / 1.2f, 1 / 1.2f);
+                return m;
+            }
+            case "pared_soporte":
+            {
+                var m = Base("#c4622d", 0.85f);
+                m.NormalEnabled = true; m.NormalTexture = Ruido(0.08f, true, 1.2f); m.NormalScale = 0.25f;
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(0.6f, 0.6f, 0.6f);
+                return m;
+            }
+            case "pared_redes":
+            {
+                var m = Base("#23406b", 0.85f);
+                m.NormalEnabled = true; m.NormalTexture = Ruido(0.08f, true, 1.2f); m.NormalScale = 0.25f;
+                m.Uv1Triplanar = true; m.Uv1Scale = new Vector3(0.6f, 0.6f, 0.6f);
+                return m;
+            }
+            case "goma_esd": return Base("#2f6b4f", 0.9f);
+            case "carton": return Base("#a77d4f", 0.92f);
+            case "cable_azul": return Base("#2a6fd6", 0.5f);
+            case "cable_amarillo": return Base("#e8c21c", 0.5f);
+            case "cable_gris": return Base("#8a8f94", 0.5f);
+            case "led_azul": return Emisivo("#3aa0ff", 3f);
             case "led_verde": return Emisivo("#28d05a", 3f);
             case "led_rojo": return Emisivo("#e0281f", 3f);
             case "led_ambar": return Emisivo("#ffb000", 3f);
@@ -170,6 +208,26 @@ public static class Materiales
         return ImageTexture.CreateFromImage(img);
     }
 
+    /// <summary>Losetas del piso técnico: dos por textura (la textura cubre 1,2 m), junta oscura y perforaciones.</summary>
+    static ImageTexture TexturaLosetas()
+    {
+        const int n = 256;
+        var img = Image.CreateEmpty(n, n, true, Image.Format.Rgb8);
+        var rnd = new Random(17);
+        for (var y = 0; y < n; y++)
+            for (var x = 0; x < n; x++)
+            {
+                var v = 0.74f + (float)rnd.NextDouble() * 0.03f;
+                int lx = x % 128, ly = y % 128;
+                if (lx < 2 || ly < 2) v = 0.32f;
+                // loseta perforada (ventilación) en una de cada cuatro
+                if (x >= 128 && y < 128 && lx > 16 && lx < 112 && ly > 16 && ly < 112 && lx % 8 < 3 && ly % 8 < 3) v = 0.4f;
+                img.SetPixel(x, y, new Color(v, v * 1.01f, v * 1.03f));
+            }
+        img.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(img);
+    }
+
     static ImageTexture TexturaMadera()
     {
         const int n = 512;
@@ -203,6 +261,25 @@ public static class Materiales
                 img.FillRect(new Rect2I(x, alto, 1, h - alto), Hex("#0c3141"));
             }
             img.FillRect(new Rect2I(360, 60, 50, 50), Hex("#ff2e7e"));
+            return ImageTexture.CreateFromImage(img);
+        }
+        if (tipo is "codigo" or "alertas")
+        {
+            // editor de código oscuro, o consola de alertas del SOC
+            img.Fill(Hex(tipo == "codigo" ? "#1e1f29" : "#0d1117"));
+            img.FillRect(new Rect2I(0, 0, w, 18), Hex(tipo == "codigo" ? "#2d2f3d" : "#3c096c"));
+            string[] colores = tipo == "codigo" ? new[] { "#ff79c6", "#8be9fd", "#50fa7b", "#f1fa8c", "#bd93f9", "#6272a4" } : new[] { "#ff4d4d", "#ffb000", "#8be9fd", "#6c757d", "#50fa7b" };
+            for (var y = 28; y < h - 8; y += 14)
+            {
+                var x = 12 + (tipo == "codigo" ? 18 * rnd.Next(4) : 0);
+                if (tipo == "alertas") img.FillRect(new Rect2I(8, y, 6, 8), Hex(colores[rnd.Next(2)]));
+                for (var k = 0; k < 1 + rnd.Next(4) && x < w - 30; k++)
+                {
+                    var largo = 20 + rnd.Next(90);
+                    img.FillRect(new Rect2I(x + (tipo == "alertas" ? 12 : 0), y, Math.Min(largo, w - x - 20), 7), Hex(colores[rnd.Next(colores.Length)]));
+                    x += largo + 8;
+                }
+            }
             return ImageTexture.CreateFromImage(img);
         }
         img.Fill(Hex("#f4f6f7"));

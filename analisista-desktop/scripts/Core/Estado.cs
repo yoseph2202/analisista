@@ -28,7 +28,7 @@ public sealed class Jugador
 /// <summary>Todo lo que se guarda de una partida.</summary>
 public sealed class Estado
 {
-    public const int VersionActual = 2;   // 1 = juego HTML; 2 = juego nativo
+    public const int VersionActual = 3;   // 1 = juego HTML; 2 = juego nativo; 3 = con soporte técnico (Fase 7)
 
     [JsonPropertyName("version")] public int Version { get; set; } = VersionActual;
     [JsonPropertyName("actual")] public int Actual { get; set; } = 1;
@@ -38,6 +38,8 @@ public sealed class Estado
     /// <summary>Incidentes: 0 = no pasó, 1 = está pasando, 2 = resuelto.</summary>
     [JsonPropertyName("inc")] public Dictionary<string, int> Inc { get; set; } = new();
     [JsonPropertyName("bonos")] public Dictionary<string, int> Bonos { get; set; } = new();
+    /// <summary>Fase 7: mesa de ayuda (tickets, inventario, experiencia). Null hasta que se crea la primera vez.</summary>
+    [JsonPropertyName("soporte")] public Soporte.DatosSoporte? Soporte { get; set; }
 
     public EstadoCaso Est(int id)
     {
@@ -46,7 +48,7 @@ public sealed class Estado
         return e;
     }
 
-    public int Total() => Casos.Values.Sum(c => c.Puntos) + Bonos.Values.Sum();
+    public int Total() => Casos.Values.Sum(c => c.Puntos) + Bonos.Values.Sum() + (Soporte?.Puntos ?? 0);
     public bool Desbloqueado(int id) => id == 1 || Est(id - 1).Hecho;
 
     /// <summary>Primer caso sin resolver, o null si están todos.</summary>
@@ -82,6 +84,17 @@ public sealed class Estado
         {
             // En el HTML un incidente "a medias" (1) se reanuda al volver a la oficina; aquí igual.
             e.Version = 2;
+        }
+        if (e.Version < 3)
+        {
+            // 0.6.x → Fase 7: nada se pierde. La mesa de ayuda se crea vacía la primera vez que se usa.
+            e.Version = 3;
+        }
+        if (e.Soporte is not null)
+        {
+            var s = e.Soporte;
+            s.Tickets ??= new(); s.Inventario ??= new(); s.Pedidos ??= new(); s.Xp ??= new(); s.Reputacion ??= new(); s.Evaluaciones ??= new(); s.GuiasVistas ??= new(); s.Areas ??= new();
+            foreach (var t in s.Tickets) { t.Historial ??= new(); t.Esperas ??= new(); t.Fallas ??= new(); t.Dispositivo ??= new(); t.Dispositivo.V ??= new(); }
         }
         if (e.Actual < 1) e.Actual = 1;
         return e;

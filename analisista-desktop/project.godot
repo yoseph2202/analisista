@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Analisista"
 config/description="Simulador de analista de datos: aprende Python y pandas en la oficina de Andes Data."
-config/version="0.6.1"
+config/version="0.7.1"
 run/main_scene="res://scenes/Main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Analisista"
