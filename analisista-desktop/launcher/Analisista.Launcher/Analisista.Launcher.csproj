@@ -7,7 +7,7 @@
     <AssemblyName>Analisista</AssemblyName>
     <RootNamespace>Analisista.Launcher</RootNamespace>
     <ApplicationIcon>../../icon.ico</ApplicationIcon>
-    <Version>0.6.1</Version>
+    <Version>0.7.0</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- Solo para la prueba automática en Windows (GitHub Actions) se compila con una clave de prueba:
