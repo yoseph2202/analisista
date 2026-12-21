@@ -85,9 +85,16 @@ public partial class HelpDesk : HBoxContainer
         _lista.Clear();
         var tickets = s.Tickets.Where(t => _todos.ButtonPressed || t.Abierto)
             .OrderByDescending(t => t.Abierto).ThenByDescending(t => MesaAyuda.Orden(t.Prioridad)).ThenByDescending(t => t.Id).ToList();
+        // habilidad «Priorizar»: primero lo más urgente (prioridad y tiempo que queda) y una ★ en el que conviene atender
+        var urgente = Juego.I.Hab("priorizar") > 0 ? Analisista.Core.Habilidades.MasUrgente(s) : null;
+        if (Juego.I.Hab("priorizar") > 0)
+        {
+            var orden = Analisista.Core.Habilidades.Urgencia(s).ToList();
+            tickets = orden.Concat(tickets.Where(t => !orden.Contains(t))).Where(t => _todos.ButtonPressed || t.Abierto).ToList();
+        }
         foreach (var t in tickets)
         {
-            var i = _lista.AddItem($"{t.Id} · {MesaAyuda.Prioridad(t.Prioridad)} · {Ticket.Nombre(t.Estado)}\n{t.EquipoNombre}");
+            var i = _lista.AddItem($"{(t == urgente ? "★ " : "")}{t.Id} · {MesaAyuda.Prioridad(t.Prioridad)} · {Ticket.Nombre(t.Estado)}\n{t.EquipoNombre}");
             _lista.SetItemMetadata(i, t.Id);
             _lista.SetItemCustomFgColor(i, !t.Abierto ? Tema.Suave : t.Prioridad switch { "critica" => Color.FromHtml("#b3261e"), "alta" => Tema.Aviso, _ => Tema.Tinta });
             if (t.Id == _sel && !_verInventario) _lista.Select(i);
@@ -133,6 +140,7 @@ public partial class HelpDesk : HBoxContainer
         chips.AddChild(Chip(Ticket.Nombre(t.Estado), t.Abierto ? Color.FromHtml("#e2eefc") : Color.FromHtml("#dff3e8"), Tema.Tinta));
         chips.AddChild(Chip($"Objetivo: {t.ObjetivoMin} min · {MesaAyuda.Plazo(t, s)}", Tema.Chip, t.FueraDePlazo ? Tema.Aviso : Tema.Suave));
         chips.AddChild(Chip($"Recompensa: {t.Recompensa.Xp} XP · {t.Recompensa.Puntos} pts", Tema.Chip, Tema.Ok));
+        if (Juego.I.Hab("priorizar") > 0 && Analisista.Core.Habilidades.MasUrgente(s) == t) chips.AddChild(Chip("★ Atiende este primero", Color.FromHtml("#efe9ff"), Color.FromHtml("#5a3fd1")));
         _detalle.AddChild(chips);
 
         var g = new GridContainer { Columns = 2 };

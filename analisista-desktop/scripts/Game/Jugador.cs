@@ -76,7 +76,7 @@ public partial class Jugador : CharacterBody3D
             if (Input.IsActionPressed(Entradas.GirarDer)) Giro -= dt * 2.2f;
         }
         var corre = Input.IsActionPressed(Entradas.Correr) && !Agachado;
-        var vel = Agachado ? VelAgachado : corre ? VelCorrer : VelCaminar;
+        var vel = Agachado ? VelAgachado : (corre ? VelCorrer : VelCaminar) * (1f + (float)Juego.I.ValorHab("paso_ligero"));
         var dir = new Basis(Vector3.Up, Giro) * new Vector3(entrada.X, 0, entrada.Y);
         var meta = dir * vel;
         var v = Velocity;

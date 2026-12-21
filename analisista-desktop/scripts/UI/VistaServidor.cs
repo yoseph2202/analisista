@@ -81,6 +81,7 @@ public partial class VistaServidor : VistaEquipo
         Caja(new Rect2(rt.Position, new Vector2(rt.Size.X, 24)), new Color("#1d252d"));
         Texto(rt.Position + new Vector2(10, 17), $"soporte@{SimServidor.Host}: ~", 12, Suave, Tema.Mono);
         var lineas = new List<string>();
+        _leerLogs = Analisista.Game.Juego.I.Hab("lectura_logs") > 0;
         foreach (var l in _terminal)
             for (var i = 0; i < l.Length; i += 62) lineas.Add(l.Substring(i, System.Math.Min(62, l.Length - i)));
         var vis = lineas.TakeLast(28).ToList();
@@ -88,6 +89,7 @@ public partial class VistaServidor : VistaEquipo
         {
             var l = vis[i];
             var c = l.StartsWith("$ ") ? Claro : l.Contains("failed") || l.Contains("FAILED") || l.Contains("ERROR") || l.Contains("emerg") || l.Contains("FATAL") ? Rojo : TermTxt;
+            if (_leerLogs && !l.StartsWith("$ ")) c = Analisista.Core.Habilidades.Gravedad(l) switch { 2 => Rojo, 1 => Ambar, _ => c };
             Texto(rt.Position + new Vector2(10, 44 + i * 18.5f), l, 12, c, Tema.Mono);
         }
     }
@@ -125,12 +127,19 @@ public partial class VistaServidor : VistaEquipo
         QueueRedraw();
     }
 
+    /// <summary>Comandos ya usados (habilidad «Historial de comandos»); se conservan entre tickets.</summary>
+    static readonly List<string> Historial = new();
+    static readonly string[] Conocidos =
+    {
+        "systemctl --failed", "systemctl status ", "systemctl restart ", "journalctl -u ", "df -h", "du -sh /var/log/*", "top", "kill ",
+        "nginx -t", "certbot certificates", "certbot renew", "mount -a", "ls -l /srv", "chmod ", "timedatectl", "cat /var/log/respaldo.log", "ayuda", "clear",
+    };
+    bool _leerLogs;
+
     public override void Herramientas(VBoxContainer v)
     {
         v.AddChild(Taller.Titulo($"Terminal SSH de {SimServidor.Host}"));
-        var entrada = new LineEdit { PlaceholderText = "systemctl --failed", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        entrada.AddThemeFontOverride("font", Tema.Mono);
-        entrada.TextSubmitted += t => { if (t.Trim() != "") { _enfocar = true; Comando(t.Trim()); } };
+        var entrada = Taller.EntradaTerminal("systemctl --failed", Historial, Conocidos, t => { _enfocar = true; Comando(t); });
         v.AddChild(entrada);
         if (_enfocar) { _enfocar = false; entrada.CallDeferred(Control.MethodName.GrabFocus); }
         v.AddChild(Tema.Parrafo("Escribe un comando y pulsa Enter. La salida aparece en la terminal de la izquierda.", 13, null, Tema.Suave));

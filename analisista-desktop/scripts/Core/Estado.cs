@@ -28,7 +28,7 @@ public sealed class Jugador
 /// <summary>Todo lo que se guarda de una partida.</summary>
 public sealed class Estado
 {
-    public const int VersionActual = 3;   // 1 = juego HTML; 2 = juego nativo; 3 = con soporte técnico (Fase 7)
+    public const int VersionActual = 4;   // 1 = juego HTML; 2 = juego nativo; 3 = con soporte técnico (Fase 7); 4 = árbol de habilidades (Fase 8)
 
     [JsonPropertyName("version")] public int Version { get; set; } = VersionActual;
     [JsonPropertyName("actual")] public int Actual { get; set; } = 1;
@@ -40,6 +40,11 @@ public sealed class Estado
     [JsonPropertyName("bonos")] public Dictionary<string, int> Bonos { get; set; } = new();
     /// <summary>Fase 7: mesa de ayuda (tickets, inventario, experiencia). Null hasta que se crea la primera vez.</summary>
     [JsonPropertyName("soporte")] public Soporte.DatosSoporte? Soporte { get; set; }
+    /// <summary>Fase 8: árbol de habilidades (niveles comprados, logros, fragmentos).</summary>
+    [JsonPropertyName("habilidades")] public DatosHabilidades Hab { get; set; } = new();
+
+    /// <summary>Nivel de una habilidad del árbol (0 si no la tiene).</summary>
+    public int Nivel(string habilidad) => Hab.Niveles.GetValueOrDefault(habilidad);
 
     public EstadoCaso Est(int id)
     {
@@ -90,6 +95,13 @@ public sealed class Estado
             // 0.6.x → Fase 7: nada se pierde. La mesa de ayuda se crea vacía la primera vez que se usa.
             e.Version = 3;
         }
+        if (e.Version < 4)
+        {
+            // 0.7.x → Fase 8: el árbol empieza vacío; los puntos de habilidad se calculan con lo ya jugado.
+            e.Version = 4;
+        }
+        e.Hab ??= new();
+        e.Hab.Niveles ??= new(); e.Hab.Logros ??= new(); e.Hab.Fragmentos ??= new();
         if (e.Soporte is not null)
         {
             var s = e.Soporte;

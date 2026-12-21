@@ -17,6 +17,8 @@ public partial class Juego : Node
     public List<Caso> Casos { get; private set; } = new();
     public Estado E { get; private set; } = new();
     public Dictionary<string, string> Csv { get; } = new();
+    /// <summary>Fase 8: árbol de habilidades (data/habilidades.json).</summary>
+    public CatalogoHabilidades Arbol { get; private set; } = new();
     public PythonBridge Python { get; private set; } = null!;
     public Graficos Graficos { get; private set; } = null!;
 
@@ -32,6 +34,7 @@ public partial class Juego : Node
         Entradas.Registrar();
         Casos = RepositorioCasos.Leer(LeerTexto("res://data/cases.json"));
         foreach (var c in Casos) Csv[c.Archivo] = LeerTexto("res://data/csv/" + c.Archivo);
+        Arbol = CatalogoHabilidades.Leer(LeerTexto("res://data/habilidades.json"));
         if (EsPrueba && FileAccess.FileExists(RutaPartida)) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(RutaPartida));
         Cargar();
         Graficos = new Graficos();
@@ -98,6 +101,12 @@ public partial class Juego : Node
     {
         if (E.Bono(clave, puntos)) Guardar();
     }
+
+    /// <summary>Nivel de una habilidad del árbol (0 = no la tiene).</summary>
+    public int Hab(string id) => E.Nivel(id);
+    /// <summary>Valor del nivel actual de una habilidad (por ejemplo 0.2 = 20 %).</summary>
+    public double ValorHab(string id) => Habilidades.Valor(E, Arbol, id);
+    public int PuntosHabilidad => Habilidades.Disponibles(E, Casos);
 
     public string NombreJugador => E.Jugador?.Nombre ?? "";
     public string Cargo => Puntaje.Cargos[Puntaje.CargoDe(E.Total())].Nombre;
