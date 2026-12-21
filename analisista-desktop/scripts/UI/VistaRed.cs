@@ -15,6 +15,8 @@ public partial class VistaRed : VistaEquipo
 {
     static readonly string[] PuertosRouter = { "wan", "lan1", "lan2", "lan3", "lan4" };
     readonly List<string> _terminal = new();
+    /// <summary>Comandos ya usados (habilidad «Historial de comandos»); se conservan entre tickets.</summary>
+    static readonly List<string> Historial = new();
     string? _probador;
 
     Rect2 Modem => new(40, 80, 230, 130);
@@ -217,9 +219,7 @@ public partial class VistaRed : VistaEquipo
         texto.AddThemeFontSizeOverride("font_size", 13);
         texto.AddThemeColorOverride("font_color", Tema.CodigoTinta);
         v.AddChild(Taller.CajaConsola(texto));
-        var entrada = new LineEdit { PlaceholderText = "ping 8.8.8.8", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        entrada.AddThemeFontOverride("font", Tema.Mono);
-        entrada.TextSubmitted += t => { if (t.Trim() != "") Comando(t.Trim()); };
+        var entrada = Taller.EntradaTerminal("ping 8.8.8.8", Historial, new[] { "ipconfig", "ipconfig /all", "ipconfig /renew", "ipconfig /release", "ping ", "tracert ", "nslookup " }, Comando);
         v.AddChild(entrada);
         var gw = e["router.lan.ip"];
         v.AddChild(Taller.Fila(

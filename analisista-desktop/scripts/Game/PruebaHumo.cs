@@ -81,6 +81,7 @@ public partial class PruebaHumo : Node
         await Captura("01_entrada");
         if (OS.GetCmdlineUserArgs().Contains("--solo-edificio")) { await ProbarEdificio(m); await ProbarPiso4(m); await ProbarSoporte(m); await ProbarDepartamentos(m); await ProbarAlas(m); await ProbarServidor(m); await ProbarSO(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-soporte")) { await ProbarSoporte(m); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--solo-habilidades")) { await ProbarHabilidades(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-piso4")) { await ProbarPiso4(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-servidor")) { await ProbarServidor(m); return; }
         if (OS.GetCmdlineUserArgs().Contains("--solo-so")) { await ProbarServidor(m); await ProbarSO(m); return; }
@@ -231,6 +232,7 @@ public partial class PruebaHumo : Node
         await ProbarAlas(m);
         await ProbarServidor(m);
         await ProbarSO(m);
+        await ProbarHabilidades(m);
 
         // 8. guardado: el archivo existe y se puede leer
         var json = Juego.LeerTexto("user://prueba-partida.json");
@@ -817,6 +819,71 @@ public partial class PruebaHumo : Node
     }
 
     /// <summary>Fase 7: asistencia remota al sistema operativo de las PC (Patricia abre el área tras el primer ticket cerrado).</summary>
+    async Task ProbarHabilidades(Main m)
+    {
+        GD.Print("Fase 8: árbol de habilidades");
+        if (!m.Mesa.Activa) m.Mesa.Empezar();
+        var e = Juego.I.E;
+        var s = MesaAyuda.Datos;
+        var antes = e.Hab.Avisados;
+        // niveles de soporte suficientes para las habilidades que piden especialidad
+        foreach (var k in new[] { "hardware", "servidores", "seguridad" }) s.Xp[k] = System.Math.Max(s.Xp.GetValueOrDefault(k), DatosSoporte.Niveles[2].xp);
+        e.Est(1).Hecho = true;
+        Juego.I.Guardar();
+        await Cuadros(2);
+        var ganados = Core.Habilidades.Ganados(e, Juego.I.Casos);
+        Comprobar(ganados >= 7 && e.Hab.Avisados == ganados && ganados > antes, $"Al subir de nivel se avisan los puntos de habilidad ({antes} → {ganados})");
+
+        m.Pc.Mostrar(1);
+        await Cuadros(3);
+        m.Pc.AbrirApp("carrera");
+        await Cuadros(3);
+        var c = m.Pc.Carrera;
+        Comprobar(c.FindChild("hab_ojo_datos", true, false) is not null && c.FindChild("hab_paso_ligero", true, false) is not null, "«Mi carrera» muestra el árbol con sus cuatro ramas");
+        Comprobar(!c.Mejorar("autocompletar"), "No se puede aprender una habilidad sin la anterior");
+        foreach (var id in new[] { "ojo_datos", "autocompletar", "fragmentos", "primer_vistazo", "priorizar", "paso_ligero" })
+            Comprobar(c.Mejorar(id), $"Se aprende «{Juego.I.Arbol.Def(id)!.Nombre}»");
+        m.Pc.AbrirApp("datos");
+        await Cuadros(3);
+        Comprobar(m.Pc.VePerfilDeColumnas, "Con «Ojo para los datos» el visor muestra el resumen de cada columna");
+        Comprobar(m.Pc.EditorSugiere && m.Pc.VeFragmentos, "Con «Autocompletar» y «Mis fragmentos» el editor sugiere y guarda código");
+        Comprobar(m.Pc.GuardarFragmento("df = pd.read_csv('ventas.csv')\nprint(df.head())") == "df = pd.read_csv('ventas.csv')", "Se guarda un fragmento con el nombre de su primera línea");
+        await Captura("fase8_mi_carrera_datos");
+        m.Pc.AbrirApp("carrera");
+        await Cuadros(3);
+        await Captura("fase8_mi_carrera");
+        m.Pc.EmitSignal(UI.Escritorio.SignalName.VolverOficina);
+        for (var i = 0; i < 200 && m.Ahora != Main.Modo.Oficina && m.Ahora != Main.Modo.Conversando; i++) await Cuadros(1);
+        while (m.Dialogo.Abierto) { m.Dialogo.Avanzar(); m.Dialogo.Avanzar(); await Cuadros(2); }
+        foreach (var x in s.Abiertos.ToList()) { x.Cerrado = true; x.Estado = EstadoTicket.Resuelto; }
+
+        // «Primer vistazo» en el taller
+        var t = Jornada.NuevoTicket(s, MesaAyuda.Motor, new OpcionesTicket { Fallas = new() { "pc_ram_mitad" }, Lugar = "banco_pc" });
+        Comprobar(t is not null, "Se genera un ticket para probar «Primer vistazo»");
+        if (t is not null)
+        {
+            m.AbrirTaller(t);
+            await Cuadros(3);
+            Comprobar(m.Taller.MensajeActual.Contains("Primer vistazo"), "Con «Primer vistazo» el taller dice por dónde empezar");
+            m.Taller.Cerrar();
+            await Cuadros(3);
+        }
+
+        // «Paso ligero»: caminar más rápido
+        m.Yo.Teletransportar(new Vector3(0, 0, 4.5f), new Vector2(-4, 4.5f));
+        Input.ActionPress(Entradas.Adelante);
+        await Fisica(60);
+        var vel = m.Yo.Velocity.Length();
+        Input.ActionRelease(Entradas.Adelante);
+        Comprobar(vel > m.Yo.VelCaminar * 1.05f, $"Con «Paso ligero» se camina más rápido ({vel:0.00} m/s; normal {m.Yo.VelCaminar:0.00})");
+
+        // reiniciar es gratis y devuelve todo
+        var gastados = Core.Habilidades.Gastados(e);
+        Comprobar(Core.Habilidades.Reiniciar(e) == gastados && Core.Habilidades.Disponibles(e, Juego.I.Casos) == ganados, "Reiniciar el árbol devuelve todos los puntos");
+        Juego.I.Guardar();
+        await Fisica(10);
+    }
+
     async Task ProbarSO(Main m)
     {
         GD.Print("Fase 7: sistema operativo (asistencia remota)");

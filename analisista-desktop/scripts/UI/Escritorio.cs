@@ -32,6 +32,7 @@ public partial class Escritorio : CanvasLayer
     readonly Label[] _pasos = new Label[3];
     // editor
     CodeEdit _codigo = null!;
+    MenuButton _btnFragmentos = null!;
     Button _btnEjecutar = null!, _btnRevisar = null!, _btnDetener = null!;
     OptionButton _repaso = null!;
     HBoxContainer _repasoBox = null!;
@@ -87,6 +88,7 @@ public partial class Escritorio : CanvasLayer
         CrearDatos();
         CrearGlosario();
         CrearHelpDesk();
+        CrearCarrera();
         BarraTareas();
         Dialogos();
         _area.Resized += Acomodar;
@@ -100,7 +102,7 @@ public partial class Escritorio : CanvasLayer
     {
         var v = new VBoxContainer { Position = new Vector2(14, 14) };
         v.AddThemeConstantOverride("separation", 8);
-        foreach (var (k, t, c) in new[] { ("correo", "Correo", "#ff2e7e"), ("datos", "Datos del caso", "#0f7b4f"), ("glosario", "Glosario", "#ffb44d"), ("helpdesk", "Help Desk", "#c4622d"), ("oficina", "Volver a la oficina", "#7a5cff") })
+        foreach (var (k, t, c) in new[] { ("correo", "Correo", "#ff2e7e"), ("datos", "Datos del caso", "#0f7b4f"), ("glosario", "Glosario", "#ffb44d"), ("helpdesk", "Help Desk", "#c4622d"), ("carrera", "Mi carrera", "#7a5cff"), ("oficina", "Volver a la oficina", "#3d5a80") })
         {
             var b = new Button { Text = t, CustomMinimumSize = new Vector2(96, 0), IconAlignment = HorizontalAlignment.Center, VerticalIconAlignment = VerticalAlignment.Top, AutowrapMode = TextServer.AutowrapMode.WordSmart };
             b.Icon = Icono(c);
@@ -173,6 +175,10 @@ public partial class Escritorio : CanvasLayer
 
     /// <summary>Para pruebas de interfaz.</summary>
     public void AbrirApp(string app) => Abrir(app);
+    /// <summary>Para pruebas: si el visor de datos muestra el resumen de columnas y si el editor sugiere.</summary>
+    public bool VePerfilDeColumnas => _datosCont.FindChild("PerfilColumnas", false, false) is not null;
+    public bool EditorSugiere => _codigo.CodeCompletionEnabled;
+    public bool VeFragmentos => _btnFragmentos.Visible;
 
     static string MasAncho(Control c, int prof)
     {
@@ -205,6 +211,7 @@ public partial class Escritorio : CanvasLayer
         if (app == "datos") CargarDatos();
         if (app == "correo") _tareas["correo"].Text = "Correo";
         if (app == "helpdesk") HD.Pintar();
+        if (app == "carrera") Carrera.Pintar();
         PintarTareas();
     }
 
@@ -499,6 +506,11 @@ public partial class Escritorio : CanvasLayer
         _btnDetener.Visible = false;
         var btnDatos = Herramienta("Ver los datos", "");
         var btnReset = Herramienta("Reiniciar código", "Vuelve al código del inicio de la misión");
+        _btnFragmentos = new MenuButton { Text = "Mis fragmentos", TooltipText = "Guarda código para reusarlo en otras misiones (habilidad «Mis fragmentos»)", Visible = false, Flat = false };
+        _btnFragmentos.AddThemeFontSizeOverride("font_size", 15);
+        _btnFragmentos.AboutToPopup += PintarFragmentos;
+        _btnFragmentos.GetPopup().AddThemeFontSizeOverride("font_size", 15);
+        _btnFragmentos.GetPopup().IdPressed += UsarFragmento;
         _btnEjecutar.Pressed += () => _ = Ejecutar(false);
         _btnRevisar.Pressed += () => _ = Ejecutar(true);
         _btnDetener.Pressed += () => Juego.I.Python.Cancelar();
@@ -509,7 +521,7 @@ public partial class Escritorio : CanvasLayer
         _repaso = new OptionButton();
         _repaso.ItemSelected += i => AbrirCaso(_repaso.GetItemId((int)i));
         _repasoBox.AddChild(_repaso);
-        foreach (var b in new Control[] { _btnEjecutar, _btnRevisar, _btnDetener, btnDatos, btnReset, _repasoBox }) barra.AddChild(b);
+        foreach (var b in new Control[] { _btnEjecutar, _btnRevisar, _btnDetener, btnDatos, btnReset, _btnFragmentos, _repasoBox }) barra.AddChild(b);
         v.AddChild(Margen(barra, 8, 6));
 
         var division = new VSplitContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
@@ -530,7 +542,9 @@ public partial class Escritorio : CanvasLayer
         _codigo.AddThemeColorOverride("selection_color", new Color(Tema.Azul, 0.6f));
         _codigo.AddThemeStyleboxOverride("normal", Tema.Caja(Tema.CodigoFondo, 0, null, 0, 10));
         _codigo.AddThemeStyleboxOverride("focus", Tema.Caja(new Color(0, 0, 0, 0), 0, Tema.Acento, 2, 10));
-        _codigo.TextChanged += () => { S.Codigo = _codigo.Text; _guardarEn = 0.8; PintarPasos(); };
+        _codigo.TextChanged += () => { S.Codigo = _codigo.Text; _guardarEn = 0.8; PintarPasos(); PedirSugerencias(); };
+        _codigo.CodeCompletionPrefixes = new Godot.Collections.Array<string> { ".", "'", "\"" };
+        _codigo.CodeCompletionRequested += Sugerencias;
         _codigo.CaretChanged += () => _estadoLinea.Text = $"Línea {_codigo.GetCaretLine() + 1}";
         _codigo.GuiInput += e =>
         {
@@ -880,7 +894,122 @@ public partial class Escritorio : CanvasLayer
             cuerpo.Select(f => cab.Select((_, k) => k < f.Count && f[k] != "" ? f[k] : "vacío").ToList()).ToList(), 400);
         t.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         _datosCont.AddChild(t);
+        if (Juego.I.Hab("ojo_datos") > 0)
+        {
+            _datosCont.AddChild(Tema.Etiqueta("Resumen de columnas · Ojo para los datos", 15, Tema.Bold, Tema.Ok));
+            var perfil = PerfilColumnas(filas);
+            var tp = TablaArbol(new List<string> { "columna", "tipo", "vacíos", "distintos", "ejemplo" }, perfil.Select((_, i) => (i + 1).ToString()).ToList(), perfil, Math.Min(260, 34 + perfil.Count * 26));
+            tp.Name = "PerfilColumnas";
+            _datosCont.AddChild(tp);
+        }
         _datosCargados = C.Id;
+    }
+
+    /// <summary>Habilidad «Ojo para los datos»: tipo, vacíos y valores distintos de cada columna.</summary>
+    public static List<List<string>> PerfilColumnas(List<List<string>> filas)
+    {
+        var cab = filas[0];
+        var cuerpo = filas.Skip(1).Where(f => f.Count > 1 || (f.Count == 1 && f[0] != "")).ToList();
+        var r = new List<List<string>>();
+        for (var k = 0; k < cab.Count; k++)
+        {
+            var vals = cuerpo.Select(f => k < f.Count ? f[k].Trim() : "").ToList();
+            var llenos = vals.Where(x => x != "").ToList();
+            var numeros = llenos.Count(x => double.TryParse(x, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _));
+            var tipo = llenos.Count == 0 ? "vacía" : numeros == llenos.Count ? "número" : numeros == 0 ? "texto" : $"mezcla ({llenos.Count - numeros} no son número)";
+            var vacios = vals.Count - llenos.Count;
+            r.Add(new List<string> { cab[k], tipo, vacios == 0 ? "0" : $"{vacios} ⚠", llenos.Distinct().Count().ToString(), llenos.FirstOrDefault() ?? "" });
+        }
+        return r;
+    }
+
+    // ---------- habilidades del editor (autocompletar y fragmentos) ----------
+
+    static readonly string[] FuncionesPandas =
+    {
+        "read_csv", "head", "tail", "info", "describe", "shape", "columns", "groupby", "sum", "mean", "median", "count", "max", "min",
+        "sort_values", "value_counts", "unique", "nunique", "dropna", "fillna", "isna", "astype", "round", "reset_index", "rename",
+        "merge", "apply", "loc", "iloc", "idxmax", "idxmin", "drop_duplicates", "to_datetime", "to_numeric", "str", "replace", "query",
+    };
+
+    void PedirSugerencias()
+    {
+        if (!_codigo.CodeCompletionEnabled) return;
+        var linea = _codigo.GetLine(_codigo.GetCaretLine());
+        var col = _codigo.GetCaretColumn();
+        var i = col;
+        while (i > 0 && (char.IsLetterOrDigit(linea[i - 1]) || linea[i - 1] == '_')) i--;
+        if (col - i >= 2) _codigo.RequestCodeCompletion();
+    }
+
+    void Sugerencias()
+    {
+        var linea = _codigo.GetLine(_codigo.GetCaretLine());
+        var i = _codigo.GetCaretColumn();
+        while (i > 0 && (char.IsLetterOrDigit(linea[i - 1]) || linea[i - 1] == '_')) i--;
+        var antes = i > 0 ? linea[i - 1] : ' ';
+        if (antes != '.')
+            foreach (var c in ColumnasDelCaso())
+                _codigo.AddCodeCompletionOption(CodeEdit.CodeCompletionKind.Member, c, c, new Color("#f6d38a"));
+        if (antes is not ('\'' or '"'))
+            foreach (var f in FuncionesPandas)
+                _codigo.AddCodeCompletionOption(CodeEdit.CodeCompletionKind.Function, f, f, new Color("#7fd8ff"));
+        _codigo.UpdateCodeCompletionOptions(false);
+    }
+
+    List<string> _columnas = new();
+    int _columnasDe = -1;
+    List<string> ColumnasDelCaso()
+    {
+        if (_columnasDe == C.Id) return _columnas;
+        var txt = Juego.I.Csv[C.Archivo];
+        var fin = txt.IndexOf('\n');
+        _columnas = LeerCsv(fin < 0 ? txt : txt[..fin]).FirstOrDefault() ?? new();
+        _columnasDe = C.Id;
+        return _columnas;
+    }
+
+    int MaxFragmentos => (int)Juego.I.ValorHab("fragmentos");
+
+    void PintarFragmentos()
+    {
+        var m = _btnFragmentos.GetPopup();
+        m.Clear();
+        var frag = Juego.I.E.Hab.Fragmentos;
+        var sel = _codigo.HasSelection();
+        m.AddItem(sel ? "Guardar la selección como fragmento" : "Guardar: primero selecciona código", 0);
+        m.SetItemDisabled(0, !sel || frag.Count >= MaxFragmentos);
+        if (frag.Count >= MaxFragmentos) m.SetItemText(0, $"Ya tienes {frag.Count} de {MaxFragmentos} fragmentos: borra uno para guardar otro");
+        if (frag.Count == 0) { m.AddSeparator(); m.AddItem("Todavía no guardaste fragmentos", 1); m.SetItemDisabled(m.ItemCount - 1, true); return; }
+        m.AddSeparator("Pegar en el cursor");
+        var nombres = frag.Keys.ToList();
+        for (var k = 0; k < nombres.Count; k++) m.AddItem(nombres[k], 100 + k);
+        m.AddSeparator("Borrar");
+        for (var k = 0; k < nombres.Count; k++) m.AddItem("Borrar «" + nombres[k] + "»", 200 + k);
+    }
+
+    void UsarFragmento(long id)
+    {
+        var frag = Juego.I.E.Hab.Fragmentos;
+        var nombres = frag.Keys.ToList();
+        if (id == 0) { GuardarFragmento(_codigo.GetSelectedText()); return; }
+        if (id >= 200 && id - 200 < nombres.Count) { frag.Remove(nombres[(int)id - 200]); Juego.I.Guardar(); return; }
+        if (id >= 100 && id - 100 < nombres.Count) { _codigo.InsertTextAtCaret(frag[nombres[(int)id - 100]]); _codigo.GrabFocus(); }
+    }
+
+    /// <summary>Guarda un fragmento con el nombre de su primera línea. Devuelve el nombre (null si no se pudo).</summary>
+    public string? GuardarFragmento(string codigo)
+    {
+        var frag = Juego.I.E.Hab.Fragmentos;
+        if (codigo.Trim() == "" || frag.Count >= MaxFragmentos) return null;
+        var primera = codigo.Split('\n').Select(x => x.Trim()).First(x => x != "");
+        var nombre = primera.Length > 40 ? primera[..40] + "…" : primera;
+        var baseNombre = nombre;
+        for (var k = 2; frag.ContainsKey(nombre); k++) nombre = $"{baseNombre} ({k})";
+        frag[nombre] = codigo;
+        Juego.I.Guardar();
+        Burbuja($"Guardé tu fragmento «{Bb.Esc(nombre)}». Lo tienes en [b]Mis fragmentos[/b] en cualquier misión.", "ok");
+        return nombre;
     }
 
     /// <summary>Lector de CSV con comillas (leerCSV del HTML).</summary>
@@ -920,6 +1049,30 @@ public partial class Escritorio : CanvasLayer
         w.Cuerpo.AddChild(HD);
     }
 
+    /// <summary>Fase 8: la app Mi carrera (árbol de habilidades).</summary>
+    public MiCarrera Carrera { get; private set; } = null!;
+
+    void CrearCarrera()
+    {
+        var w = NuevaVentana("carrera", "Mi carrera · Habilidades", "#7a5cff", true);
+        w.Visible = false;
+        w.Size = new Vector2(1120, 640);
+        w.Position = new Vector2(20, 10);
+        Carrera = new MiCarrera();
+        Carrera.Cambio += AplicarHabilidades;
+        w.Cuerpo.AddChild(Carrera);
+    }
+
+    /// <summary>Vuelve a aplicar en el escritorio lo que cambian las habilidades (editor y visor de datos).</summary>
+    public void AplicarHabilidades()
+    {
+        _btnFragmentos.Visible = Juego.I.Hab("fragmentos") > 0;
+        _codigo.CodeCompletionEnabled = Juego.I.Hab("autocompletar") > 0;
+        _datosCargados = -1;
+        if (_v["datos"].Visible) CargarDatos();
+        if (_v["carrera"].Visible) Carrera.Pintar();
+    }
+
     /// <summary>Aviso emergente (abajo a la derecha) desde fuera del escritorio, por ejemplo un ticket nuevo.</summary>
     public void Avisar(string titulo, string texto)
     {
@@ -956,20 +1109,20 @@ public partial class Escritorio : CanvasLayer
         inicio.AddThemeColorOverride("font_color", Colors.White);
         _menuInicio = new PopupMenu();
         _menuInicio.AddThemeFontSizeOverride("font_size", 16);
-        foreach (var (i, t) in new[] { (0, "Correo"), (1, "Dato, el asistente"), (2, "Editor de Python"), (3, "Visor de datos"), (4, "Glosario"), (7, "Help Desk · Mesa de ayuda"), (5, "Mi personaje"), (6, "Volver a la oficina") }) _menuInicio.AddItem(t, i);
+        foreach (var (i, t) in new[] { (0, "Correo"), (1, "Dato, el asistente"), (2, "Editor de Python"), (3, "Visor de datos"), (4, "Glosario"), (7, "Help Desk · Mesa de ayuda"), (8, "Mi carrera · Habilidades"), (5, "Mi personaje"), (6, "Volver a la oficina") }) _menuInicio.AddItem(t, i);
         _menuInicio.IdPressed += id =>
         {
             switch (id)
             {
                 case 0: Abrir("correo"); break; case 1: Abrir("chat"); break; case 2: Abrir("editor"); break;
-                case 3: Abrir("datos"); break; case 4: Abrir("glosario"); break; case 7: Abrir("helpdesk"); break;
+                case 3: Abrir("datos"); break; case 4: Abrir("glosario"); break; case 7: Abrir("helpdesk"); break; case 8: Abrir("carrera"); break;
                 case 5: EmitSignal(SignalName.MiPersonaje); break; case 6: EmitSignal(SignalName.VolverOficina); break;
             }
         };
         inicio.AddChild(_menuInicio);
-        inicio.Pressed += () => _menuInicio.Popup(new Rect2I((int)inicio.GlobalPosition.X, (int)inicio.GlobalPosition.Y - 290, 280, 280));
+        inicio.Pressed += () => _menuInicio.Popup(new Rect2I((int)inicio.GlobalPosition.X, (int)inicio.GlobalPosition.Y - 320, 280, 310));
         h.AddChild(inicio);
-        foreach (var (k, t) in new[] { ("chat", "Dato"), ("editor", "Editor"), ("correo", "Correo"), ("datos", "Datos"), ("glosario", "Glosario"), ("helpdesk", "Help Desk") })
+        foreach (var (k, t) in new[] { ("chat", "Dato"), ("editor", "Editor"), ("correo", "Correo"), ("datos", "Datos"), ("glosario", "Glosario"), ("helpdesk", "Help Desk"), ("carrera", "Mi carrera") })
         {
             var b = new Button { Text = t };
             foreach (var n in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" }) b.AddThemeColorOverride(n, Colors.White);
@@ -1111,7 +1264,7 @@ public partial class Escritorio : CanvasLayer
         _toastSub = Tema.Parrafo("", 14, null, Tema.Suave);
         tv.AddChild(_toastTit); tv.AddChild(_toastSub);
         _toast.AddChild(tv);
-        _toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { _toast.Visible = false; if (_toastTit.Text.Contains("correo")) Abrir("correo"); else if (_toastTit.Text.Contains("HD-") || _toastTit.Text.Contains("ticket") || _toastTit.Text.Contains("repuesto")) Abrir("helpdesk"); } };
+        _toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { _toast.Visible = false; if (_toastTit.Text.Contains("correo")) Abrir("correo"); else if (_toastTit.Text.Contains("HD-") || _toastTit.Text.Contains("ticket") || _toastTit.Text.Contains("repuesto")) Abrir("helpdesk"); else if (_toastTit.Text.Contains("habilidad")) Abrir("carrera"); } };
         _raiz.AddChild(_toast);
     }
 
@@ -1134,6 +1287,7 @@ public partial class Escritorio : CanvasLayer
         _exito.Visible = false;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         AbrirCaso(casoId);
+        AplicarHabilidades();
         Acomodar();
         PintarPython();
         PintarTray();

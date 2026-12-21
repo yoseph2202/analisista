@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "nota": "Árbol de habilidades (Fase 8). Cada habilidad tiene de 1 a 3 niveles; el nivel N cuesta N puntos de habilidad. 'requiere' son habilidades previas (nivel 1) y 'especialidad' + 'nivel_especialidad' un nivel mínimo de soporte. 'valor' es el número que usa el juego (por ejemplo 0.2 = 20 % más).",
+  "ramas": [
+    { "id": "datos", "nombre": "Análisis de datos", "color": "#0f7b4f", "descripcion": "Python y pandas: trabajar más cómodo con las tablas de las misiones." },
+    { "id": "soporte", "nombre": "Soporte y hardware", "color": "#c4622d", "descripcion": "Impresoras, computadoras y almacén de repuestos." },
+    { "id": "infra", "nombre": "Infraestructura", "color": "#1b7a9a", "descripcion": "Redes, servidores, ciberseguridad: terminales y registros." },
+    { "id": "profesional", "nombre": "Profesional", "color": "#7a5cff", "descripcion": "Organización del trabajo y del día a día en la oficina." }
+  ],
+  "habilidades": [
+    {
+      "id": "ojo_datos", "rama": "datos", "nombre": "Ojo para los datos",
+      "resumen": "El visor de datos muestra un resumen de cada columna.",
+      "niveles": [{ "descripcion": "En «Datos del caso» ves, por cada columna, su tipo (número o texto), cuántos vacíos tiene y cuántos valores distintos. Así encuentras los datos sucios antes de escribir código.", "valor": 1 }]
+    },
+    {
+      "id": "autocompletar", "rama": "datos", "nombre": "Autocompletar", "requiere": ["ojo_datos"],
+      "resumen": "El editor sugiere columnas y funciones de pandas.",
+      "niveles": [{ "descripcion": "Mientras escribes en el editor aparecen sugerencias: los nombres exactos de las columnas del caso y las funciones de pandas más usadas. Elige con las flechas y Enter.", "valor": 1 }]
+    },
+    {
+      "id": "fragmentos", "rama": "datos", "nombre": "Mis fragmentos", "requiere": ["ojo_datos"],
+      "resumen": "Guarda trozos de tu código y reúsalos en otras misiones.",
+      "niveles": [
+        { "descripcion": "En el editor aparece «Mis fragmentos»: selecciona código y guárdalo con un nombre para pegarlo después en cualquier misión. Hasta 3 fragmentos.", "valor": 3 },
+        { "descripcion": "Hasta 10 fragmentos guardados.", "valor": 10 }
+      ]
+    },
+    {
+      "id": "primer_vistazo", "rama": "soporte", "nombre": "Primer vistazo",
+      "resumen": "Al llegar a un equipo, sabes por dónde empezar a revisar.",
+      "niveles": [{ "descripcion": "Al abrir el taller de un ticket, un aviso te dice qué parte del equipo conviene revisar primero (no la causa exacta: eso lo descubres tú).", "valor": 1 }],
+      "textos": {
+        "red.enlace": "los cables y las luces de enlace (switch y patch panel)",
+        "red.ip_pc": "la configuración de red de la PC (IP, máscara y puerta de enlace)",
+        "red.wan": "la conexión con el proveedor de internet (puerto WAN)",
+        "red.router": "el router: si está encendido y cómo está configurado",
+        "red.dhcp": "el reparto automático de direcciones (DHCP) del router",
+        "red.dns": "los servidores DNS (la traducción de nombres)",
+        "impresora.conexion": "cómo está conectada la impresora (cable, red y cola)",
+        "impresora.toner": "el cartucho de tóner",
+        "impresora.software": "la cola de impresión y el controlador de la PC",
+        "impresora.software2": "la cola de impresión y el controlador de la PC",
+        "impresora.papel": "las bandejas de papel",
+        "impresora.energia": "la alimentación eléctrica de la impresora",
+        "impresora.mecanica": "el recorrido del papel por dentro de la impresora",
+        "pc.energia": "la alimentación: enchufe, botón y fuente de poder",
+        "pc.ram": "las memorias RAM",
+        "pc.temperatura": "la temperatura del procesador (ventilador y pasta térmica)",
+        "pc.disco": "el disco",
+        "pc.bios": "la BIOS (configuración de arranque)",
+        "pc.bios2": "la BIOS y su pila",
+        "pc.video": "la imagen: cable de video y tarjeta",
+        "seguridad.acceso": "el registro de inicios de sesión de la cuenta",
+        "seguridad.malware": "el antivirus de la PC",
+        "seguridad.correo": "el correo sospechoso y sus cabeceras",
+        "seguridad.cuenta": "el estado de la cuenta de la persona",
+        "seguridad.firewall": "las reglas del firewall",
+        "seguridad.exposicion": "los servicios que el firewall deja abiertos a internet",
+        "codigo.archivo": "la ruta y el nombre del archivo que lee el programa",
+        "codigo.sql": "las consultas a la base de datos",
+        "codigo.import": "las importaciones del inicio del archivo",
+        "codigo.lectura": "cómo se lee el CSV (separador y decimales)",
+        "codigo.tipos": "los tipos de datos (fechas y números)",
+        "codigo.merge": "el cruce entre tablas",
+        "codigo.calculo": "los cálculos del reporte",
+        "codigo.seguridad": "cómo se arma la consulta SQL con lo que escribe el usuario",
+        "servidor.samba": "el servicio de carpetas compartidas (smbd)",
+        "servidor.disco": "el espacio en disco",
+        "servidor.nginx": "la configuración del servidor web (nginx)",
+        "servidor.cert": "el certificado HTTPS",
+        "servidor.respaldo": "el respaldo nocturno y el NAS",
+        "servidor.cpu": "los procesos y el uso de CPU",
+        "servidor.permisos": "los permisos de las carpetas",
+        "servidor.hora": "la hora del servidor",
+        "servidor.pg": "la base de datos PostgreSQL",
+        "so.update": "las actualizaciones del sistema",
+        "so.disco": "el almacenamiento del disco C:",
+        "so.inicio": "los programas que arrancan con el sistema",
+        "so.perfil": "la cuenta y el perfil de la persona",
+        "so.video": "el controlador de la pantalla",
+        "so.app": "el programa que dejó de responder",
+        "so.teclado": "el idioma del teclado",
+        "so.software": "la instalación de programas"
+      }
+    },
+    {
+      "id": "reposicion", "rama": "soporte", "nombre": "Almacén al día", "requiere": ["primer_vistazo"], "especialidad": "hardware", "nivel_especialidad": 1,
+      "resumen": "Los repuestos que se acaban se piden solos.",
+      "niveles": [
+        { "descripcion": "Cuando un repuesto del almacén llega a 0, se pide solo al proveedor (uno a la vez).", "valor": 0 },
+        { "descripcion": "Se pide solo cuando queda 1, así casi nunca te quedas sin.", "valor": 1 }
+      ]
+    },
+    {
+      "id": "proveedor", "rama": "soporte", "nombre": "Proveedor preferente", "requiere": ["primer_vistazo"],
+      "resumen": "Los pedidos de repuestos llegan antes.",
+      "niveles": [
+        { "descripcion": "Los repuestos que pidas llegan un 25 % antes.", "valor": 0.25 },
+        { "descripcion": "Los repuestos que pidas llegan un 50 % antes.", "valor": 0.5 }
+      ]
+    },
+    {
+      "id": "historial", "rama": "infra", "nombre": "Historial de comandos",
+      "resumen": "Flechas y Tab en las terminales.",
+      "niveles": [{ "descripcion": "En las terminales (red y servidor) las flechas arriba y abajo repiten tus comandos anteriores, y Tab completa el comando que empezaste a escribir.", "valor": 1 }]
+    },
+    {
+      "id": "lectura_logs", "rama": "infra", "nombre": "Lectura de registros", "requiere": ["historial"], "especialidad": "servidores", "nivel_especialidad": 1,
+      "resumen": "Las líneas importantes de los registros se marcan en color.",
+      "niveles": [{ "descripcion": "En la terminal del servidor, el visor de eventos y el registro de inicios de sesión, los errores se marcan en rojo y las advertencias en ámbar.", "valor": 1 }]
+    },
+    {
+      "id": "amenazas", "rama": "infra", "nombre": "Ojo de analista de amenazas", "requiere": ["historial"], "especialidad": "seguridad", "nivel_especialidad": 1,
+      "resumen": "En el SOC se marcan los correos y datos sospechosos.",
+      "niveles": [{ "descripcion": "En la consola del SOC, los correos sospechosos llevan una marca de alerta y en las cabeceras se resalta lo que no calza (dominio falso, SPF que falla).", "valor": 1 }]
+    },
+    {
+      "id": "priorizar", "rama": "profesional", "nombre": "Priorizar",
+      "resumen": "El Help Desk te sugiere qué ticket atender primero.",
+      "niveles": [{ "descripcion": "La lista del Help Desk se ordena por urgencia (prioridad y tiempo que queda) y marca con ★ el ticket que conviene atender primero.", "valor": 1 }]
+    },
+    {
+      "id": "tiempo", "rama": "profesional", "nombre": "Gestión del tiempo", "requiere": ["priorizar"],
+      "resumen": "Más margen en los plazos de los tickets nuevos.",
+      "niveles": [
+        { "descripcion": "Los tickets nuevos tienen un 15 % más de tiempo objetivo (se nota fuera del modo aprendizaje).", "valor": 0.15 },
+        { "descripcion": "Un 30 % más de tiempo objetivo.", "valor": 0.3 },
+        { "descripcion": "Un 45 % más de tiempo objetivo.", "valor": 0.45 }
+      ]
+    },
+    {
+      "id": "paso_ligero", "rama": "profesional", "nombre": "Paso ligero",
+      "resumen": "Caminas más rápido por la oficina.",
+      "niveles": [
+        { "descripcion": "Caminas y corres un 10 % más rápido.", "valor": 0.1 },
+        { "descripcion": "Un 20 % más rápido.", "valor": 0.2 },
+        { "descripcion": "Un 30 % más rápido.", "valor": 0.3 }
+      ]
+    }
+  ]
+}

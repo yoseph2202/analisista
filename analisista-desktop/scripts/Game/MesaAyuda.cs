@@ -19,7 +19,7 @@ public partial class MesaAyuda : Node
     static Catalogo? _cat;
     static MotorIncidentes? _motor;
     public static Catalogo Cat => _cat ??= Catalogo.Leer(Juego.LeerTexto("res://data/soporte/catalogo.json"));
-    public static MotorIncidentes Motor => _motor ??= new MotorIncidentes(Cat);
+    public static MotorIncidentes Motor => _motor ??= new MotorIncidentes(Cat) { Mods = () => Habilidades.Mods(Juego.I.E, Juego.I.Arbol) };
 
     /// <summary>Minutos de jornada por segundo real: una jornada (8:00-18:00) dura unos 50 minutos de juego.</summary>
     public float Escala = 0.2f;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Analisista.Core;
 using Analisista.Core.Soporte;
 using Analisista.Game;
 using Godot;
@@ -157,7 +158,8 @@ public partial class Taller : CanvasLayer
         _tabs.CurrentTab = 0;
         if (t.Estado is EstadoTicket.Nuevo or EstadoTicket.Reabierto) { t.Cambiar(EstadoTicket.Asignado, S.Dia, S.Minuto, t.Estado == EstadoTicket.Nuevo ? "lo tomaste tú" : "lo retomaste"); Guardar(); }
         if (t.Estado == EstadoTicket.Asignado) { t.Cambiar(EstadoTicket.EnDiagnostico, S.Dia, S.Minuto, "llegaste al equipo"); Guardar(); }
-        Mensaje(Bienvenida(t), false);
+        var vistazo = Juego.I.Hab("primer_vistazo") > 0 ? Habilidades.PrimerVistazo(Juego.I.Arbol, MesaAyuda.Cat, t) : null;
+        Mensaje(Bienvenida(t) + (vistazo is null ? "" : $"\n🔎 Primer vistazo: empieza revisando {vistazo}."), false);
         Pintar();
         MostrarGuia(!S.GuiasVistas.Contains(t.Equipo));
     }
@@ -174,6 +176,8 @@ public partial class Taller : CanvasLayer
     };
 
     public bool GuiaVisible => _guia.Visible;
+    /// <summary>Para pruebas: el mensaje que se ve arriba del taller.</summary>
+    public string MensajeActual => _msgCaja.Visible ? _msg.Text : "";
 
     /// <summary>Guía paso a paso del taller: sale sola la primera vez y luego con «¿Cómo se usa?».</summary>
     public void MostrarGuia(bool ver)
@@ -526,6 +530,61 @@ public partial class Taller : CanvasLayer
         var l = Tema.Parrafo(texto, 13, Tema.Mono, Tema.CodigoTinta);
         return l;
     }
+
+    /// <summary>Consola de registros: con «Lectura de registros», los errores en rojo y las advertencias en ámbar.</summary>
+    public static Control ConsolaLog(string texto)
+    {
+        if (Juego.I.Hab("lectura_logs") <= 0) return Consola(texto);
+        var r = Tema.Rico(string.Join("\n", texto.Split('\n').Select(ColorLog)), 13);
+        r.AddThemeFontOverride("normal_font", Tema.Mono);
+        r.AddThemeColorOverride("default_color", Tema.CodigoTinta);
+        r.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        r.Name = "ConsolaLog";
+        return r;
+    }
+
+    public static string ColorLog(string linea) => Habilidades.Gravedad(linea) switch
+    {
+        2 => $"[color=#ff8a80]{Bb.Esc(linea)}[/color]",
+        1 => $"[color=#ffd180]{Bb.Esc(linea)}[/color]",
+        _ => Bb.Esc(linea),
+    };
+
+    /// <summary>
+    /// Entrada de una terminal. Con «Historial de comandos», flecha arriba/abajo recorre los comandos ya usados
+    /// y Tab completa con los comandos conocidos o el historial.
+    /// </summary>
+    public static LineEdit EntradaTerminal(string ejemplo, List<string> historial, IEnumerable<string> conocidos, Action<string> enviar)
+    {
+        var entrada = new LineEdit { PlaceholderText = ejemplo, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        entrada.AddThemeFontOverride("font", Tema.Mono);
+        var pos = historial.Count;
+        entrada.TextSubmitted += t =>
+        {
+            t = t.Trim();
+            if (t == "") return;
+            if (historial.Count == 0 || historial[^1] != t) historial.Add(t);
+            while (historial.Count > 50) historial.RemoveAt(0);
+            pos = historial.Count;
+            enviar(t);
+        };
+        entrada.GuiInput += ev =>
+        {
+            if (ev is not InputEventKey { Pressed: true } k || Juego.I.Hab("historial") <= 0) return;
+            if (k.Keycode == Key.Up && historial.Count > 0) { pos = Math.Max(0, pos - 1); Poner(entrada, historial[pos]); entrada.AcceptEvent(); }
+            else if (k.Keycode == Key.Down && historial.Count > 0) { pos = Math.Min(historial.Count, pos + 1); Poner(entrada, pos == historial.Count ? "" : historial[pos]); entrada.AcceptEvent(); }
+            else if (k.Keycode == Key.Tab && entrada.Text.Trim() != "")
+            {
+                var t = entrada.Text;
+                var op = historial.AsEnumerable().Reverse().Concat(conocidos).FirstOrDefault(c => c.StartsWith(t, StringComparison.OrdinalIgnoreCase) && c.Length > t.Length);
+                if (op is not null) Poner(entrada, op);
+                entrada.AcceptEvent();
+            }
+        };
+        return entrada;
+    }
+
+    static void Poner(LineEdit e, string t) { e.Text = t; e.CaretColumn = t.Length; }
 
     public static PanelContainer CajaConsola(Control dentro)
     {

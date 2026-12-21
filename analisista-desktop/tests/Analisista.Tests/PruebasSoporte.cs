@@ -296,12 +296,12 @@ public class PruebasSoporte
     }
 
     [Fact]
-    public void Partida_06_migra_a_v3_y_el_soporte_se_guarda_y_recupera()
+    public void Partida_06_migra_a_la_actual_y_el_soporte_se_guarda_y_recupera()
     {
         // partida guardada por la 0.6.1 (versión 2, sin soporte)
         const string v2 = "{\"version\":2,\"actual\":2,\"casos\":{\"1\":{\"intentos\":1,\"pistas\":0,\"hecho\":true,\"puntos\":110,\"ticket\":true,\"narr\":true,\"paso\":3}},\"vioBienvenida\":true,\"jugador\":{\"nombre\":\"Yoseph\",\"avatar\":2},\"inc\":{\"internet\":2},\"bonos\":{\"internet\":15}}";
         var e = Estado.DesdeJson(v2);
-        Assert.Equal(3, e.Version);
+        Assert.Equal(Estado.VersionActual, e.Version);
         Assert.Null(e.Soporte);
         Assert.Equal(125, e.Total());
         Assert.True(e.Est(1).Hecho);

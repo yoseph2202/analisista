@@ -21,6 +21,18 @@ public sealed class OpcionesTicket
     public int Numero = 1;
 }
 
+/// <summary>Efectos del árbol de habilidades (Fase 8) sobre el motor. Por defecto no cambian nada.</summary>
+public sealed class Modificadores
+{
+    /// <summary>Multiplica el tiempo objetivo de los tickets nuevos.</summary>
+    public double Plazo = 1;
+    /// <summary>Multiplica la demora de los pedidos de repuestos.</summary>
+    public double DemoraPedidos = 1;
+    /// <summary>Si es 0 o más, un repuesto se pide solo cuando su stock llega a ese número (-1 = nunca).</summary>
+    public int Reponer = -1;
+    public static readonly Modificadores Ninguno = new();
+}
+
 public sealed record ResultadoAccion(bool Ok, string Mensaje, string? Advertencia = null, bool FaltaRepuesto = false);
 public sealed record Verificacion(bool Funciona, List<string> Problemas, List<string> FallasResueltas, List<string> FallasPendientes);
 public sealed record ResultadoCierre(bool Cerrado, bool Funciona, string Mensaje, int Xp, int Puntos);
@@ -34,6 +46,9 @@ public sealed class MotorIncidentes
 {
     public Catalogo Cat { get; }
     readonly Dictionary<string, ISimulador> _sims;
+
+    /// <summary>Efectos de las habilidades del jugador; el juego lo conecta con la partida.</summary>
+    public Func<Modificadores> Mods { get; set; } = () => Modificadores.Ninguno;
 
     public MotorIncidentes(Catalogo cat)
     {
@@ -123,7 +138,7 @@ public sealed class MotorIncidentes
                 _ => $"Red de oficina · {e["pc.nombre"]}",
             },
             Ubicacion = tipo == "impresora" ? Cat.Impresoras.FirstOrDefault(i => i.Lugar == lugar)?.Ubicacion ?? "" : def.Ubicacion ?? "",
-            Sintomas = sintomas, Prioridad = prioridad, ObjetivoMin = Cat.Prioridades.GetValueOrDefault(prioridad)?.ObjetivoMin ?? 120,
+            Sintomas = sintomas, Prioridad = prioridad, ObjetivoMin = (int)Math.Round((Cat.Prioridades.GetValueOrDefault(prioridad)?.ObjetivoMin ?? 120) * Math.Max(1, Mods().Plazo)),
             Fallas = elegidas.Select(f => f.Id).ToList(), Dispositivo = e, Semilla = semilla, CreadoDia = op.Dia, CreadoMin = op.Minuto,
             Recompensa = new RecompensaDef { Xp = elegidas.Sum(f => f.Recompensa.Xp), Puntos = elegidas.Sum(f => f.Recompensa.Puntos) },
         };
@@ -322,6 +337,8 @@ public sealed class MotorIncidentes
     {
         var demora = Cat.Repuestos.GetValueOrDefault(item)?.DemoraMin ?? 30;
         if (s.Aprendizaje) demora = Math.Max(5, demora / 3);
+        var f = Mods().DemoraPedidos;
+        if (f < 1) demora = Math.Max(3, (int)Math.Round(demora * Math.Max(0.1, f)));
         var (d2, m2) = Jornada.Sumar(dia, minuto, demora);
         var p = new Pedido { Item = item, LlegaDia = d2, LlegaMin = m2, Ticket = t?.Id };
         s.Pedidos.Add(p);

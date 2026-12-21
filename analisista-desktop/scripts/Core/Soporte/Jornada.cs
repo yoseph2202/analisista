@@ -62,6 +62,15 @@ public static class Jornada
             if (p.Ticket is not null && s.Buscar(p.Ticket) is { Estado: EstadoTicket.Pendiente } t)
                 t.Cambiar(EstadoTicket.EnReparacion, s.Dia, s.Minuto, $"llegó {nombre}");
         }
+        // habilidad «Almacén al día»: lo que se acaba se pide solo (uno a la vez por repuesto)
+        var reponer = motor.Mods().Reponer;
+        if (reponer >= 0)
+            foreach (var item in cat.Repuestos.Keys)
+                if (s.Stock(item) <= reponer && s.Pedidos.All(p => p.Item != item))
+                {
+                    motor.Pedir(s, item, s.Dia, s.Minuto);
+                    avisos.Add(new("pedido_auto", "Pedido automático", $"Quedaban {s.Stock(item)} de {cat.Repuestos[item].Nombre}: ya lo pedí al proveedor.", null));
+                }
         // esperas de cada ticket (proveedor, reaperturas)
         foreach (var t in s.Tickets)
             foreach (var esp in t.Esperas.Where(x => Paso(s.Dia, s.Minuto, x.Dia, x.Minuto)).ToList())

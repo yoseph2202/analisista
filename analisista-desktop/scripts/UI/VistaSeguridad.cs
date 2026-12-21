@@ -46,6 +46,8 @@ public partial class VistaSeguridad : VistaEquipo
             if (sosp) DrawRect(new Rect2(fila.Position, new Vector2(4, fila.Size.Y)), Ambar);
             Texto(fila.Position + new Vector2(12, 15), de.Length > 52 ? de[..52] + "…" : de, 12, sosp ? Ambar : Suave);
             Texto(fila.Position + new Vector2(12, 31), asunto, 13, Claro);
+            if (sosp && Analisista.Game.Juego.I.Hab("amenazas") > 0)
+                Texto(new Vector2(fila.End.X - 170, fila.Position.Y + 15), "⚠ dominio externo", 12, Rojo, Tema.Bold, HorizontalAlignment.Right, 160);
             if (sosp)
                 Agregar(fila, "Correo sospechoso",
                     ("Leer el correo", () => Taller.Observar("Leer el correo sospechoso", $"De: {SimSeguridad.Correo(e).remitente}\nAsunto: {e["correo.asunto"]}\n\n{SimSeguridad.Correo(e).cuerpo}")),
@@ -152,12 +154,29 @@ public partial class VistaSeguridad : VistaEquipo
         }
     }
 
+    /// <summary>Cabeceras del correo; con «Ojo de analista de amenazas» se resalta lo que no calza.</summary>
+    static Control Cabeceras(EstadoEquipo e)
+    {
+        var txt = SimSeguridad.Cabeceras(e);
+        if (Analisista.Game.Juego.I.Hab("amenazas") <= 0) return Taller.Consola(txt);
+        var dom = e["correo.dominio"];
+        var lineas = txt.Split('\n').Select(l =>
+            l.Contains("FALLÓ") || (dom != "" && l.Contains(dom) && !l.StartsWith("Dominio real"))
+                ? $"[color=#ff8a80]⚠ {Analisista.Core.Bb.Esc(l)}[/color]"
+                : l.StartsWith("Dominio real") ? $"[color=#9be7b0]{Analisista.Core.Bb.Esc(l)}[/color]" : Analisista.Core.Bb.Esc(l));
+        var r = Tema.Rico(string.Join("\n", lineas), 13);
+        r.AddThemeFontOverride("normal_font", Tema.Mono);
+        r.AddThemeColorOverride("default_color", Tema.CodigoTinta);
+        r.Name = "CabecerasResaltadas";
+        return r;
+    }
+
     public override void Herramientas(VBoxContainer v)
     {
         var e = E;
         var u = SimSeguridad.Usuario(e);
         v.AddChild(Taller.Titulo($"Registro de inicios de sesión de {u}"));
-        v.AddChild(Taller.CajaConsola(Taller.Consola(string.Join("\n", SimSeguridad.RegistroLogin(e)))));
+        v.AddChild(Taller.CajaConsola(Taller.ConsolaLog(string.Join("\n", SimSeguridad.RegistroLogin(e)))));
         v.AddChild(Tema.Parrafo("Fíjate desde qué IP vienen los intentos: las de la oficina empiezan con 192.168.; las de afuera, no.", 13, null, Tema.Suave));
 
         v.AddChild(new HSeparator());
@@ -174,7 +193,7 @@ public partial class VistaSeguridad : VistaEquipo
         {
             v.AddChild(new HSeparator());
             v.AddChild(Taller.Titulo("Cabeceras del correo sospechoso"));
-            v.AddChild(Taller.CajaConsola(Taller.Consola(SimSeguridad.Cabeceras(e))));
+            v.AddChild(Taller.CajaConsola(Cabeceras(e)));
         }
     }
 }

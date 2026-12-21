@@ -167,7 +167,7 @@ public partial class VistaSO : VistaEquipo
     {
         var e = E;
         v.AddChild(Taller.Titulo("Visor de eventos del sistema"));
-        v.AddChild(Taller.CajaConsola(Taller.Consola(string.Join("\n", SimSO.Eventos(e)))));
+        v.AddChild(Taller.CajaConsola(Taller.ConsolaLog(string.Join("\n", SimSO.Eventos(e)))));
         v.AddChild(Tema.Parrafo("El visor de eventos casi siempre dice qué pasó y cuándo. Léelo antes de tocar nada.", 13, null, Tema.Suave));
         v.AddChild(new HSeparator());
         v.AddChild(Taller.Titulo($"Acciones sobre {e["pc.nombre"]}"));

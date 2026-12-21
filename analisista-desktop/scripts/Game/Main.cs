@@ -123,6 +123,7 @@ public partial class Main : Node3D
         Oficina.PintarPizarra(Juego.I.Casos, Juego.I.E);
         Oficina.ActualizarReloj();
         Mesa.PintarTablero(); PintarIndicadores(); PintarReunion();
+        Juego.I.MarcadorCambio += RevisarHabilidades;
         Mesa.PintarEquipos();
         _ = Juego.I.Python.Iniciar();   // Python se prepara en segundo plano mientras caminas
 
